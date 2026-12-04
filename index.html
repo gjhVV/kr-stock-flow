@@ -1,0 +1,4 @@
+// index.html 내부 초기화 시 실제 data.json 불러오기
+fetch('./data.json?t=' + Date.now())
+  .then(res => res.json())
+  .then(data => renderDashboard(data.stocks));
