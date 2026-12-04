@@ -2,11 +2,11 @@
 name: Korean Stock Investor Flow
 
 on:
-  # 매주 월~금 한국시간 오후 6시 37분 자동 실행
+  # 한국시간 평일 오후 4시 30분
   schedule:
-    - cron: '37 9 * * 1-5'
+    - cron: '30 7 * * 1-5'
 
-  # 수동 실행도 계속 사용 가능
+  # GitHub에서 수동 실행 가능
   workflow_dispatch:
 
 permissions:
@@ -72,14 +72,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.market }}-${{ matrix.shard }}
-          path: |
-            data/raw/${{ matrix.market }}_${{ matrix.shard }}.json
-            data/raw/${{ matrix.market }}_${{ matrix.shard }}_failures.json
+          path: data/raw/*.json
           if-no-files-found: warn
           retention-days: 7
 
   # ==================================
-  # 2. 데이터 통합 및 분석
+  # 2. 수집 데이터 통합 및 분석
   # ==================================
 
   merge:
@@ -104,28 +102,71 @@ jobs:
           path: data/raw
           merge-multiple: true
 
+      - name: Check collected files
+        run: |
+          echo "===== 수집 파일 확인 ====="
+          ls -lh data/raw/
+
+          COUNT=$(find data/raw -maxdepth 1 -name '*.json' | wc -l)
+
+          echo "수집 파일 개수: $COUNT"
+
+          if [ "$COUNT" -ne 18 ]; then
+            echo "오류: 18개 수집 파일이 필요합니다."
+            exit 1
+          fi
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # ==================================
+      # 데이터 통합
+      # ==================================
+
       - name: Merge raw data
         run: |
           python merge_data.py
+
+      # ==================================
+      # 순매수 분석
+      # ==================================
 
       - name: Generate ranking
         run: |
           python analyze_market.py
 
+      # ==================================
+      # 결과 검증
+      # ==================================
+
       - name: Validate ranking JSON
         run: |
           test -s data/ranking.json
-          python -c "import json; json.load(open('data/ranking.json', encoding='utf-8'))"
+
+          python -c "
+          import json
+
+          with open('data/ranking.json', encoding='utf-8') as f:
+              data = json.load(f)
+
+          assert isinstance(data, list), 'JSON 형식 오류'
+
+          print('분석 종목 데이터:', len(data))
+          print('JSON 검증 성공')
+          "
+
+      # ==================================
+      # GitHub 자동 저장
+      # ==================================
 
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -f data/
 
@@ -134,3 +175,8 @@ jobs:
 
           git push
 
+      - name: Complete
+        run: |
+          echo "================================"
+          echo "국내 투자자 순매수 업데이트 완료"
+          echo "================================"
