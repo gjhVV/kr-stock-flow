@@ -58,6 +58,8 @@ SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "kr-stock-flow/3.0"})
 _ACCESS_TOKEN = None
 _TOKEN_EXPIRES_AT = 0
+_LAST_API_CALL = 0.0
+_MIN_API_INTERVAL = 1.15  # 호출 간격을 두어 초당 호출 제한 회피
 
 
 def to_int(value):
@@ -96,8 +98,18 @@ def get_token():
     return token
 
 
+def wait_api_slot():
+    """모든 REST 조회 사이에 최소 간격을 둔다."""
+    global _LAST_API_CALL
+    now = time.monotonic()
+    wait = _MIN_API_INTERVAL - (now - _LAST_API_CALL)
+    if wait > 0:
+        time.sleep(wait)
+    _LAST_API_CALL = time.monotonic()
+
+
 def kis_get(url, tr_id, params, retries=3):
-    global _ACCESS_TOKEN
+    global _ACCESS_TOKEN, _LAST_API_CALL
     last_error = None
 
     for attempt in range(retries):
@@ -109,36 +121,65 @@ def kis_get(url, tr_id, params, retries=3):
             "custtype": "P",
         }
         try:
+            wait_api_slot()
             response = SESSION.get(
-                url, headers=headers, params=params, timeout=25
+                url, headers=headers, params=params, timeout=30
             )
 
-            if response.status_code == 401 and attempt < retries - 1:
+            # KIS는 일부 API 오류를 HTTP 500과 JSON rt_cd=1로 함께 반환함
+            try:
+                body = response.json()
+            except ValueError:
+                body = {}
+
+            msg_cd = str(body.get("msg_cd", ""))
+            msg1 = str(body.get("msg1", ""))
+
+            if msg_cd == "EGW00201" or "초당 거래건수를 초과" in msg1:
+                last_error = RuntimeError(
+                    f"EGW00201 호출 제한: {msg1 or response.text[:300]}"
+                )
+                if attempt < retries - 1:
+                    # 1~2초 재시도는 한도 초기화에 부족하므로 충분히 대기
+                    wait_seconds = 61
+                    print(
+                        f"[RATE-LIMIT] {tr_id} 호출 제한 감지. "
+                        f"{wait_seconds}초 대기 후 재시도"
+                    )
+                    time.sleep(wait_seconds)
+                    _LAST_API_CALL = time.monotonic()
+                    continue
+                break
+
+            if response.status_code == 401:
                 _ACCESS_TOKEN = None
-                time.sleep(1)
-                continue
+                last_error = RuntimeError("KIS 인증 만료 또는 인증 오류(HTTP 401)")
+                if attempt < retries - 1:
+                    time.sleep(2)
+                    continue
+                break
 
             if response.status_code >= 500:
-                body_preview = response.text[:500]
-                raise RuntimeError(
-                    f"HTTP {response.status_code} KIS 서버 오류: {body_preview}"
+                last_error = RuntimeError(
+                    f"HTTP {response.status_code}: {msg1 or response.text[:300]}"
                 )
+                if attempt < retries - 1:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                break
 
             response.raise_for_status()
-            body = response.json()
 
             if body.get("rt_cd") != "0":
                 raise RuntimeError(
-                    f"KIS API 오류 [{body.get('msg_cd')}]: {body.get('msg1')}"
+                    f"KIS API 오류 [{msg_cd}]: {msg1 or response.text[:300]}"
                 )
             return body
 
         except Exception as exc:
             last_error = exc
             if attempt < retries - 1:
-                wait = 2 ** attempt
-                print(f"[RETRY] {tr_id} {attempt + 1}/{retries}회 실패: {exc}; {wait}초 후 재시도")
-                time.sleep(wait)
+                time.sleep(3 * (attempt + 1))
 
     raise RuntimeError(str(last_error))
 
@@ -278,10 +319,18 @@ def flows(code, trading_dates):
             else:
                 values[key].append(round(to_int(row[field]) / 100_000_000, 1))
 
+    # 웹 화면에서 실제 5일 추이를 표시할 핵심 필드가 모두 채워졌는지 검증
+    core_keys = ("foreign", "inst", "indiv")
+    core_complete = all(
+        len(values[key]) == len(trading_dates)
+        and all(v is not None for v in values[key])
+        for key in core_keys
+    )
+
     if missing_fields:
         status = "일부 수급 필드 누락: " + ", ".join(missing_fields)
-    elif all(all(v is None for v in arr) for arr in values.values()):
-        status = "최근 거래일 수급 데이터 없음"
+    elif not core_complete:
+        status = "최근 5일 핵심 수급 데이터 불완전"
     else:
         status = "ok"
 
