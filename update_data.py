@@ -1,17 +1,19 @@
 """
-KIS Open API 기반 국내주식 데이터 수집기
-- 기존 Naver Finance 스크래핑 제거
-- KIS REST API로 일봉 및 종목별 투자자 매매동향 조회
-- data.json 구조는 기존 index.html 호환을 최대한 유지
+KIS Open API 국내주식 데이터 수집기 (수급 API 호출 최적화 버전)
 
-환경변수(.env 또는 GitHub Secrets):
+핵심 변경:
+1) 일별 수급 API를 종목당 5회 호출하던 방식을 종목당 1회 호출로 변경
+2) KIS 공식 예제와 동일하게 investor-trade-by-stock-daily / FHPTJ04160001 사용
+3) output1 + output2를 모두 읽어 날짜별 데이터 병합
+4) HTTP 500/일시 오류 재시도(최대 3회, 지수형 대기)
+5) 수급 조회 실패를 0원으로 정상 데이터처럼 숨기지 않고 flowStatus에 기록
+
+GitHub Actions Secrets:
   KIS_APP_KEY
   KIS_APP_SECRET
-  KIS_BASE_URL=https://openapi.koreainvestment.com:9443  # 실전
-  # 모의투자는 https://openapivts.koreainvestment.com:29443
 
-설치:
-  pip install requests python-dotenv
+필요 패키지:
+  requests
 """
 
 import json
@@ -23,23 +25,11 @@ from pathlib import Path
 
 import requests
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
-
-
-# ---------------------------------------------------------------------
-# 설정
-# ---------------------------------------------------------------------
 APP_KEY = os.getenv("KIS_APP_KEY", "").strip()
 APP_SECRET = os.getenv("KIS_APP_SECRET", "").strip()
 BASE_URL = os.getenv(
     "KIS_BASE_URL", "https://openapi.koreainvestment.com:9443"
 ).rstrip("/")
-
-# KRX 기준. 필요하면 "UN"(통합), "NX"(NXT)로 변경
 MARKET_DIV_CODE = os.getenv("KIS_MARKET_DIV_CODE", "J")
 
 TOKEN_URL = f"{BASE_URL}/oauth2/tokenP"
@@ -65,13 +55,12 @@ STOCKS = [
 ]
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "kr-stock-flow/2.0"})
+SESSION.headers.update({"User-Agent": "kr-stock-flow/3.0"})
 _ACCESS_TOKEN = None
 _TOKEN_EXPIRES_AT = 0
 
 
 def to_int(value):
-    """KIS 숫자 문자열을 정수로 변환."""
     s = re.sub(r"[^0-9-]", "", str(value or ""))
     try:
         return int(s) if s not in ("", "-") else 0
@@ -80,13 +69,9 @@ def to_int(value):
 
 
 def get_token():
-    """KIS 접근토큰 발급. 만료 전까지 프로세스 메모리에서 재사용."""
     global _ACCESS_TOKEN, _TOKEN_EXPIRES_AT
-
     if not APP_KEY or not APP_SECRET:
-        raise RuntimeError(
-            "KIS_APP_KEY와 KIS_APP_SECRET 환경변수를 먼저 설정하세요."
-        )
+        raise RuntimeError("KIS_APP_KEY / KIS_APP_SECRET GitHub Secrets 설정을 확인하세요.")
 
     if _ACCESS_TOKEN and time.time() < _TOKEN_EXPIRES_AT - 60:
         return _ACCESS_TOKEN
@@ -98,52 +83,67 @@ def get_token():
             "appkey": APP_KEY,
             "appsecret": APP_SECRET,
         },
-        timeout=15,
+        timeout=20,
     )
     response.raise_for_status()
     body = response.json()
-
     token = body.get("access_token")
     if not token:
         raise RuntimeError(f"KIS 토큰 발급 실패: {body}")
 
     _ACCESS_TOKEN = token
-    expires_in = int(body.get("expires_in", 86400))
-    _TOKEN_EXPIRES_AT = time.time() + expires_in
-    return _ACCESS_TOKEN
+    _TOKEN_EXPIRES_AT = time.time() + int(body.get("expires_in", 86400))
+    return token
 
 
-def kis_get(url, tr_id, params, retry=True):
-    """KIS 공통 GET 호출."""
-    headers = {
-        "authorization": f"Bearer {get_token()}",
-        "appkey": APP_KEY,
-        "appsecret": APP_SECRET,
-        "tr_id": tr_id,
-        "custtype": "P",
-    }
-    response = SESSION.get(
-        url, headers=headers, params=params, timeout=20
-    )
+def kis_get(url, tr_id, params, retries=3):
+    global _ACCESS_TOKEN
+    last_error = None
 
-    # 토큰 오류 시 1회 재발급 후 재시도
-    if response.status_code == 401 and retry:
-        global _ACCESS_TOKEN
-        _ACCESS_TOKEN = None
-        return kis_get(url, tr_id, params, retry=False)
+    for attempt in range(retries):
+        headers = {
+            "authorization": f"Bearer {get_token()}",
+            "appkey": APP_KEY,
+            "appsecret": APP_SECRET,
+            "tr_id": tr_id,
+            "custtype": "P",
+        }
+        try:
+            response = SESSION.get(
+                url, headers=headers, params=params, timeout=25
+            )
 
-    response.raise_for_status()
-    body = response.json()
+            if response.status_code == 401 and attempt < retries - 1:
+                _ACCESS_TOKEN = None
+                time.sleep(1)
+                continue
 
-    if body.get("rt_cd") != "0":
-        raise RuntimeError(
-            f"KIS API 오류 [{body.get('msg_cd')}]: {body.get('msg1')}"
-        )
-    return body
+            if response.status_code >= 500:
+                body_preview = response.text[:500]
+                raise RuntimeError(
+                    f"HTTP {response.status_code} KIS 서버 오류: {body_preview}"
+                )
+
+            response.raise_for_status()
+            body = response.json()
+
+            if body.get("rt_cd") != "0":
+                raise RuntimeError(
+                    f"KIS API 오류 [{body.get('msg_cd')}]: {body.get('msg1')}"
+                )
+            return body
+
+        except Exception as exc:
+            last_error = exc
+            if attempt < retries - 1:
+                wait = 2 ** attempt
+                print(f"[RETRY] {tr_id} {attempt + 1}/{retries}회 실패: {exc}; {wait}초 후 재시도")
+                time.sleep(wait)
+
+    raise RuntimeError(str(last_error))
 
 
 def daily(code, count=60):
-    """국내주식 일봉 조회. KIS API 1회 최대 100건."""
     end_date = datetime.now().strftime("%Y%m%d")
     start_date = (datetime.now() - timedelta(days=count * 3)).strftime("%Y%m%d")
 
@@ -156,15 +156,14 @@ def daily(code, count=60):
             "FID_INPUT_DATE_1": start_date,
             "FID_INPUT_DATE_2": end_date,
             "FID_PERIOD_DIV_CODE": "D",
-            "FID_ORG_ADJ_PRC": "0",  # 수정주가
+            "FID_ORG_ADJ_PRC": "0",
         },
     )
 
-    rows = body.get("output2") or []
     result = []
-    for row in rows:
+    for row in body.get("output2") or []:
         ymd = str(row.get("stck_bsop_date", ""))
-        if len(ymd) != 8:
+        if len(ymd) != 8 or not ymd.isdigit():
             continue
         result.append({
             "date": f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}",
@@ -178,37 +177,18 @@ def daily(code, count=60):
     return result[-count:]
 
 
-def _find_flow_record(body):
+def as_rows(value):
+    if isinstance(value, list):
+        return [x for x in value if isinstance(x, dict)]
+    if isinstance(value, dict):
+        return [value]
+    return []
+
+
+def investor_rows(code, base_date):
     """
-    투자자 API의 output1/output2 중 투자자 수급 필드가 있는 행을 찾는다.
-    API 응답의 배열/객체 차이에 대응한다.
-    """
-    candidate_rows = []
-
-    for key in ("output1", "output2"):
-        value = body.get(key)
-        if isinstance(value, dict):
-            candidate_rows.append(value)
-        elif isinstance(value, list):
-            candidate_rows.extend(x for x in value if isinstance(x, dict))
-
-    flow_keys = (
-        "frgn_ntby_tr_pbmn",
-        "orgn_ntby_tr_pbmn",
-        "prsn_ntby_tr_pbmn",
-    )
-
-    for row in candidate_rows:
-        if any(k in row for k in flow_keys):
-            return row
-
-    return None
-
-
-def flow_for_date(code, ymd):
-    """
-    지정일 종목별 투자자 매매동향.
-    반환 금액 단위는 원이며, 최종 JSON에서는 억원 단위로 변환한다.
+    KIS 공식 예제의 종목별 투자자매매동향(일별).
+    기준일 1회 조회로 output1/output2의 과거 거래일 목록을 수신한다.
     """
     body = kis_get(
         FLOW_URL,
@@ -216,73 +196,117 @@ def flow_for_date(code, ymd):
         {
             "FID_COND_MRKT_DIV_CODE": MARKET_DIV_CODE,
             "FID_INPUT_ISCD": code,
-            "FID_INPUT_DATE_1": ymd,
+            "FID_INPUT_DATE_1": base_date.replace("-", ""),
             "FID_ORG_ADJ_PRC": "",
             "FID_ETC_CLS_CODE": "",
         },
     )
 
-    row = _find_flow_record(body)
-    if not row:
-        return None
+    # output1과 output2에 분리된 필드가 있을 수 있으므로 날짜 기준 병합
+    merged = {}
+    for output_name in ("output1", "output2"):
+        for row in as_rows(body.get(output_name)):
+            ymd = str(row.get("stck_bsop_date") or row.get("bsop_date") or "")
+            if len(ymd) == 8 and ymd.isdigit():
+                merged.setdefault(ymd, {}).update(row)
 
-    return {
-        "date": ymd,
-        "foreign": to_int(row.get("frgn_ntby_tr_pbmn")),
-        "inst": to_int(row.get("orgn_ntby_tr_pbmn")),
-        "indiv": to_int(row.get("prsn_ntby_tr_pbmn")),
-        # KIS의 기금(연기금 등) 및 증권(금융투자) 순매수 거래대금
-        "pension": to_int(row.get("fund_ntby_tr_pbmn")),
-        "fin": to_int(row.get("scrt_ntby_tr_pbmn")),
-    }
+    # 일부 응답 형식의 단일 output도 수용
+    if not merged:
+        for row in as_rows(body.get("output")):
+            ymd = str(row.get("stck_bsop_date") or row.get("bsop_date") or "")
+            if len(ymd) == 8 and ymd.isdigit():
+                merged.setdefault(ymd, {}).update(row)
+
+    if not merged:
+        keys = {
+            name: list(body.get(name, [{}])[0].keys())
+            if isinstance(body.get(name), list) and body.get(name)
+            else list(body.get(name, {}).keys()) if isinstance(body.get(name), dict)
+            else []
+            for name in ("output1", "output2", "output")
+        }
+        raise RuntimeError(f"수급 응답에 날짜별 행이 없습니다. 응답 필드: {keys}")
+
+    return merged
 
 
 def flows(code, trading_dates):
-    """최근 거래일별 수급을 조회해 기존 프런트엔드 형식으로 변환."""
-    rows = []
+    if not trading_dates:
+        return [], {}, "일봉 거래일 없음"
 
-    # 이 API는 기준일을 받으므로 최근 거래일마다 조회한다.
-    for ymd in trading_dates:
-        try:
-            row = flow_for_date(code, ymd.replace("-", ""))
-            if row:
-                rows.append(row)
-        except Exception as exc:
-            print(f"[WARN] {code} {ymd} 수급 조회 실패: {exc}")
-        time.sleep(0.12)
+    # 최근 거래일 기준으로 수급 API를 종목당 1회만 호출
+    base_date = trading_dates[-1]
+    records = investor_rows(code, base_date)
 
-    rows.sort(key=lambda x: x["date"])
-    dates = [r["date"][5:] for r in rows]
-
-    def eok(key):
-        return [round(r[key] / 100_000_000, 1) for r in rows]
-
-    return dates, {
-        "foreign": eok("foreign"),
-        "inst": eok("inst"),
-        "indiv": eok("indiv"),
-        "pension": eok("pension"),
-        "fin": eok("fin"),
+    dates = []
+    values = {
+        "foreign": [],
+        "inst": [],
+        "indiv": [],
+        "pension": [],
+        "fin": [],
     }
+
+    field_map = {
+        "foreign": "frgn_ntby_tr_pbmn",
+        "inst": "orgn_ntby_tr_pbmn",
+        "indiv": "prsn_ntby_tr_pbmn",
+        "pension": "fund_ntby_tr_pbmn",
+        "fin": "scrt_ntby_tr_pbmn",
+    }
+
+    missing_fields = []
+    for key, field in field_map.items():
+        if not any(field in row for row in records.values()):
+            missing_fields.append(field)
+
+    for date_text in trading_dates:
+        ymd = date_text.replace("-", "")
+        row = records.get(ymd)
+
+        if row is None:
+            # 데이터가 없는 날을 0 순매수로 위장하지 않도록 null 저장
+            dates.append(date_text[5:])
+            for key in values:
+                values[key].append(None)
+            continue
+
+        dates.append(date_text[5:])
+        for key, field in field_map.items():
+            if field not in row:
+                values[key].append(None)
+            else:
+                values[key].append(round(to_int(row[field]) / 100_000_000, 1))
+
+    if missing_fields:
+        status = "일부 수급 필드 누락: " + ", ".join(missing_fields)
+    elif all(all(v is None for v in arr) for arr in values.values()):
+        status = "최근 거래일 수급 데이터 없음"
+    else:
+        status = "ok"
+
+    return dates, values, status
 
 
 def streak(arr):
-    """최근 연속 순매수 일수 및 3일 연속 신규 진입 여부."""
-    s = 0
+    valid = [v for v in arr if v is not None]
+    count = 0
     for value in reversed(arr):
+        if value is None:
+            break
         if value > 0:
-            s += 1
+            count += 1
         else:
             break
 
     new_entry = (
         len(arr) >= 4
-        and arr[-4] <= 0
-        and arr[-3] > 0
-        and arr[-2] > 0
-        and arr[-1] > 0
+        and arr[-4] is not None and arr[-4] <= 0
+        and arr[-3] is not None and arr[-3] > 0
+        and arr[-2] is not None and arr[-2] > 0
+        and arr[-1] is not None and arr[-1] > 0
     )
-    return s, new_entry
+    return count, new_entry
 
 
 def main():
@@ -291,6 +315,7 @@ def main():
 
     out = []
     ok_flow = 0
+    flow_errors = 0
     latest_dates = []
 
     for idx, (code, name, market) in enumerate(STOCKS, 1):
@@ -301,17 +326,32 @@ def main():
                 continue
 
             last_dates = [x["date"] for x in candles[-5:]]
-            dates, flow_data = flows(code, last_dates)
+            try:
+                dates, flow_data, flow_status = flows(code, last_dates)
+                if flow_status == "ok":
+                    ok_flow += 1
+                else:
+                    flow_errors += 1
+                    print(f"[WARN] {code} {name} 수급 상태: {flow_status}")
+            except Exception as exc:
+                dates = last_dates
+                flow_data = {
+                    "foreign": [None] * len(last_dates),
+                    "inst": [None] * len(last_dates),
+                    "indiv": [None] * len(last_dates),
+                    "pension": [None] * len(last_dates),
+                    "fin": [None] * len(last_dates),
+                }
+                flow_status = f"조회 실패: {exc}"
+                flow_errors += 1
+                print(f"[WARN] {code} {name} 수급 조회 실패: {exc}")
 
-            if dates:
-                ok_flow += 1
-
-            # 일봉의 최신 거래일을 기준으로 수급 날짜를 맞춤
             latest_dates = dates or last_dates
 
-            streaks, new_entries = {}, {}
-            for key, values in flow_data.items():
-                streaks[key], new_entries[key] = streak(values)
+            streaks = {}
+            new_entries = {}
+            for key, arr in flow_data.items():
+                streaks[key], new_entries[key] = streak(arr)
 
             current_close = candles[-1]["c"]
             previous_close = candles[-2]["c"]
@@ -329,11 +369,12 @@ def main():
                 "flows": flow_data,
                 "streaks": streaks,
                 "newEntries": new_entries,
+                "flowStatus": flow_status,
                 "daily": candles,
             })
 
-            print(f"[OK] {idx}/{len(STOCKS)} {name}")
-            time.sleep(0.15)
+            print(f"[OK] {idx}/{len(STOCKS)} {name} | 수급={flow_status}")
+            time.sleep(0.25)
 
         except Exception as exc:
             print(f"[ERR] {name}({code}): {type(exc).__name__}: {exc}")
@@ -342,6 +383,8 @@ def main():
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M KST"),
         "tradingDays": latest_dates,
         "count": len(out),
+        "flowSuccessCount": ok_flow,
+        "flowErrorCount": flow_errors,
         "stocks": out,
     }
 
@@ -351,9 +394,16 @@ def main():
     )
 
     print(
-        f"[DONE] 총 {len(out)}종목 저장 / "
-        f"수급 데이터 조회 성공 종목: {ok_flow}"
+        f"[DONE] 종목 {len(out)}개 저장 | "
+        f"수급 정상 {ok_flow}개 | 수급 오류/누락 {flow_errors}개"
     )
+
+    # 수급이 전부 실패한 경우 Actions도 실패 처리해 조용히 잘못된 데이터를 배포하지 않음
+    if out and ok_flow == 0:
+        raise RuntimeError(
+            "모든 종목의 수급 데이터 조회에 실패했습니다. "
+            "위 [WARN] 로그와 KIS API 응답을 확인하세요."
+        )
 
 
 if __name__ == "__main__":
