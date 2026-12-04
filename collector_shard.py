@@ -9,29 +9,55 @@ from naver_client import get_investor_data
 from analyzer import normalize_rows
 
 MAX_RUNTIME = 23 * 60
-START_TIME = time.monotonic()
+TOTAL_SHARDS = 3
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    temp = path + ".tmp"
+
+    with open(temp, "w", encoding="utf-8") as f:
+        json.dump(
+            data,
+            f,
+            ensure_ascii=False
+        )
+
+    os.replace(temp, path)
+
 
 def main():
+    start_time = time.monotonic()
+
+    if len(sys.argv) != 3:
+        raise ValueError(
+            "사용법: python collector_shard.py KOSPI 0"
+        )
+
     market = sys.argv[1].upper()
     shard = int(sys.argv[2])
-    total_shards = 3
 
     if market not in ("KOSPI", "KOSDAQ"):
         raise ValueError("Invalid market")
 
-    if shard not in range(total_shards):
+    if shard not in range(TOTAL_SHARDS):
         raise ValueError("Invalid shard")
 
-    print(f"시작: {market}, 구간 {shard + 1}/3")
+    print(
+        f"시작: {market}, 구간 {shard + 1}/3",
+        flush=True
+    )
 
     listing = fdr.StockListing(market)
 
     if listing.empty:
-        raise RuntimeError(f"{market} 종목 목록 조회 실패")
+        raise RuntimeError(
+            f"{market} 종목 목록 조회 실패"
+        )
 
-    # 종목을 3개 구간으로 균등 분할
-    start = len(listing) * shard // total_shards
-    end = len(listing) * (shard + 1) // total_shards
+    start = len(listing) * shard // TOTAL_SHARDS
+    end = len(listing) * (shard + 1) // TOTAL_SHARDS
 
     subset = listing.iloc[start:end]
 
@@ -39,14 +65,16 @@ def main():
     print(f"이번 작업 {len(subset)}개")
 
     records = []
-    failures = 0
+    failures = []
+    completed = 0
 
     for index, stock in enumerate(
         subset.itertuples(index=False),
         start=1
     ):
-        if time.monotonic() - START_TIME > MAX_RUNTIME:
-            raise TimeoutError("작업별 수집 시간 초과")
+        if time.monotonic() - start_time > MAX_RUNTIME:
+            print("[시간 초과] 현재까지 결과 저장", flush=True)
+            break
 
         code = str(stock.Code).zfill(6)
         name = str(stock.Name)
@@ -65,43 +93,48 @@ def main():
             )
 
             records.extend(rows)
+            completed += 1
 
         except Exception as e:
-            failures += 1
-            print(f"[실패] {code} {name}: {e}", flush=True)
+            failures.append({
+                "code": code,
+                "name": name,
+                "error": str(e)
+            })
 
         if index % 50 == 0 or index == len(subset):
             print(
                 f"[{market} {shard + 1}/3] "
-                f"{index}/{len(subset)} 완료 "
-                f"| 실패 {failures}",
+                f"{index}/{len(subset)} "
+                f"| 성공 {completed} "
+                f"| 실패 {len(failures)}",
                 flush=True
             )
 
-    os.makedirs("data/raw", exist_ok=True)
+    output = f"data/raw/{market.lower()}_{shard}.json"
 
-    output = (
-        f"data/raw/{market.lower()}_{shard}.json"
+    failure_output = (
+        f"data/raw/{market.lower()}_{shard}_failures.json"
     )
 
-    temp = output + ".tmp"
+    save_json(output, records)
+    save_json(failure_output, failures)
 
-    with open(temp, "w", encoding="utf-8") as f:
-        json.dump(
-            records,
-            f,
-            ensure_ascii=False
-        )
+    elapsed = time.monotonic() - start_time
 
-    os.replace(temp, output)
+    print("\n========== 작업 결과 ==========")
+    print(f"시장: {market}")
+    print(f"구간: {shard + 1}/3")
+    print(f"성공 종목: {completed}")
+    print(f"실패 종목: {len(failures)}")
+    print(f"수집 행: {len(records)}")
+    print(f"소요 시간: {elapsed:.1f}초")
+    print(f"결과 파일: {output}")
+    print(f"실패 파일: {failure_output}")
 
-    print(
-        f"작업 완료: {output}, "
-        f"수집 행 {len(records)}, 실패 {failures}",
-        flush=True
-    )
+    if elapsed >= MAX_RUNTIME:
+        raise TimeoutError("작업별 수집 시간 초과")
 
 
 if __name__ == "__main__":
     main()
-
