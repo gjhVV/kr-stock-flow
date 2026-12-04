@@ -4,188 +4,726 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>국내 투자자 순매수 랭킹</title>
+
+<title>국내 투자자 3일 연속 순매수 랭킹</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background: #f4f6fa;
+    background: #f3f5f9;
     margin: 0;
-    padding: 16px;
+    padding: 14px;
     color: #222;
 }
+
 .container {
-    max-width: 1000px;
+    max-width: 1100px;
     margin: auto;
 }
+
 h1 {
-    font-size: 24px;
+    font-size: 23px;
 }
+
+.subtitle {
+    color: #777;
+    font-size: 13px;
+}
+
 .panel {
     background: white;
     padding: 16px;
     border-radius: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 15px;
 }
+
 select {
-    padding: 12px;
     width: 100%;
-    margin: 6px 0 14px;
+    padding: 12px;
+    margin: 7px 0 14px;
     border: 1px solid #ddd;
     border-radius: 8px;
+    background: white;
+    font-size: 15px;
 }
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0;
+}
+
+button {
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 7px;
+    background: #edf1f7;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+button.active {
+    background: #1769d2;
+    color: white;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 720px;
     font-size: 13px;
 }
+
 th, td {
-    padding: 11px 6px;
+    padding: 12px 7px;
     border-bottom: 1px solid #eee;
     text-align: right;
+    white-space: nowrap;
 }
-th:first-child, td:first-child,
-th:nth-child(2), td:nth-child(2) {
+
+th:first-child,
+td:first-child,
+th:nth-child(2),
+td:nth-child(2) {
     text-align: left;
 }
+
 th {
     background: #f5f7fb;
 }
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.stock-link {
+    color: #1769d2;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.stock-link:hover {
+    text-decoration: underline;
+}
+
+.naver-btn {
+    display: inline-block;
+    background: #03c75a;
+    color: white;
+    padding: 7px 9px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.new-badge {
+    display: inline-block;
+    background: #e53935;
+    color: white;
+    padding: 3px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin-left: 4px;
+}
+
 .positive {
     color: #d32f2f;
 }
-.loading {
-    padding: 20px;
+
+.negative {
+    color: #2166d1;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin: 12px 0;
+}
+
+.summary-item {
+    background: #f5f7fb;
+    padding: 13px 7px;
+    border-radius: 9px;
     text-align: center;
+}
+
+.summary-item strong {
+    display: block;
+    font-size: 20px;
+    margin-top: 6px;
+}
+
+.summary-item span {
+    color: #777;
+    font-size: 12px;
+}
+
+#detail {
+    line-height: 1.8;
+}
+
+.detail-title {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.detail-item {
+    background: #f5f7fb;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.detail-item span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+}
+
+.detail-item strong {
+    font-size: 15px;
+}
+
+.small {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media(max-width:500px) {
+    body {
+        padding: 9px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .summary-item strong {
+        font-size: 17px;
+    }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-<h1>📈 투자자별 3일 연속 순매수</h1>
-<p>네이버 증권 데이터 기반 · KOSPI / KOSDAQ</p>
+<h1>📈 3일 연속 순매수 랭킹</h1>
+
+<p class="subtitle">
+KOSPI · KOSDAQ · 외국인 · 기관 · 개인
+</p>
 
 <div class="panel">
 
-<label>시장</label>
+<h3>🔎 검색 조건</h3>
+
+<label>시장 선택</label>
+
 <select id="market">
-<option value="전체">전체</option>
-<option value="KOSPI">KOSPI</option>
-<option value="KOSDAQ">KOSDAQ</option>
+    <option value="전체">전체 시장</option>
+    <option value="KOSPI">KOSPI</option>
+    <option value="KOSDAQ">KOSDAQ</option>
 </select>
 
-<label>투자자</label>
+<label>투자자 선택</label>
+
 <select id="investor">
-<option value="외국인">외국인</option>
-<option value="기관">기관</option>
-<option value="개인">개인</option>
+    <option value="외국인">외국인</option>
+    <option value="기관">기관</option>
+    <option value="개인">개인</option>
 </select>
+
+<label>종목 구분</label>
+
+<div class="filter-buttons">
+
+    <button class="active" data-filter="all">
+        전체 TOP 20
+    </button>
+
+    <button data-filter="new">
+        🆕 신규 편입
+    </button>
+
+    <button data-filter="existing">
+        기존 편입
+    </button>
+
+</div>
+
+<div class="summary">
+
+    <div class="summary-item">
+        <span>전체 종목</span>
+        <strong id="totalCount">0</strong>
+    </div>
+
+    <div class="summary-item">
+        <span>신규 편입</span>
+        <strong id="newCount">0</strong>
+    </div>
+
+    <div class="summary-item">
+        <span>기존 편입</span>
+        <strong id="existingCount">0</strong>
+    </div>
+
+</div>
 
 </div>
 
 <div class="panel">
-<h3 id="heading">순매수 TOP 20</h3>
-<div id="result" class="loading">데이터 불러오는 중...</div>
+
+<h3 id="heading">외국인 순매수 TOP 20</h3>
+
+<div id="result">
+데이터 불러오는 중...
 </div>
+
+</div>
+
+<div class="panel" id="detailPanel" hidden>
+
+    <div class="detail-title" id="detailName">
+        선택 종목
+    </div>
+
+    <div id="detail"></div>
+
+    <p>
+        <a
+            id="naverDetail"
+            class="naver-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            네이버 투자자별 매매동향 보기 ↗
+        </a>
+    </p>
+
+</div>
+
+<p class="small">
+신규 편입은 이전 랭킹 데이터와 비교하여 판정합니다.
+순매수 금액은 순매수 수량 × 거래일별 종가의 추정치입니다.
+</p>
 
 </div>
 
 <script>
+
 let allData = [];
+let previousData = [];
+
+let currentFilter = "all";
+
+const $ = id => document.getElementById(id);
+
+
+function escapeHtml(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]
+    );
+}
+
+
+function getCode(row) {
+
+    return String(row.code ?? "").padStart(6, "0");
+
+}
+
+
+function getKey(row) {
+
+    return [
+        row.market,
+        row.investor,
+        getCode(row)
+    ].join("_");
+
+}
+
+
+function naverUrl(code) {
+
+    return "https://m.stock.naver.com/domestic/stock/"
+        + encodeURIComponent(code)
+        + "/tradingTrend";
+
+}
+
+
+async function fetchJson(url) {
+
+    const response = await fetch(
+        url + "?t=" + Date.now()
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            "파일을 불러오지 못했습니다: " + url
+        );
+    }
+
+    return await response.json();
+
+}
+
 
 async function loadData() {
-    const result = document.getElementById("result");
 
     try {
-        const response = await fetch(
-            "./data/ranking.json?t=" + Date.now()
+
+        allData = await fetchJson(
+            "./data/ranking.json"
         );
 
-        if (!response.ok) {
-            throw new Error("ranking.json 파일을 찾을 수 없습니다.");
+        if (!Array.isArray(allData)) {
+            throw new Error("현재 랭킹 형식 오류");
         }
 
-        allData = await response.json();
+        try {
+
+            previousData = await fetchJson(
+                "./data/previous_ranking.json"
+            );
+
+            if (!Array.isArray(previousData)) {
+                previousData = [];
+            }
+
+        } catch (error) {
+
+            previousData = [];
+
+        }
 
         render();
 
     } catch (error) {
-        result.textContent = error.message;
+
+        $("result").textContent = error.message;
+
     }
+
 }
 
-function render() {
-    const market = document.getElementById("market").value;
-    const investor = document.getElementById("investor").value;
 
-    const filtered = allData
-        .filter(row =>
-            row.investor === investor &&
-            (market === "전체" || row.market === market)
+function getRankedData() {
+
+    const market = $("market").value;
+    const investor = $("investor").value;
+
+    const filtered = allData.filter(row =>
+        row.investor === investor &&
+        (
+            market === "전체" ||
+            row.market === market
         )
-        .sort((a, b) => b.net_amount - a.net_amount)
-        .slice(0, 20);
+    );
 
-    document.getElementById("heading").textContent =
-        investor + " 순매수 TOP 20";
+    filtered.sort(
+        (a, b) =>
+            Number(b.net_amount) -
+            Number(a.net_amount)
+    );
 
-    if (!filtered.length) {
-        document.getElementById("result").textContent =
-            "조건에 해당하는 데이터가 없습니다.";
+    return filtered.slice(0, 20);
+
+}
+
+
+function render() {
+
+    const current = getRankedData();
+
+    const previousKeys = new Set(
+        previousData
+            .filter(row =>
+                row.investor === $("investor").value &&
+                (
+                    $("market").value === "전체" ||
+                    row.market === $("market").value
+                )
+            )
+            .sort(
+                (a, b) =>
+                    Number(b.net_amount) -
+                    Number(a.net_amount)
+            )
+            .slice(0, 20)
+            .map(getKey)
+    );
+
+    const newStocks = current.filter(
+        row => !previousKeys.has(getKey(row))
+    );
+
+    const existingStocks = current.filter(
+        row => previousKeys.has(getKey(row))
+    );
+
+    $("totalCount").textContent = current.length;
+    $("newCount").textContent = newStocks.length;
+    $("existingCount").textContent = existingStocks.length;
+
+    let display = current;
+
+    if (currentFilter === "new") {
+        display = newStocks;
+    }
+
+    if (currentFilter === "existing") {
+        display = existingStocks;
+    }
+
+    const investor = $("investor").value;
+
+    $("heading").textContent =
+        currentFilter === "new"
+            ? investor + " 신규 편입 종목"
+            : currentFilter === "existing"
+                ? investor + " 기존 편입 종목"
+                : investor + " 순매수 TOP 20";
+
+    if (previousData.length === 0) {
+
+        $("result").innerHTML =
+            "<p>이전 랭킹 데이터가 없어 신규 편입을 아직 판정할 수 없습니다. 첫 비교 데이터부터 저장해야 합니다.</p>";
+
+        if (currentFilter !== "all") {
+            $("result").innerHTML +=
+                "<p>현재 신규 및 기존 편입 필터는 이전 랭킹이 저장된 후 이용할 수 있습니다.</p>";
+        }
+
+        if (currentFilter !== "all") return;
+
+    }
+
+    if (!display.length) {
+
+        $("result").textContent =
+            "해당 조건의 종목이 없습니다.";
+
         return;
+
     }
 
     let html = `
+    <div class="table-wrap">
     <table>
+
     <thead>
     <tr>
-    <th>순위</th>
-    <th>종목</th>
-    <th>시장</th>
-    <th>순매수 수량</th>
-    <th>순매수 금액(억원)</th>
+        <th>순위</th>
+        <th>종목명</th>
+        <th>시장</th>
+        <th>순매수 수량</th>
+        <th>순매수 금액(억원)</th>
+        <th>네이버</th>
     </tr>
     </thead>
+
     <tbody>
     `;
 
-    filtered.forEach((row, index) => {
+    display.forEach((row, index) => {
+
+        const code = getCode(row);
+
+        const amount =
+            Number(row.net_amount) / 100000000;
+
+        const quantity =
+            Number(row.net_quantity);
+
+        const isNew = !previousKeys.has(getKey(row));
+
         html += `
         <tr>
-        <td>${index + 1}</td>
-        <td>${escapeHtml(row.name)}</td>
-        <td>${escapeHtml(row.market)}</td>
-        <td>${Number(row.net_quantity).toLocaleString("ko-KR")}</td>
-        <td class="positive">
-        ${(Number(row.net_amount) / 100000000).toFixed(2)}
-        </td>
+
+            <td>${index + 1}</td>
+
+            <td>
+                <a
+                    class="stock-link"
+                    href="#detailPanel"
+                    onclick="selectStock('${escapeHtml(code)}')"
+                >
+                    ${escapeHtml(row.name)}
+                </a>
+
+                ${isNew && previousData.length
+                    ? '<span class="new-badge">NEW</span>'
+                    : ''
+                }
+
+            </td>
+
+            <td>${escapeHtml(row.market)}</td>
+
+            <td class="${quantity >= 0 ? "positive" : "negative"}">
+                ${quantity.toLocaleString("ko-KR")}
+            </td>
+
+            <td class="${amount >= 0 ? "positive" : "negative"}">
+                ${amount.toFixed(2)}
+            </td>
+
+            <td>
+                <a
+                    class="naver-btn"
+                    href="${naverUrl(code)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    매매동향 ↗
+                </a>
+            </td>
+
         </tr>
         `;
+
     });
 
-    html += "</tbody></table>";
+    html += `
+    </tbody>
+    </table>
+    </div>
+    `;
 
-    document.getElementById("result").innerHTML = html;
+    $("result").innerHTML = html;
+
 }
 
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+
+function selectStock(code) {
+
+    const row = allData.find(
+        item => getCode(item) === code
+    );
+
+    if (!row) return;
+
+    $("detailPanel").hidden = false;
+
+    $("detailName").textContent =
+        row.name + " (" + code + ")";
+
+    const amount =
+        Number(row.net_amount) / 100000000;
+
+    $("detail").innerHTML = `
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span>시장</span>
+                <strong>${escapeHtml(row.market)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>투자자</span>
+                <strong>${escapeHtml(row.investor)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>3일 순매수 수량</span>
+                <strong>
+                    ${Number(row.net_quantity).toLocaleString("ko-KR")}주
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span>3일 순매수 금액</span>
+                <strong>
+                    ${amount.toFixed(2)}억원
+                </strong>
+            </div>
+
+        </div>
+
+        <p class="small">
+            거래일: ${
+                Array.isArray(row.dates)
+                    ? row.dates.map(escapeHtml).join(" / ")
+                    : "-"
+            }
+        </p>
+
+    `;
+
+    $("naverDetail").href = naverUrl(code);
+
+    $("detailPanel").scrollIntoView({
+        behavior: "smooth"
+    });
+
 }
 
-document.getElementById("market").addEventListener("change", render);
-document.getElementById("investor").addEventListener("change", render);
+
+$("market").addEventListener(
+    "change",
+    render
+);
+
+$("investor").addEventListener(
+    "change",
+    render
+);
+
+
+document.querySelectorAll(
+    ".filter-buttons button"
+).forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        currentFilter = button.dataset.filter;
+
+        document.querySelectorAll(
+            ".filter-buttons button"
+        ).forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        render();
+
+    });
+
+});
+
 
 loadData();
+
 </script>
 
 </body>
 </html>
-
