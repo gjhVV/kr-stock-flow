@@ -1,29 +1,23 @@
 
-name: Update Investor Ranking
+name: Korean Stock Investor Flow
 
 on:
-  schedule:
-    # 한국시간 평일 21:30
-    - cron: "30 12 * * 1-5"
   workflow_dispatch:
-
-# 중복 실행 방지
-concurrency:
-  group: investor-ranking-update
-  cancel-in-progress: true
 
 permissions:
   contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
+concurrency:
+  group: stock-collector
+  cancel-in-progress: false
 
-    # 20분 이상 실행하지 않음
-    timeout-minutes: 20
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -36,21 +30,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Collect data
-        timeout-minutes: 17
-        run: |
-          python -u collector.py
+      - name: Collect KOSPI and KOSDAQ
+        run: python collector.py
 
-      - name: Save ranking
+      - name: Merge raw data
+        run: python merge_data.py
+
+      - name: Generate ranking
+        run: python analyze_market.py
+
+      - name: Check ranking file
+        run: |
+          test -s data/ranking.json
+          python -c "import json; json.load(open('data/ranking.json', encoding='utf-8'))"
+
+      - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/ranking.json
-
-          if ! git diff --cached --quiet; then
-            git commit -m "Update investor ranking"
-            git push
-          else
-            echo "No data changes"
-          fi
+          git add -f data/
+          git diff --cached --quiet || git commit -m "Update stock investor ranking"
+          git push
