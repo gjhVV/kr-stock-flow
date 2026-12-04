@@ -3,9 +3,14 @@ name: Update Investor Ranking
 
 on:
   schedule:
-    # 한국시간 평일 21:30 (UTC 12:30)
+    # 한국시간 평일 21:30
     - cron: "30 12 * * 1-5"
   workflow_dispatch:
+
+# 중복 실행 방지
+concurrency:
+  group: investor-ranking-update
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -13,6 +18,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+
+    # 20분 이상 실행하지 않음
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -25,18 +33,24 @@ jobs:
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Collect and analyze
+      - name: Collect data
+        timeout-minutes: 17
         run: |
-          python collector.py
+          python -u collector.py
 
-      - name: Save updated ranking
+      - name: Save ranking
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add data/ranking.json
-          git diff --cached --quiet || (
+
+          if ! git diff --cached --quiet; then
             git commit -m "Update investor ranking"
             git push
-          )
+          else
+            echo "No data changes"
+          fi
