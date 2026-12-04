@@ -68,4 +68,49 @@ def fetch_naver_daily(code, count=60):
                 "o": int(float(o)),
                 "h": int(float(h)),
                 "l": int(float(l)),
-                
+                "c": int(float(c)),
+            })
+    return candles
+
+
+def parse_int_cell(val):
+    s = str(val).replace(",", "").replace("+", "").replace("\xa0", "").strip()
+    if not s or s in ("-", "N/A", "nan", "None"):
+        return 0
+    return int(float(s))
+
+
+def fetch_naver_investor_5d(code):
+    url = f"https://finance.naver.com/item/frgn.naver?code={code}"
+    resp = requests.get(url, headers=HEADERS, timeout=12)
+    resp.raise_for_status()
+
+    tables = pd.read_html(resp.text, flavor="lxml")
+    for df in tables:
+        if df is None or df.empty or len(df.columns) < 7:
+            continue
+
+        valid_rows = []
+        for _, row in df.iterrows():
+            dt_txt = str(row.iloc[0]).strip()
+            if re.match(r"^\d{4}\.\d{2}\.\d{2}$", dt_txt):
+                valid_rows.append(row)
+
+        if len(valid_rows) >= 5:
+            sub = pd.DataFrame(valid_rows[:5]).iloc[::-1]
+            dates = [str(r.iloc[0]).strip()[5:].replace(".", "-") for _, r in sub.iterrows()]
+            close_list = [parse_int_cell(r.iloc[1]) for _, r in sub.iterrows()]
+            inst_qty = [parse_int_cell(r.iloc[5]) for _, r in sub.iterrows()]
+            frgn_qty = [parse_int_cell(r.iloc[6]) for _, r in sub.iterrows()]
+
+            foreign_amt = [round((q * p) / 1e8, 1) for q, p in zip(frgn_qty, close_list)]
+            inst_amt = [round((q * p) / 1e8, 1) for q, p in zip(inst_qty, close_list)]
+            indiv_amt = [
+                round((-(q1 + q2) * p) / 1e8, 1)
+                for q1, q2, p in zip(frgn_qty, inst_qty, close_list)
+            ]
+
+            return dates, {
+                "foreign": foreign_amt,
+                "inst": inst_amt,
+                "indiv
