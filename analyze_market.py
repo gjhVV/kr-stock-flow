@@ -1,6 +1,7 @@
 
 import json
 import os
+import sys
 import pandas as pd
 
 from analyzer import analyze
@@ -19,6 +20,8 @@ OUTPUT = "data/ranking.json"
 PREVIOUS = "data/previous_ranking.json"
 
 NEW_OUTPUT = "data/new_entries.json"
+
+EXISTING_OUTPUT = "data/existing_entries.json"
 
 
 # ==========================================
@@ -44,13 +47,11 @@ def save_json(path, data):
             data,
             f,
             ensure_ascii=False,
-            indent=2
+            indent=2,
+            default=str
         )
 
-    os.replace(
-        temp,
-        path
-    )
+    os.replace(temp, path)
 
 
 # ==========================================
@@ -82,11 +83,9 @@ def load_json(path):
         OSError
     ) as e:
 
-        print(
-            f"[경고] 파일 읽기 실패: {path} - {e}"
+        raise RuntimeError(
+            f"JSON 파일 읽기 실패: {path} - {e}"
         )
-
-        return []
 
 
 # ==========================================
@@ -95,19 +94,20 @@ def load_json(path):
 
 def merge_raw_files():
 
-    records = []
-
-    if not os.path.exists(RAW_DIR):
+    if not os.path.isdir(RAW_DIR):
 
         raise FileNotFoundError(
             "data/raw 폴더가 없습니다."
         )
+
+    records = []
 
     files = sorted(
         filename
         for filename in os.listdir(RAW_DIR)
         if filename.endswith(".json")
         and "_failures" not in filename
+        and not filename.endswith(".tmp")
     )
 
     if not files:
@@ -116,9 +116,7 @@ def merge_raw_files():
             "수집된 JSON 파일이 없습니다."
         )
 
-    print(
-        f"수집 파일 개수: {len(files)}"
-    )
+    print("\n===== 수집 데이터 통합 =====")
 
     for filename in files:
 
@@ -128,6 +126,12 @@ def merge_raw_files():
         )
 
         data = load_json(path)
+
+        if not data:
+            print(
+                f"[경고] {filename}: 데이터 없음"
+            )
+            continue
 
         print(
             f"[통합] {filename}: {len(data)}행"
@@ -142,102 +146,111 @@ def merge_raw_files():
         )
 
     print(
-        f"전체 수집 행: {len(records)}"
+        f"\n전체 수집 행: {len(records)}"
     )
 
     return records
 
 
 # ==========================================
-# 이전 순위 준비
+# 이전 랭킹 불러오기
 # ==========================================
 
 def load_previous_ranking():
 
-    previous = load_json(OUTPUT)
-
-    if not previous:
-        previous = load_json(PREVIOUS)
+    previous = load_json(PREVIOUS)
 
     if not previous:
 
         print(
-            "[안내] 이전 랭킹이 없어 신규 편입 비교를 건너뜁니다."
+            "[안내] 이전 랭킹이 없습니다."
         )
 
         return pd.DataFrame()
 
-    previous_df = pd.DataFrame(previous)
+    df = pd.DataFrame(previous)
 
-    required = {
+    required = [
         "market",
         "investor",
         "code",
         "rank"
-    }
+    ]
 
-    if not required.issubset(
-        previous_df.columns
+    if not all(
+        column in df.columns
+        for column in required
     ):
 
-        print(
-            "[경고] 이전 랭킹 형식이 올바르지 않습니다."
+        raise RuntimeError(
+            "이전 랭킹 파일의 컬럼이 올바르지 않습니다."
         )
 
-        return pd.DataFrame()
+    df["code"] = (
+        df["code"]
+        .astype(str)
+        .str.zfill(6)
+    )
 
-    previous_df["rank"] = pd.to_numeric(
-        previous_df["rank"],
+    df["rank"] = pd.to_numeric(
+        df["rank"],
         errors="coerce"
     )
 
-    previous_df = previous_df.dropna(
+    df = df.dropna(
         subset=["rank"]
     )
 
-    return previous_df
+    return df
 
 
 # ==========================================
-# 신규 편입 비교
+# 신규 편입 판정
 # ==========================================
 
-def mark_new_entries(current_df, previous_df):
+def mark_new_entries(
+    current_df,
+    previous_df
+):
 
-    current_df = current_df.copy()
+    result = current_df.copy()
 
-    if current_df.empty:
-        return current_df
+    if result.empty:
+        return result
+
+    result["code"] = (
+        result["code"]
+        .astype(str)
+        .str.zfill(6)
+    )
+
+    # 첫 실행
 
     if previous_df.empty:
 
-        current_df["previous_rank"] = None
-        current_df["is_new_entry"] = None
+        result["previous_rank"] = None
+        result["is_new_entry"] = None
 
-        return current_df
+        print(
+            "[안내] 첫 실행이므로 신규 편입 판정 불가"
+        )
 
-    current_df["code"] = (
-        current_df["code"]
-        .astype(str)
-        .str.zfill(6)
-    )
+        return result
 
-    previous_df = previous_df.copy()
+    # 이전 TOP 20만 비교 대상으로 사용
 
-    previous_df["code"] = (
-        previous_df["code"]
-        .astype(str)
-        .str.zfill(6)
-    )
+    previous_top20 = previous_df[
+        previous_df["rank"] <= 20
+    ].copy()
 
     previous_map = {}
 
-    for _, row in previous_df.iterrows():
+    for _, row in previous_top20.iterrows():
 
         key = (
-            row["market"],
-            row["investor"],
-            row["code"]
+            str(row["market"]),
+            str(row["investor"]),
+            str(row["code"]).zfill(6)
         )
 
         previous_map[key] = int(
@@ -247,12 +260,12 @@ def mark_new_entries(current_df, previous_df):
     previous_ranks = []
     new_flags = []
 
-    for _, row in current_df.iterrows():
+    for _, row in result.iterrows():
 
         key = (
-            row["market"],
-            row["investor"],
-            row["code"]
+            str(row["market"]),
+            str(row["investor"]),
+            str(row["code"]).zfill(6)
         )
 
         old_rank = previous_map.get(key)
@@ -260,32 +273,29 @@ def mark_new_entries(current_df, previous_df):
         if old_rank is None:
 
             previous_ranks.append(None)
+
             new_flags.append(True)
 
         else:
 
             previous_ranks.append(old_rank)
 
-            new_flags.append(
-                old_rank > 20
-            )
+            new_flags.append(False)
 
-    current_df["previous_rank"] = (
-        previous_ranks
-    )
+    result["previous_rank"] = previous_ranks
 
-    current_df["is_new_entry"] = (
-        new_flags
-    )
+    result["is_new_entry"] = new_flags
 
-    return current_df
+    return result
 
 
 # ==========================================
-# 분석 결과 출력
+# 투자자별 결과 출력
 # ==========================================
 
 def print_summary(result):
+
+    print("\n===== 분석 결과 =====")
 
     if result.empty:
 
@@ -295,10 +305,8 @@ def print_summary(result):
 
         return
 
-    print("\n========== 분석 결과 ==========")
-
     print(
-        f"전체 분석 종목: {len(result)}"
+        f"전체 종목: {len(result)}"
     )
 
     if "is_new_entry" in result.columns:
@@ -329,8 +337,22 @@ def print_summary(result):
         ]
 
         print(
-            f"{market}: {len(market_df)}개"
+            f"\n{market}: {len(market_df)}개"
         )
+
+        for investor in result[
+            "investor"
+        ].unique():
+
+            count = len(
+                market_df[
+                    market_df["investor"] == investor
+                ]
+            )
+
+            print(
+                f"  {investor}: {count}개"
+            )
 
 
 # ==========================================
@@ -339,99 +361,139 @@ def print_summary(result):
 
 def main():
 
-    print("\n===== 투자자 순매수 분석 시작 =====\n")
+    print(
+        "\n================================"
+    )
+
+    print(
+        " 국내 투자자 순매수 분석 시작"
+    )
+
+    print(
+        "================================\n"
+    )
 
     # 1. 수집 데이터 통합
 
     records = merge_raw_files()
+
+    # 2. 이전 랭킹 불러오기
+    # collect.yml에서 미리 백업한 파일 사용
+
+    previous_df = load_previous_ranking()
+
+    # 3. 통합 데이터 저장
 
     save_json(
         SOURCE,
         records
     )
 
-    # 2. 기존 랭킹 불러오기
+    # 4. 3일 연속 순매수 분석
 
-    previous_df = load_previous_ranking()
-
-    # 3. 최신 데이터 분석
-
-    current_df = analyze(
-        records
-    )
+    current_df = analyze(records)
 
     if current_df.empty:
 
         raise RuntimeError(
             "분석 결과가 비어 있습니다. "
-            "기존 랭킹을 덮어쓰지 않습니다."
+            "기존 랭킹을 유지합니다."
         )
 
-    # 4. 이전 랭킹과 비교
+    # 5. 신규 편입 판정
 
-    current_df = mark_new_entries(
+    result = mark_new_entries(
         current_df,
         previous_df
     )
 
-    # 5. 신규 편입 종목 추출
+    # 6. 신규 종목 추출
 
-    if not previous_df.empty:
+    if previous_df.empty:
 
-        new_entries = current_df[
-            current_df["is_new_entry"] == True
-        ].copy()
+        new_entries = []
+
+        existing_entries = []
 
     else:
 
-        new_entries = pd.DataFrame()
+        new_entries = result[
+            result["is_new_entry"] == True
+        ].copy()
 
-    # 6. 이전 랭킹 백업
+        existing_entries = result[
+            result["is_new_entry"] == False
+        ].copy()
 
-    old_ranking = load_json(OUTPUT)
+    # 7. JSON 변환
 
-    if old_ranking:
-
-        save_json(
-            PREVIOUS,
-            old_ranking
-        )
-
-    # 7. 최신 랭킹 저장
-
-    ranking_records = current_df.to_dict(
+    ranking_data = result.to_dict(
         orient="records"
     )
 
-    save_json(
-        OUTPUT,
-        ranking_records
+    new_data = new_entries.to_dict(
+        orient="records"
     )
 
-    # 8. 신규 편입 데이터 저장
+    existing_data = existing_entries.to_dict(
+        orient="records"
+    )
+
+    # 8. 결과 저장
+
+    save_json(
+        OUTPUT,
+        ranking_data
+    )
 
     save_json(
         NEW_OUTPUT,
-        new_entries.to_dict(
-            orient="records"
-        )
+        new_data
+    )
+
+    save_json(
+        EXISTING_OUTPUT,
+        existing_data
     )
 
     # 9. 결과 출력
 
-    print_summary(current_df)
+    print_summary(result)
 
-    print("\n===== 저장 완료 =====")
+    print("\n===== 파일 저장 완료 =====")
 
-    print(f"전체 랭킹: {OUTPUT}")
+    print(
+        f"전체 랭킹: {OUTPUT}"
+    )
 
-    print(f"이전 랭킹: {PREVIOUS}")
+    print(
+        f"신규 편입: {NEW_OUTPUT}"
+    )
 
-    print(f"신규 편입: {NEW_OUTPUT}")
+    print(
+        f"기존 편입: {EXISTING_OUTPUT}"
+    )
 
-    print("\n분석 완료!")
+    print(
+        f"통합 데이터: {SOURCE}"
+    )
+
+    print(
+        "\n분석 작업 완료!"
+    )
 
 
 if __name__ == "__main__":
 
-    main()
+    try:
+
+        main()
+
+    except Exception as e:
+
+        print(
+            f"\n[분석 오류] {e}",
+            flush=True
+        )
+
+        sys.exit(1)
