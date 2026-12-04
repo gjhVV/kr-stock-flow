@@ -1,10 +1,12 @@
 import json, re, time
-from io import StringIO
 from datetime import datetime
 import requests
-import pandas as pd
+from bs4 import BeautifulSoup
 
-HDR = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.naver.com/"}
+HDR = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Referer": "https://finance.naver.com/",
+}
 STOCKS = [
     ("005930","삼성전자","KOSPI"),("000660","SK하이닉스","KOSPI"),("207940","삼성바이오로직스","KOSPI"),
     ("373220","LG에너지솔루션","KOSPI"),("005380","현대차","KOSPI"),("000270","기아","KOSPI"),
@@ -33,29 +35,24 @@ def flows(code, debug=False):
     r = requests.get(u, headers=HDR, timeout=12)
     r.raise_for_status()
     r.encoding = r.apparent_encoding or "euc-kr"
-    try:
-        dfs = pd.read_html(StringIO(r.text), flavor="lxml")
-    except Exception as e:
-        if debug: print(f"[DBG-ERR] read_html: {e}")
-        return None, None
+    soup = BeautifulSoup(r.text, "lxml")
 
-    for idx, df in enumerate(dfs):
-        if df is None or df.empty or len(df.columns) < 7:
-            continue
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = ["_".join([str(c) for c in col if "Unnamed" not in str(c)]).strip() for col in df.columns]
-        rows = [(str(row.iloc[0]).strip().replace("-", "."), row) for _, row in df.iterrows() if re.match(r"^\d{4}\.\d{2}\.\d{2}$", str(row.iloc[0]).strip().replace("-", "."))]
-        if len(rows) >= 5:
+    for tbl in soup.find_all("table"):
+        parsed = []
+        for tr in tbl.find_all("tr"):
+            tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+            if len(tds) >= 7:
+                dt = tds[0].replace("-", ".")
+                if re.match(r"^\d{4}\.\d{2}\.\d{2}$", dt):
+                    parsed.append((dt, tds))
+        if len(parsed) >= 5:
             if debug:
-                print(f"[DBG] table {idx} cols={list(df.columns)} sample={list(rows[0][1])}")
-            top5 = rows[:5][::-1]
+                print(f"[DBG] 005930 rows={len(parsed)}, first_tds={parsed[0][1]}")
+            top5 = parsed[:5][::-1]
             dts = [d[5:].replace(".", "-") for d, _ in top5]
-            cs = [num(x.iloc[1]) for _, x in top5]
-            # 뒤에서부터 또는 5, 6번 열 확인
-            c_inst = len(df.columns) - 4 if len(df.columns) >= 9 else 5
-            c_frgn = len(df.columns) - 3 if len(df.columns) >= 9 else 6
-            iq = [num(x.iloc[c_inst]) for _, x in top5]
-            fq = [num(x.iloc[c_frgn]) for _, x in top5]
+            cs = [num(x[1]) for _, x in top5]
+            iq = [num(x[5]) for _, x in top5]
+            fq = [num(x[6]) for _, x in top5]
             return dts, {
                 "foreign": [round((q*c)/1e8, 1) for q, c in zip(fq, cs)],
                 "inst": [round((q*c)/1e8, 1) for q, c in zip(iq, cs)],
@@ -63,6 +60,8 @@ def flows(code, debug=False):
                 "pension": [0.0]*5,
                 "fin": [0.0]*5,
             }
+    if debug:
+        print(f"[DBG] 005930 table not matched, html_len={len(r.text)}, title={soup.title.string if soup.title else None}")
     return None, None
 
 def streak(arr):
@@ -74,16 +73,16 @@ def streak(arr):
 
 def main():
     out, ldates, z = [], ["11-30","12-01","12-02","12-03","12-04"], [0.0]*5
-    nonzero_cnt = 0
+    ok_flow = 0
     for i, (code, name, mkt) in enumerate(STOCKS, 1):
         try:
             cs = daily(code)
             if len(cs) < 2: continue
             dts, fl = flows(code, debug=(i == 1))
-            if not dts or not fl:
+            if dts and fl:
+                ok_flow += 1
+            else:
                 dts, fl = [c["date"][5:] for c in cs[-5:]], {"foreign": z, "inst": z, "indiv": z, "pension": z, "fin": z}
-            if any(v != 0.0 for v in fl["foreign"]) or any(v != 0.0 for v in fl["inst"]):
-                nonzero_cnt += 1
             ldates = dts
             st, nw = {}, {}
             for k, arr in fl.items(): st[k], nw[k] = streak(arr)
@@ -91,8 +90,8 @@ def main():
             out.append({"code": code, "name": name, "market": mkt, "price": c0, "prevClose": c1, "changeRate": round(((c0-c1)/c1)*100, 2) if c1 else 0.0, "dates": dts, "flows": fl, "streaks": st, "newEntries": nw, "daily": cs})
             if i % 10 == 0: time.sleep(0.2)
         except Exception as e:
-            print(f"[ERR] {name}: {type(e).__name__}")
-    print(f"[INFO] 수집 완료: {len(out)}종목, 수급 값 반영: {nonzero_cnt}종목")
+            print(f"[ERR] {name}: {type(e).__name__}: {e}")
+    print(f"[INFO] 총 {len(out)}종목 중 수급 파싱 성공: {ok_flow}종목")
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump({"updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "tradingDays": ldates, "count": len(out), "stocks": out}, f, ensure_ascii=False, indent=2)
 
