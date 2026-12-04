@@ -74,7 +74,7 @@ jobs:
           retention-days: 7
 
   # ==================================
-  # 2. 모든 수집 결과 통합 및 분석
+  # 2. 통합 및 분석
   # ==================================
 
   merge:
@@ -86,11 +86,27 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      # 이전 랭킹은 checkout으로 가져온 저장소의
+      # data/ranking.json에 보존되어 있음
+
+      - name: Backup previous ranking
+        run: |
+          mkdir -p data
+
+          if [ -s data/ranking.json ]; then
+            cp data/ranking.json data/previous_ranking.json
+            echo "이전 랭킹 백업 완료"
+          else
+            echo "첫 실행: 이전 랭킹 없음"
+          fi
 
       - name: Download all shard results
         uses: actions/download-artifact@v4
@@ -117,6 +133,11 @@ jobs:
           test -s data/ranking.json
           python -c "import json; json.load(open('data/ranking.json', encoding='utf-8'))"
 
+      - name: Validate new entries JSON
+        run: |
+          test -s data/new_entries.json
+          python -c "import json; json.load(open('data/new_entries.json', encoding='utf-8'))"
+
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
@@ -128,4 +149,3 @@ jobs:
             git commit -m "Update stock investor ranking"
 
           git push
-
