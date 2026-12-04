@@ -85,6 +85,10 @@ def get_flows(code):
     r = fetch(url)
     html = r.content.decode("euc-kr", errors="replace")
 
+    # 진단: 표가 없는 응답이면 상태코드/길이/앞부분을 SKIP 로그에 남긴다
+    if "<table" not in html:
+        raise ValueError(f"표 없음 status={r.status_code} len={len(html)} head={html[:200]!r}")
+
     for df in pd.read_html(io.StringIO(html), flavor="lxml"):
         if df is None or df.empty or len(df.columns) < 7:
             continue
