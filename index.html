@@ -56,8 +56,7 @@ label {
     margin-bottom: 6px;
 }
 
-select,
-input {
+select, input {
     width: 100%;
     padding: 11px;
     border: 1px solid #dce2ea;
@@ -170,13 +169,10 @@ tbody tr:hover {
     background: #f1f7ff;
 }
 
-/* 네이버 종목 링크 */
-
 .stock-link {
     color: #172b4d;
     font-weight: bold;
     text-decoration: none;
-    cursor: pointer;
 }
 
 .stock-link:hover {
@@ -189,8 +185,6 @@ tbody tr:hover {
     font-size: 11px;
     color: #64748b;
 }
-
-/* 주가 */
 
 .price {
     font-size: 15px;
@@ -276,7 +270,7 @@ tbody tr:hover {
 <h1>📈 투자자별 3일 연속 순매수</h1>
 
 <div class="subtitle">
-KOSPI · KOSDAQ · 외국인 · 기관 · 개인
+네이버 증권 데이터 기반 · KOSPI / KOSDAQ
 </div>
 
 <div class="panel">
@@ -293,10 +287,10 @@ KOSPI · KOSDAQ · 외국인 · 기관 · 개인
 </div>
 
 <div>
-<label>투자자 조건</label>
+<label>조회 조건</label>
 <select id="matchCount">
-<option value="1">1개 이상 순매수</option>
-<option value="2">2개 이상 동시 순매수</option>
+<option value="0">검색 종목 전체</option>
+<option value="2">2개 이상 순매수</option>
 <option value="3">3개 모두 순매수</option>
 </select>
 </div>
@@ -339,7 +333,7 @@ KOSPI · KOSDAQ · 외국인 · 기관 · 개인
 </div>
 
 <div class="buttons">
-<button onclick="selectInvestors(1)">외국인</button>
+<button onclick="selectInvestors(1)">외국인만</button>
 <button onclick="selectInvestors(2)">외국인 + 기관</button>
 <button onclick="selectInvestors(3)">3개 모두</button>
 <button onclick="selectInvestors(0)">전체 선택</button>
@@ -354,7 +348,7 @@ KOSPI · KOSDAQ · 외국인 · 기관 · 개인
 <div class="summary">
 
 <div class="summary-card">
-<small>검색 종목</small>
+<small>검색 결과 종목</small>
 <strong id="totalCount">0</strong>
 </div>
 
@@ -405,6 +399,7 @@ KOSPI · KOSDAQ · 외국인 · 기관 · 개인
 </tbody>
 
 </table>
+
 </div>
 
 </div>
@@ -493,7 +488,6 @@ function groupStocks(data) {
                 code: code,
                 name: row.name,
                 market: row.market,
-
                 close: Number(row.close) || 0,
 
                 change:
@@ -507,13 +501,9 @@ function groupStocks(data) {
                     : Number(row.change_rate),
 
                 investors: {},
-
                 rank: 999999,
-
                 isNew: false,
-
                 previousRank: null,
-
                 dates: row.dates || []
             });
         }
@@ -537,18 +527,15 @@ function groupStocks(data) {
         }
 
         if (row.close != null && Number(row.close) > 0) {
-
             stock.close = Number(row.close);
+        }
 
-            stock.change =
-                row.change == null
-                ? null
-                : Number(row.change);
+        if (row.change != null) {
+            stock.change = Number(row.change);
+        }
 
-            stock.change_rate =
-                row.change_rate == null
-                ? null
-                : Number(row.change_rate);
+        if (row.change_rate != null) {
+            stock.change_rate = Number(row.change_rate);
         }
 
         if (row.dates && row.dates.length) {
@@ -572,7 +559,7 @@ function getInvestorData(stock, selected) {
     });
 }
 
-/* 화면 표시 */
+/* 조회 및 화면 표시 */
 
 function render() {
 
@@ -613,9 +600,7 @@ function render() {
         if (
             market !== "전체" &&
             stock.market !== market
-        ) {
-            return false;
-        }
+        ) return false;
 
         const keyword =
             stock.name.toLowerCase().includes(search) ||
@@ -626,7 +611,15 @@ function render() {
         const matched =
             getInvestorData(stock, selected);
 
-        if (matched.length < minCount) return false;
+        if (
+            minCount > 0 &&
+            matched.length < minCount
+        ) return false;
+
+        if (
+            minCount === 3 &&
+            selected.length !== 3
+        ) return false;
 
         if (
             entryFilter === "new" &&
@@ -717,8 +710,14 @@ function render() {
     document.getElementById("tripleCount").textContent =
         numberFormat.format(tripleCount);
 
+    const titles = {
+        0: "검색 종목 전체",
+        2: "2개 이상 순매수 종목",
+        3: "3개 모두 순매수 종목"
+    };
+
     document.getElementById("resultTitle").textContent =
-        `검색 결과 ${filtered.length}개 종목`;
+        `${titles[minCount]} · ${filtered.length}개`;
 
     if (filtered.length === 0) {
 
@@ -732,6 +731,8 @@ function render() {
 
         return;
     }
+
+    /* 표 출력 */
 
     tbody.innerHTML = filtered.map((stock, index) => {
 
@@ -756,9 +757,7 @@ function render() {
 
         if (
             stock.change !== null &&
-            stock.change_rate !== null &&
-            Number.isFinite(stock.change) &&
-            Number.isFinite(stock.change_rate)
+            stock.change_rate !== null
         ) {
 
             if (stock.change > 0) {
@@ -766,11 +765,11 @@ function render() {
                 changeClass = "rise";
 
                 priceChange =
-                    "▲ +" +
+                    "▲ " +
                     formatSigned(stock.change) +
-                    "원 (+" +
-                    Math.abs(stock.change_rate).toFixed(2) +
-                    "%)";
+                    "원 (" +
+                    formatRate(stock.change_rate) +
+                    ")";
 
             } else if (stock.change < 0) {
 
@@ -785,13 +784,9 @@ function render() {
 
             } else {
 
-                changeClass = "flat";
-
                 priceChange = "― 0원 (0.00%)";
             }
         }
-
-        /* 네이버 모바일 증권 주소 */
 
         const naverUrl =
             "https://m.stock.naver.com/domestic/stock/" +
@@ -841,7 +836,7 @@ function render() {
                     }
                 </td>
 
-                <td>${investorBadges}</td>
+                <td>${investorBadges || "-"}</td>
 
                 <td class="positive">
                     ${quantity(stock.net_quantity)}
@@ -916,7 +911,7 @@ document.querySelectorAll(".investor")
     el.addEventListener("change", render);
 });
 
-/* JSON 데이터 불러오기 */
+/* 데이터 불러오기 */
 
 async function loadData() {
 
