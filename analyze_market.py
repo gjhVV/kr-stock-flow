@@ -30,10 +30,10 @@ EXISTING_OUTPUT = "data/existing_entries.json"
 
 def save_json(path, data):
 
-    os.makedirs(
-        os.path.dirname(path),
-        exist_ok=True
-    )
+    directory = os.path.dirname(path)
+
+    if directory:
+        os.makedirs(directory, exist_ok=True)
 
     temp = path + ".tmp"
 
@@ -76,20 +76,19 @@ def load_json(path):
         if isinstance(data, list):
             return data
 
-        return []
+        raise ValueError(
+            f"JSON 형식이 리스트가 아닙니다: {path}"
+        )
 
-    except (
-        json.JSONDecodeError,
-        OSError
-    ) as e:
+    except Exception as e:
 
         raise RuntimeError(
-            f"JSON 파일 읽기 실패: {path} - {e}"
+            f"JSON 읽기 실패: {path} - {e}"
         )
 
 
 # ==========================================
-# 수집 파일 통합
+# 수집 데이터 통합
 # ==========================================
 
 def merge_raw_files():
@@ -99,8 +98,6 @@ def merge_raw_files():
         raise FileNotFoundError(
             "data/raw 폴더가 없습니다."
         )
-
-    records = []
 
     files = sorted(
         filename
@@ -116,6 +113,8 @@ def merge_raw_files():
             "수집된 JSON 파일이 없습니다."
         )
 
+    records = []
+
     print("\n===== 수집 데이터 통합 =====")
 
     for filename in files:
@@ -128,9 +127,11 @@ def merge_raw_files():
         data = load_json(path)
 
         if not data:
+
             print(
                 f"[경고] {filename}: 데이터 없음"
             )
+
             continue
 
         print(
@@ -177,14 +178,13 @@ def load_previous_ranking():
         "rank"
     ]
 
-    if not all(
-        column in df.columns
-        for column in required
-    ):
+    for column in required:
 
-        raise RuntimeError(
-            "이전 랭킹 파일의 컬럼이 올바르지 않습니다."
-        )
+        if column not in df.columns:
+
+            raise RuntimeError(
+                f"이전 랭킹 필드 누락: {column}"
+            )
 
     df["code"] = (
         df["code"]
@@ -229,6 +229,7 @@ def mark_new_entries(
     if previous_df.empty:
 
         result["previous_rank"] = None
+
         result["is_new_entry"] = None
 
         print(
@@ -236,8 +237,6 @@ def mark_new_entries(
         )
 
         return result
-
-    # 이전 TOP 20만 비교 대상으로 사용
 
     previous_top20 = previous_df[
         previous_df["rank"] <= 20
@@ -253,11 +252,10 @@ def mark_new_entries(
             str(row["code"]).zfill(6)
         )
 
-        previous_map[key] = int(
-            row["rank"]
-        )
+        previous_map[key] = int(row["rank"])
 
     previous_ranks = []
+
     new_flags = []
 
     for _, row in result.iterrows():
@@ -290,7 +288,80 @@ def mark_new_entries(
 
 
 # ==========================================
-# 투자자별 결과 출력
+# 분석 결과 형식 통일
+# ==========================================
+
+def normalize_analysis_result(data):
+
+    if isinstance(data, pd.DataFrame):
+
+        result = data.copy()
+
+    elif isinstance(data, list):
+
+        result = pd.DataFrame(data)
+
+    elif isinstance(data, dict):
+
+        result = pd.DataFrame(data)
+
+    else:
+
+        raise TypeError(
+            "analyze() 반환 형식 오류: "
+            f"{type(data).__name__}"
+        )
+
+    if result.empty:
+        return result
+
+    required = [
+        "market",
+        "investor",
+        "code",
+        "name",
+        "rank",
+        "net_quantity",
+        "net_amount",
+        "dates"
+    ]
+
+    missing = [
+        column
+        for column in required
+        if column not in result.columns
+    ]
+
+    if missing:
+
+        raise RuntimeError(
+            f"분석 결과 필드 누락: {missing}"
+        )
+
+    result["code"] = (
+        result["code"]
+        .astype(str)
+        .str.zfill(6)
+    )
+
+    result["rank"] = pd.to_numeric(
+        result["rank"],
+        errors="coerce"
+    )
+
+    result = result.dropna(
+        subset=["rank"]
+    )
+
+    result["rank"] = (
+        result["rank"].astype(int)
+    )
+
+    return result
+
+
+# ==========================================
+# 결과 출력
 # ==========================================
 
 def print_summary(result):
@@ -306,7 +377,7 @@ def print_summary(result):
         return
 
     print(
-        f"전체 종목: {len(result)}"
+        f"전체 분석 행: {len(result)}"
     )
 
     if "is_new_entry" in result.columns:
@@ -327,10 +398,7 @@ def print_summary(result):
             f"기존 편입: {existing_count}"
         )
 
-    for market in [
-        "KOSPI",
-        "KOSDAQ"
-    ]:
+    for market in ["KOSPI", "KOSDAQ"]:
 
         market_df = result[
             result["market"] == market
@@ -340,9 +408,9 @@ def print_summary(result):
             f"\n{market}: {len(market_df)}개"
         )
 
-        for investor in result[
-            "investor"
-        ].unique():
+        for investor in sorted(
+            market_df["investor"].unique()
+        ):
 
             count = len(
                 market_df[
@@ -361,24 +429,19 @@ def print_summary(result):
 
 def main():
 
-    print(
-        "\n================================"
-    )
+    print("\n================================")
 
     print(
         " 국내 투자자 순매수 분석 시작"
     )
 
-    print(
-        "================================\n"
-    )
+    print("================================")
 
     # 1. 수집 데이터 통합
 
     records = merge_raw_files()
 
     # 2. 이전 랭킹 불러오기
-    # collect.yml에서 미리 백업한 파일 사용
 
     previous_df = load_previous_ranking()
 
@@ -391,7 +454,16 @@ def main():
 
     # 4. 3일 연속 순매수 분석
 
-    current_df = analyze(records)
+    print("\n===== 투자자 분석 시작 =====")
+
+    raw_result = analyze(records)
+
+    # 5. 반환 형식 통일
+    # DataFrame / list 모두 지원
+
+    current_df = normalize_analysis_result(
+        raw_result
+    )
 
     if current_df.empty:
 
@@ -400,20 +472,20 @@ def main():
             "기존 랭킹을 유지합니다."
         )
 
-    # 5. 신규 편입 판정
+    # 6. 신규 편입 판정
 
     result = mark_new_entries(
         current_df,
         previous_df
     )
 
-    # 6. 신규 종목 추출
+    # 7. 신규 및 기존 종목 추출
 
     if previous_df.empty:
 
-        new_entries = []
+        new_entries = pd.DataFrame()
 
-        existing_entries = []
+        existing_entries = pd.DataFrame()
 
     else:
 
@@ -425,7 +497,7 @@ def main():
             result["is_new_entry"] == False
         ].copy()
 
-    # 7. JSON 변환
+    # 8. JSON 변환
 
     ranking_data = result.to_dict(
         orient="records"
@@ -439,7 +511,7 @@ def main():
         orient="records"
     )
 
-    # 8. 결과 저장
+    # 9. 결과 저장
 
     save_json(
         OUTPUT,
@@ -456,7 +528,7 @@ def main():
         existing_data
     )
 
-    # 9. 결과 출력
+    # 10. 결과 출력
 
     print_summary(result)
 
@@ -478,10 +550,12 @@ def main():
         f"통합 데이터: {SOURCE}"
     )
 
-    print(
-        "\n분석 작업 완료!"
-    )
+    print("\n분석 작업 완료!")
 
+
+# ==========================================
+# 실행
+# ==========================================
 
 if __name__ == "__main__":
 
