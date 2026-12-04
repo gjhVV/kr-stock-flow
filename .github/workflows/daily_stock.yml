@@ -23,7 +23,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pykrx pandas requests
+          pip install pykrx FinanceDataReader pandas requests lxml
 
       - name: Run data scraper
         run: python update_data.py
@@ -32,6 +32,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
+          git pull --rebase origin main || true
           git add data.json
           git diff --quiet && git diff --staged --quiet || git commit -m "Update KRX investor flow data"
-          git push
+          git push origin main
