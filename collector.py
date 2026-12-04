@@ -4,30 +4,91 @@ import pandas as pd
 import json
 import os
 import time
+import requests
+from datetime import datetime, timezone
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from naver_client import get_investor_data
 from analyzer import normalize_rows, analyze
 
+MAX_RUNTIME = 16 * 60
+REQUEST_TIMEOUT = 10
+MAX_FAILURES = 30
+
+START_TIME = time.monotonic()
+
+
+def remaining_time():
+    return MAX_RUNTIME - (
+        time.monotonic() - START_TIME
+    )
+
+
 def collect_market(market):
+    print(f"\n[{market}] 종목 목록 조회")
+
     listing = fdr.StockListing(market)
 
-    records = []
+    if listing.empty:
+        raise RuntimeError(
+            f"{market} 종목 목록 조회 실패"
+        )
 
-    for _, stock in listing.iterrows():
-        code = str(stock["Code"]).zfill(6)
-        name = stock["Name"]
+    records = []
+    failures = 0
+    total = len(listing)
+
+    for index, stock in enumerate(
+        listing.itertuples(index=False),
+        start=1
+    ):
+        if remaining_time() <= 0:
+            raise TimeoutError(
+                "전체 수집 시간 제한 도달"
+            )
+
+        code = str(getattr(stock, "Code")).zfill(6)
+        name = str(getattr(stock, "Name"))
 
         try:
-            payload = get_investor_data(code)
+            payload = get_investor_data(
+                code,
+                timeout=REQUEST_TIMEOUT
+            )
 
             rows = normalize_rows(
-                payload, code, name, market
+                payload,
+                code,
+                name,
+                market
             )
+
             records.extend(rows)
 
         except Exception as e:
-            print(f"수집 실패: {code} {name}: {e}")
+            failures += 1
+            print(
+                f"[실패] {code} {name}: {e}",
+                flush=True
+            )
+
+            if failures >= MAX_FAILURES:
+                raise RuntimeError(
+                    "연속 실패 한도 도달. "
+                    "API 응답 상태를 확인하세요."
+                )
+
+        if index % 50 == 0 or index == total:
+            print(
+                f"[{market}] {index}/{total} "
+                f"완료 | 실패 {failures} | "
+                f"남은 시간 {remaining_time():.0f}초",
+                flush=True
+            )
+
+    if failures:
+        print(
+            f"[{market}] 총 실패: {failures}"
+        )
 
     return records
 
@@ -35,24 +96,37 @@ def collect_market(market):
 def main():
     all_records = []
 
-    # 종목 수가 많으므로 시장별 순차 수집
     for market in ["KOSPI", "KOSDAQ"]:
-        print(f"{market} 수집 시작")
-        all_records.extend(collect_market(market))
+        if remaining_time() <= 0:
+            raise TimeoutError("수집 시간 초과")
+
+        records = collect_market(market)
+        all_records.extend(records)
 
     ranking = analyze(all_records)
 
+    if ranking.empty:
+        raise RuntimeError(
+            "분석 결과가 없습니다. 기존 파일을 보존합니다."
+        )
+
     os.makedirs("data", exist_ok=True)
 
-    if ranking.empty:
-        print("유효한 3일 연속 순매수 결과가 없습니다.")
-        raise RuntimeError("분석 결과 없음: 기존 데이터를 덮어쓰지 않습니다.")
-
     output = ranking.copy()
-    output["dates"] = output["dates"].apply(list)
+
+    output["dates"] = output["dates"].apply(
+        lambda x: list(x)
+    )
+
+    output["updated_at"] = datetime.now(
+        timezone.utc
+    ).isoformat()
+
+    temp_file = "data/ranking.json.tmp"
+    final_file = "data/ranking.json"
 
     with open(
-        "data/ranking.json",
+        temp_file,
         "w",
         encoding="utf-8"
     ) as f:
@@ -63,9 +137,13 @@ def main():
             indent=2
         )
 
-    print(f"완료: {len(ranking)}개 종목")
+    os.replace(temp_file, final_file)
+
+    print(
+        f"\n수집 성공: {len(ranking)}개 종목",
+        flush=True
+    )
 
 
 if __name__ == "__main__":
     main()
-
