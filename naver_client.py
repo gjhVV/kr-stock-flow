@@ -8,54 +8,61 @@ HEADERS = {
     "Accept": "application/json, text/plain, */*"
 }
 
-def request_json(url, params=None):
-    response = requests.get(
-        url,
-        params=params,
-        headers=HEADERS,
-        timeout=20
-    )
-
-    response.raise_for_status()
-    return response.json()
-
-
-def get_investor_data(code):
+def get_investor_data(code, timeout=10):
     code = str(code).zfill(6)
 
-    # 1차: 모바일 증권 투자자 동향
-    url = (
-        "https://m.stock.naver.com/"
-        "front-api/stock/domestic/trend"
-    )
-
-    try:
-        result = request_json(
-            url,
+    urls = [
+        (
+            "https://m.stock.naver.com/"
+            "front-api/stock/domestic/trend",
             {"code": code}
+        ),
+        (
+            "https://api.stock.naver.com/"
+            f"api/domestic/detail/{code}/trend",
+            {
+                "tradeType": "KRX",
+                "startIdx": 0,
+                "pageSize": 20
+            }
         )
+    ]
 
-        if result:
-            return result
+    errors = []
 
-    except requests.RequestException as e:
-        print(f"모바일 API 실패: {e}")
+    for url, params in urls:
+        for attempt in range(2):
+            try:
+                response = requests.get(
+                    url,
+                    params=params,
+                    headers=HEADERS,
+                    timeout=(3, timeout)
+                )
 
-    time.sleep(0.3)
+                if response.status_code == 404:
+                    errors.append(f"404: {url}")
+                    break
 
-    # 2차: 종목 상세 투자자 동향
-    url = (
-        "https://api.stock.naver.com/"
-        f"api/domestic/detail/{code}/trend"
+                response.raise_for_status()
+
+                data = response.json()
+
+                if not isinstance(data, (dict, list)):
+                    raise ValueError("잘못된 JSON 구조")
+
+                return data
+
+            except requests.RequestException as e:
+                errors.append(str(e))
+
+                if attempt == 0:
+                    time.sleep(1)
+
+            except ValueError as e:
+                errors.append(str(e))
+                break
+
+    raise RuntimeError(
+        f"{code} 데이터 수집 실패: {' | '.join(errors)}"
     )
-
-    result = request_json(
-        url,
-        {
-            "tradeType": "KRX",
-            "startIdx": 0,
-            "pageSize": 20
-        }
-    )
-
-    return result
