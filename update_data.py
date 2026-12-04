@@ -1,4 +1,5 @@
 import json, re, time
+from io import StringIO
 from datetime import datetime
 import requests
 import pandas as pd
@@ -51,7 +52,12 @@ def get_flows(code):
     r.raise_for_status()
     r.encoding = r.apparent_encoding or "euc-kr"
 
-    for df in pd.read_html(r.text, flavor="lxml"):
+    try:
+        tables = pd.read_html(StringIO(r.text), flavor="lxml")
+    except Exception:
+        return None, None
+
+    for df in tables:
         if df is None or df.empty or len(df.columns) < 7:
             continue
         rows = []
@@ -60,7 +66,7 @@ def get_flows(code):
             if re.match(r"^\d{4}\.\d{2}\.\d{2}$", dt_txt):
                 rows.append((dt_txt, row))
         if len(rows) >= 5:
-            top5 = rows[:5][::-1]  # 과거 -> 최신
+            top5 = rows[:5][::-1]
             dates = [dt[5:].replace(".", "-") for dt, _ in top5]
             closes = [to_num(row.iloc[1]) for _, row in top5]
             inst_q = [to_num(row.iloc[5]) for _, row in top5]
@@ -87,40 +93,17 @@ def streak_info(arr):
 
 def main():
     items, latest_dates = [], ["11-30", "12-01", "12-02", "12-03", "12-04"]
+    no_flow_cnt = 0
     for i, (code, name, mkt) in enumerate(STOCKS, 1):
         try:
             candles = get_daily(code, 60)
             dates, flows = get_flows(code)
-            if i <= 3:
-                print(f"[DEBUG] {name}({code}): candles={len(candles)}, dates={dates}, flows={flows}")
-            if len(candles) < 2 or not dates or not flows:
+            if len(candles) < 2:
                 continue
-            latest_dates = dates
-            streaks, new_entries = {}, {}
-            for k, arr in flows.items():
-                st, nw = streak_info(arr)
-                streaks[k], new_entries[k] = st, nw
-            c_now, c_prev = candles[-1]["c"], candles[-2]["c"]
-            chg = round(((c_now - c_prev) / c_prev) * 100, 2) if c_prev else 0.0
-            items.append({
-                "code": code, "name": name, "market": mkt,
-                "price": c_now, "prevClose": c_prev, "changeRate": chg,
-                "dates": dates, "flows": flows, "streaks": streaks,
-                "newEntries": new_entries, "daily": candles,
-            })
-            if i % 10 == 0:
-                time.sleep(0.2)
-        except Exception as e:
-            print(f"[ERR] {name}({code}): {e}")
-
-    print(f"[INFO] 수집 완료 종목 수: {len(items)}")
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump({
-            "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M KST"),
-            "tradingDays": latest_dates,
-            "count": len(items),
-            "stocks": items,
-        }, f, ensure_ascii=False, indent=2)
-
-if __name__ == "__main__":
-    main()
+            if not dates or not flows:
+                no_flow_cnt += 1
+                # 수급 표가 없을 때 일봉과 종가 기준 기본 데이터로라도 수집되도록 보완
+                dates = [c["date"][5:] for c in candles[-5:]]
+                flows = {
+                    "foreign": [0.0] * 5, "inst": [0.0] * 5, "indiv": [0.0] * 5,
+                    "pension": [0.0]
