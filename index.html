@@ -4,13 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>국내 투자자 순매수 랭킹</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -57,8 +54,7 @@ label {
     margin-bottom: 6px;
 }
 
-select,
-input {
+select, input {
     width: 100%;
     padding: 11px;
     border: 1px solid #dce2ea;
@@ -105,11 +101,6 @@ button {
     font-weight: bold;
 }
 
-button.active {
-    background: #2563eb;
-    color: white;
-}
-
 .summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -141,7 +132,7 @@ button.active {
 
 table {
     width: 100%;
-    min-width: 1050px;
+    min-width: 1100px;
     border-collapse: collapse;
     font-size: 13px;
 }
@@ -178,8 +169,28 @@ tbody tr:hover {
 }
 
 .price {
+    font-size: 15px;
     font-weight: bold;
-    color: #1d4ed8;
+    color: #172033;
+}
+
+.price-change {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.rise {
+    color: #e53935;
+}
+
+.fall {
+    color: #2563eb;
+}
+
+.flat {
+    color: #64748b;
 }
 
 .positive {
@@ -215,13 +226,8 @@ tbody tr:hover {
 }
 
 @media(max-width:600px) {
-    body {
-        padding: 10px;
-    }
-
-    h1 {
-        font-size: 21px;
-    }
+    body { padding: 10px; }
+    h1 { font-size: 21px; }
 
     .summary-card strong {
         font-size: 17px;
@@ -238,172 +244,139 @@ tbody tr:hover {
 
 <div class="container">
 
-    <h1>📈 투자자별 3일 연속 순매수</h1>
+<h1>📈 투자자별 3일 연속 순매수</h1>
 
-    <div class="subtitle">
-        KOSPI · KOSDAQ · 외국인 · 기관 · 개인
-    </div>
+<div class="subtitle">
+KOSPI · KOSDAQ · 외국인 · 기관 · 개인
+</div>
 
-    <div class="panel">
+<div class="panel">
 
-        <div class="filters">
+<div class="filters">
 
-            <div>
-                <label>시장</label>
-                <select id="market">
-                    <option value="전체">전체 시장</option>
-                    <option value="KOSPI">KOSPI</option>
-                    <option value="KOSDAQ">KOSDAQ</option>
-                </select>
-            </div>
+<div>
+<label>시장</label>
+<select id="market">
+<option value="전체">전체 시장</option>
+<option value="KOSPI">KOSPI</option>
+<option value="KOSDAQ">KOSDAQ</option>
+</select>
+</div>
 
-            <div>
-                <label>투자자 조건</label>
-                <select id="matchCount">
-                    <option value="1">1개 이상 순매수</option>
-                    <option value="2">2개 이상 동시 순매수</option>
-                    <option value="3">3개 모두 순매수</option>
-                </select>
-            </div>
+<div>
+<label>투자자 조건</label>
+<select id="matchCount">
+<option value="1">1개 이상 순매수</option>
+<option value="2">2개 이상 동시 순매수</option>
+<option value="3">3개 모두 순매수</option>
+</select>
+</div>
 
-            <div>
-                <label>종목 검색</label>
-                <input
-                    id="search"
-                    placeholder="종목명 또는 종목코드"
-                >
-            </div>
+<div>
+<label>종목 검색</label>
+<input id="search" placeholder="종목명 또는 종목코드">
+</div>
 
-            <div>
-                <label>신규 편입</label>
-                <select id="entryFilter">
-                    <option value="all">전체 종목</option>
-                    <option value="new">신규 편입</option>
-                    <option value="existing">기존 편입</option>
-                </select>
-            </div>
+<div>
+<label>신규 편입</label>
+<select id="entryFilter">
+<option value="all">전체 종목</option>
+<option value="new">신규 편입</option>
+<option value="existing">기존 편입</option>
+</select>
+</div>
 
-        </div>
+</div>
 
-        <label style="margin-top:18px">
-            투자자 선택
-        </label>
+<label style="margin-top:18px">투자자 선택</label>
 
-        <div class="investors">
+<div class="investors">
 
-            <label class="investor-option">
-                <input type="checkbox"
-                       class="investor"
-                       value="외국인"
-                       checked>
-                외국인
-            </label>
+<label class="investor-option">
+<input type="checkbox" class="investor" value="외국인" checked>
+외국인
+</label>
 
-            <label class="investor-option">
-                <input type="checkbox"
-                       class="investor"
-                       value="기관"
-                       checked>
-                기관
-            </label>
+<label class="investor-option">
+<input type="checkbox" class="investor" value="기관" checked>
+기관
+</label>
 
-            <label class="investor-option">
-                <input type="checkbox"
-                       class="investor"
-                       value="개인"
-                       checked>
-                개인
-            </label>
+<label class="investor-option">
+<input type="checkbox" class="investor" value="개인" checked>
+개인
+</label>
 
-        </div>
+</div>
 
-        <div class="buttons">
+<div class="buttons">
+<button onclick="selectInvestors(1)">외국인</button>
+<button onclick="selectInvestors(2)">외국인 + 기관</button>
+<button onclick="selectInvestors(3)">3개 모두</button>
+<button onclick="selectInvestors(0)">전체 선택</button>
+</div>
 
-            <button onclick="selectInvestors(1)">
-                외국인
-            </button>
+<div class="status" id="updated">
+데이터 불러오는 중...
+</div>
 
-            <button onclick="selectInvestors(2)">
-                외국인 + 기관
-            </button>
+</div>
 
-            <button onclick="selectInvestors(3)">
-                3개 모두
-            </button>
+<div class="summary">
 
-            <button onclick="selectInvestors(0)">
-                전체 선택
-            </button>
+<div class="summary-card">
+<small>검색 종목</small>
+<strong id="totalCount">0</strong>
+</div>
 
-        </div>
+<div class="summary-card">
+<small>2개 이상 순매수</small>
+<strong id="doubleCount">0</strong>
+</div>
 
-        <div class="status" id="updated">
-            데이터 불러오는 중...
-        </div>
+<div class="summary-card">
+<small>3개 모두 순매수</small>
+<strong id="tripleCount">0</strong>
+</div>
 
-    </div>
+</div>
 
-    <div class="summary">
+<div class="panel">
+<strong id="resultTitle">전체 순매수 종목</strong>
+<div class="status">
+표의 제목을 누르면 오름차순·내림차순 정렬
+</div>
+</div>
 
-        <div class="summary-card">
-            <small>검색 종목</small>
-            <strong id="totalCount">0</strong>
-        </div>
+<div class="table-wrap">
 
-        <div class="summary-card">
-            <small>2개 이상 순매수</small>
-            <strong id="doubleCount">0</strong>
-        </div>
+<table>
 
-        <div class="summary-card">
-            <small>3개 모두 순매수</small>
-            <strong id="tripleCount">0</strong>
-        </div>
+<thead>
+<tr>
+<th data-sort="rank">순위 ↕</th>
+<th data-sort="name">종목명 ↕</th>
+<th data-sort="market">시장 ↕</th>
+<th data-sort="close">주가 ↕</th>
+<th data-sort="change_rate">등락률 ↕</th>
+<th data-sort="matched">순매수 투자자 ↕</th>
+<th data-sort="net_quantity">순매수 수량 ↕</th>
+<th data-sort="net_amount">순매수 금액 ↕</th>
+<th data-sort="new">편입 구분 ↕</th>
+<th>거래일</th>
+</tr>
+</thead>
 
-    </div>
+<tbody id="stockTable">
+<tr>
+<td colspan="10" class="empty">
+데이터를 불러오는 중입니다.
+</td>
+</tr>
+</tbody>
 
-    <div class="panel">
-        <strong id="resultTitle">
-            전체 순매수 종목
-        </strong>
-
-        <div class="status">
-            표의 제목을 누르면 오름차순·내림차순 정렬
-        </div>
-    </div>
-
-    <div class="table-wrap">
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th data-sort="rank">순위 ↕</th>
-                    <th data-sort="name">종목명 ↕</th>
-                    <th data-sort="market">시장 ↕</th>
-                    <th data-sort="close">현재 주가 ↕</th>
-                    <th data-sort="matched">순매수 투자자 ↕</th>
-                    <th data-sort="net_quantity">순매수 수량 ↕</th>
-                    <th data-sort="net_amount">순매수 금액 ↕</th>
-                    <th data-sort="new">편입 구분 ↕</th>
-                    <th>거래일</th>
-                </tr>
-            </thead>
-
-            <tbody id="stockTable">
-
-                <tr>
-                    <td colspan="9" class="empty">
-                        데이터를 불러오는 중입니다.
-                    </td>
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
+</table>
+</div>
 </div>
 
 <script>
@@ -415,92 +388,80 @@ let currentStocks = [];
 let sortKey = "net_amount";
 let sortDirection = -1;
 
-const investors = [
-    "외국인",
-    "기관",
-    "개인"
-];
+const investors = ["외국인", "기관", "개인"];
 
 const numberFormat = new Intl.NumberFormat("ko-KR");
 
 function money(value) {
-
     return numberFormat.format(
         Math.round(Number(value) || 0)
     ) + "원";
-
 }
 
 function quantity(value) {
-
     return numberFormat.format(
         Math.round(Number(value) || 0)
     );
+}
 
+function formatSigned(value) {
+    const n = Number(value);
+
+    if (!Number.isFinite(n)) return "-";
+
+    const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
+
+    return prefix + numberFormat.format(Math.abs(Math.round(n)));
+}
+
+function formatRate(value) {
+    const n = Number(value);
+
+    if (!Number.isFinite(n)) return "-";
+
+    const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
+
+    return prefix + Math.abs(n).toFixed(2) + "%";
 }
 
 function selectedInvestors() {
-
     return Array.from(
         document.querySelectorAll(".investor:checked")
     ).map(el => el.value);
-
 }
 
 function selectInvestors(type) {
-
-    const checkboxes = document.querySelectorAll(
-        ".investor"
-    );
+    const checkboxes = document.querySelectorAll(".investor");
 
     checkboxes.forEach((el, index) => {
-
-        if (type === 0) {
-            el.checked = true;
-        } else {
-            el.checked = index < type;
-        }
-
+        el.checked = type === 0 || index < type;
     });
 
     render();
-
 }
 
 function groupStocks(data) {
-
     const map = new Map();
 
     data.forEach(row => {
+        if (!investors.includes(row.investor)) return;
 
-        if (!investors.includes(row.investor)) {
-            return;
-        }
-
-        const key =
-            row.market + "_" + row.code;
+        const key = row.market + "_" + row.code;
 
         if (!map.has(key)) {
-
             map.set(key, {
-
                 code: String(row.code).padStart(6, "0"),
                 name: row.name,
                 market: row.market,
-
-                close: Number(
-                    row.close ?? row.latest_close ?? 0
-                ),
-
+                close: Number(row.close) || 0,
+                change: row.change == null ? null : Number(row.change),
+                change_rate: row.change_rate == null ? null : Number(row.change_rate),
                 investors: {},
-
                 rank: 999999,
                 isNew: false,
                 previousRank: null,
                 dates: row.dates || []
-
             });
-
         }
 
         const stock = map.get(key);
@@ -516,49 +477,33 @@ function groupStocks(data) {
             stock.isNew = true;
         }
 
-        if (
-            row.previous_rank !== null &&
-            row.previous_rank !== undefined
-        ) {
-            stock.previousRank = Number(
-                row.previous_rank
-            );
+        if (row.previous_rank != null) {
+            stock.previousRank = Number(row.previous_rank);
         }
 
-        if (
-            !stock.close &&
-            row.close
-        ) {
+        if (row.close != null && Number(row.close) > 0) {
             stock.close = Number(row.close);
+            stock.change = row.change == null ? null : Number(row.change);
+            stock.change_rate = row.change_rate == null ? null : Number(row.change_rate);
         }
 
-        if (
-            row.dates &&
-            row.dates.length
-        ) {
+        if (row.dates && row.dates.length) {
             stock.dates = row.dates;
         }
-
     });
 
     return Array.from(map.values());
-
 }
 
 function getInvestorData(stock, selected) {
+    return selected.filter(name => {
+        const row = stock.investors[name];
 
-    return selected
-        .filter(name => {
-            const row = stock.investors[name];
-
-            return row &&
-                Number(row.net_quantity) > 0;
-        });
-
+        return row && Number(row.net_quantity) > 0;
+    });
 }
 
 function render() {
-
     const selected = selectedInvestors();
 
     const minCount = Number(
@@ -570,30 +515,23 @@ function render() {
     const search = document.getElementById("search")
         .value.trim().toLowerCase();
 
-    const entryFilter = document.getElementById(
-        "entryFilter"
-    ).value;
+    const entryFilter = document.getElementById("entryFilter").value;
+
+    const tbody = document.getElementById("stockTable");
 
     if (selected.length === 0) {
-
-        document.getElementById("stockTable").innerHTML = `
+        tbody.innerHTML = `
             <tr>
-                <td colspan="9" class="empty">
+                <td colspan="10" class="empty">
                     투자자를 한 명 이상 선택하세요.
                 </td>
             </tr>
         `;
-
         return;
-
     }
 
     const filtered = stocks.filter(stock => {
-
-        if (
-            market !== "전체" &&
-            stock.market !== market
-        ) {
+        if (market !== "전체" && stock.market !== market) {
             return false;
         }
 
@@ -601,247 +539,181 @@ function render() {
             stock.name.toLowerCase().includes(search) ||
             stock.code.includes(search);
 
-        if (!keyword) {
-            return false;
-        }
+        if (!keyword) return false;
 
-        const matched = getInvestorData(
-            stock,
-            selected
-        );
+        const matched = getInvestorData(stock, selected);
 
-        if (matched.length < minCount) {
-            return false;
-        }
+        if (matched.length < minCount) return false;
 
-        if (
-            entryFilter === "new" &&
-            !stock.isNew
-        ) {
-            return false;
-        }
+        if (entryFilter === "new" && !stock.isNew) return false;
 
-        if (
-            entryFilter === "existing" &&
-            stock.isNew
-        ) {
-            return false;
-        }
+        if (entryFilter === "existing" && stock.isNew) return false;
 
         return true;
-
     });
 
-    // 선택 투자자별 순매수 데이터 합산
-
     filtered.forEach(stock => {
-
-        const matched = getInvestorData(
-            stock,
-            selected
-        );
+        const matched = getInvestorData(stock, selected);
 
         stock.matched = matched.length;
 
         stock.net_quantity = matched.reduce(
-            (sum, name) => {
-                return sum +
-                    Number(stock.investors[name].net_quantity || 0);
-            },
+            (sum, name) => sum +
+                Number(stock.investors[name].net_quantity || 0),
             0
         );
 
         stock.net_amount = matched.reduce(
-            (sum, name) => {
-                return sum +
-                    Number(stock.investors[name].net_amount || 0);
-            },
+            (sum, name) => sum +
+                Number(stock.investors[name].net_amount || 0),
             0
         );
-
     });
 
-    // 정렬
-
     filtered.sort((a, b) => {
-
         let av = a[sortKey];
         let bv = b[sortKey];
 
         if (sortKey === "name" || sortKey === "market") {
-
             return String(av).localeCompare(
                 String(bv),
                 "ko"
             ) * sortDirection;
-
         }
 
         if (sortKey === "new") {
-
             av = a.isNew ? 1 : 0;
             bv = b.isNew ? 1 : 0;
-
         }
 
         return (
             (Number(av) || 0) -
             (Number(bv) || 0)
         ) * sortDirection;
-
     });
 
     currentStocks = filtered;
 
-    // 요약 통계
+    document.getElementById("totalCount").textContent =
+        numberFormat.format(filtered.length);
 
-    document.getElementById(
-        "totalCount"
-    ).textContent = numberFormat.format(
-        filtered.length
+    const marketStocks = stocks.filter(stock =>
+        market === "전체" || stock.market === market
     );
 
-    const doubleCount = stocks.filter(stock => {
+    const doubleCount = marketStocks.filter(stock =>
+        getInvestorData(stock, selected).length >= 2
+    ).length;
 
-        if (
-            market !== "전체" &&
-            stock.market !== market
-        ) return false;
+    const tripleCount = marketStocks.filter(stock =>
+        selected.length === 3 &&
+        getInvestorData(stock, selected).length === 3
+    ).length;
 
-        const matched = getInvestorData(
-            stock,
-            selected
-        );
+    document.getElementById("doubleCount").textContent =
+        numberFormat.format(doubleCount);
 
-        return matched.length >= 2;
+    document.getElementById("tripleCount").textContent =
+        numberFormat.format(tripleCount);
 
-    }).length;
-
-    const tripleCount = stocks.filter(stock => {
-
-        if (
-            market !== "전체" &&
-            stock.market !== market
-        ) return false;
-
-        const matched = getInvestorData(
-            stock,
-            selected
-        );
-
-        return selected.length === 3 &&
-            matched.length === 3;
-
-    }).length;
-
-    document.getElementById(
-        "doubleCount"
-    ).textContent = numberFormat.format(
-        doubleCount
-    );
-
-    document.getElementById(
-        "tripleCount"
-    ).textContent = numberFormat.format(
-        tripleCount
-    );
-
-    document.getElementById(
-        "resultTitle"
-    ).textContent =
+    document.getElementById("resultTitle").textContent =
         `검색 결과 ${filtered.length}개 종목`;
 
-    // 테이블
-
-    const tbody = document.getElementById(
-        "stockTable"
-    );
-
     if (filtered.length === 0) {
-
         tbody.innerHTML = `
             <tr>
-                <td colspan="9" class="empty">
+                <td colspan="10" class="empty">
                     조건에 맞는 종목이 없습니다.
                 </td>
             </tr>
         `;
-
         return;
-
     }
 
-    tbody.innerHTML = filtered.map(
-        (stock, index) => {
+    tbody.innerHTML = filtered.map((stock, index) => {
+        const matched = getInvestorData(stock, selected);
 
-            const matched = getInvestorData(
-                stock,
-                selected
-            );
+        const investorBadges = matched.map(name =>
+            `<span class="badge">${escapeHtml(name)}</span>`
+        ).join("");
 
-            const investorBadges = matched.map(
-                name => `
-                    <span class="badge">${name}</span>
-                `
-            ).join("");
+        const latestDate =
+            (stock.dates || []).slice(-1)[0] || "-";
 
-            const latestDate = (
-                stock.dates || []
-            ).slice(-1)[0] || "-";
+        const entry = stock.isNew
+            ? `<span class="badge new-badge">신규</span>`
+            : stock.previousRank !== null
+                ? `<span class="badge">기존</span>`
+                : "-";
 
-            const entry = stock.isNew
-                ? `<span class="badge new-badge">신규</span>`
-                : stock.previousRank !== null
-                    ? `<span class="badge">기존</span>`
-                    : "-";
+        let priceChange = "-";
+        let changeClass = "flat";
 
-            return `
-                <tr>
-
-                    <td>${index + 1}</td>
-
-                    <td>
-                        <span class="stock-name">
-                            ${escapeHtml(stock.name)}
-                        </span>
-                        <br>
-                        <small>${stock.code}</small>
-                    </td>
-
-                    <td>${stock.market}</td>
-
-                    <td class="price">
-                        ${stock.close > 0
-                            ? money(stock.close)
-                            : "종가 없음"}
-                    </td>
-
-                    <td>
-                        ${investorBadges}
-                    </td>
-
-                    <td class="positive">
-                        ${quantity(stock.net_quantity)}
-                    </td>
-
-                    <td class="positive">
-                        ${money(stock.net_amount)}
-                    </td>
-
-                    <td>${entry}</td>
-
-                    <td>${latestDate}</td>
-
-                </tr>
-            `;
-
+        if (stock.change !== null && stock.change_rate !== null) {
+            if (stock.change > 0) {
+                changeClass = "rise";
+                priceChange = "▲ " +
+                    formatSigned(stock.change) +
+                    "원 (+" + Math.abs(stock.change_rate).toFixed(2) + "%)";
+            } else if (stock.change < 0) {
+                changeClass = "fall";
+                priceChange = "▼ " +
+                    formatSigned(stock.change) +
+                    "원 (" + formatRate(stock.change_rate) + ")";
+            } else {
+                changeClass = "flat";
+                priceChange = "― 0원 (0.00%)";
+            }
         }
-    ).join("");
 
+        return `
+            <tr>
+                <td>${index + 1}</td>
+
+                <td>
+                    <span class="stock-name">
+                        ${escapeHtml(stock.name)}
+                    </span>
+                    <br>
+                    <small>${escapeHtml(stock.code)}</small>
+                </td>
+
+                <td>${escapeHtml(stock.market)}</td>
+
+                <td>
+                    <span class="price">
+                        ${stock.close > 0 ? money(stock.close) : "종가 없음"}
+                    </span>
+                    <span class="price-change ${changeClass}">
+                        ${priceChange}
+                    </span>
+                </td>
+
+                <td class="${changeClass}">
+                    ${stock.change_rate == null
+                        ? "-"
+                        : formatRate(stock.change_rate)}
+                </td>
+
+                <td>${investorBadges}</td>
+
+                <td class="positive">
+                    ${quantity(stock.net_quantity)}
+                </td>
+
+                <td class="positive">
+                    ${money(stock.net_amount)}
+                </td>
+
+                <td>${entry}</td>
+
+                <td>${escapeHtml(latestDate)}</td>
+            </tr>
+        `;
+    }).join("");
 }
 
 function escapeHtml(value) {
-
     return String(value ?? "").replace(
         /[&<>"']/g,
         char => ({
@@ -852,31 +724,24 @@ function escapeHtml(value) {
             "'": "&#39;"
         })[char]
     );
-
 }
 
-// 정렬 버튼
+// 정렬
 
-document.querySelectorAll("th[data-sort]").forEach(
-    th => {
+document.querySelectorAll("th[data-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+        const key = th.dataset.sort;
 
-        th.addEventListener("click", () => {
+        if (sortKey === key) {
+            sortDirection *= -1;
+        } else {
+            sortKey = key;
+            sortDirection = 1;
+        }
 
-            const key = th.dataset.sort;
-
-            if (sortKey === key) {
-                sortDirection *= -1;
-            } else {
-                sortKey = key;
-                sortDirection = 1;
-            }
-
-            render();
-
-        });
-
-    }
-);
+        render();
+    });
+});
 
 // 필터 이벤트
 
@@ -892,41 +757,33 @@ document.getElementById("search")
 document.getElementById("entryFilter")
     .addEventListener("change", render);
 
-document.querySelectorAll(".investor").forEach(
-    el => el.addEventListener("change", render)
-);
+document.querySelectorAll(".investor").forEach(el => {
+    el.addEventListener("change", render);
+});
 
-// JSON 불러오기
+// 데이터 불러오기
 
 async function loadData() {
-
     const status = document.getElementById("updated");
 
     try {
-
         const response = await fetch(
             "./data/ranking.json?t=" + Date.now(),
-            {
-                cache: "no-store"
-            }
+            { cache: "no-store" }
         );
 
         if (!response.ok) {
-
             throw new Error(
                 "ranking.json 파일을 불러오지 못했습니다."
             );
-
         }
 
         rawData = await response.json();
 
         if (!Array.isArray(rawData)) {
-
             throw new Error(
                 "JSON 데이터 형식이 올바르지 않습니다."
             );
-
         }
 
         stocks = groupStocks(rawData);
@@ -937,24 +794,19 @@ async function loadData() {
         render();
 
     } catch (error) {
-
         status.textContent =
             "데이터 로딩 실패: " + error.message;
 
-        document.getElementById(
-            "stockTable"
-        ).innerHTML = `
+        document.getElementById("stockTable").innerHTML = `
             <tr>
-                <td colspan="9" class="empty">
+                <td colspan="10" class="empty">
                     ranking.json을 확인하세요.
                     <br><br>
                     ${escapeHtml(error.message)}
                 </td>
             </tr>
         `;
-
     }
-
 }
 
 loadData();
