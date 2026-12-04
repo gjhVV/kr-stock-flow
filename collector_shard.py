@@ -12,23 +12,7 @@ MAX_RUNTIME = 23 * 60
 TOTAL_SHARDS = 9
 
 
-def save_json(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-
-    temp = path + ".tmp"
-
-    with open(temp, "w", encoding="utf-8") as f:
-        json.dump(
-            data,
-            f,
-            ensure_ascii=False
-        )
-
-    os.replace(temp, path)
-
-
 def main():
-    start_time = time.monotonic()
 
     if len(sys.argv) != 3:
         raise ValueError(
@@ -38,6 +22,8 @@ def main():
     market = sys.argv[1].upper()
     shard = int(sys.argv[2])
 
+    start_time = time.monotonic()
+
     if market not in ("KOSPI", "KOSDAQ"):
         raise ValueError("Invalid market")
 
@@ -45,8 +31,7 @@ def main():
         raise ValueError("Invalid shard")
 
     print(
-        f"시작: {market}, "
-        f"구간 {shard + 1}/{TOTAL_SHARDS}",
+        f"시작: {market}, 구간 {shard + 1}/{TOTAL_SHARDS}",
         flush=True
     )
 
@@ -62,27 +47,27 @@ def main():
 
     subset = listing.iloc[start:end]
 
-    print(f"전체 종목: {len(listing)}")
-    print(f"이번 작업: {len(subset)}")
+    print(f"전체 종목: {len(listing)}개")
+    print(f"이번 작업: {len(subset)}개")
 
     records = []
-    failures = []
-    completed = 0
-    timed_out = False
+    failures = 0
 
     for index, stock in enumerate(
         subset.itertuples(index=False),
         start=1
     ):
+
         if time.monotonic() - start_time > MAX_RUNTIME:
-            print("[시간 초과] 현재까지 결과 저장", flush=True)
-            timed_out = True
-            break
+            raise TimeoutError(
+                f"{market} shard {shard} 수집 시간 초과"
+            )
 
         code = str(stock.Code).zfill(6)
         name = str(stock.Name)
 
         try:
+
             payload = get_investor_data(
                 code,
                 timeout=10,
@@ -97,14 +82,10 @@ def main():
             )
 
             records.extend(rows)
-            completed += 1
 
         except Exception as e:
-            failures.append({
-                "code": code,
-                "name": name,
-                "error": str(e)
-            })
+
+            failures += 1
 
             print(
                 f"[실패] {code} {name}: {e}",
@@ -112,43 +93,44 @@ def main():
             )
 
         if index % 20 == 0 or index == len(subset):
-            elapsed = time.monotonic() - start_time
+
+            elapsed = int(
+                time.monotonic() - start_time
+            )
 
             print(
                 f"[{market} {shard + 1}/{TOTAL_SHARDS}] "
-                f"{index}/{len(subset)} "
-                f"| 성공 {completed} "
-                f"| 실패 {len(failures)} "
-                f"| 경과 {elapsed:.0f}초",
+                f"{index}/{len(subset)} 완료 "
+                f"| 수집 {len(records)}행 "
+                f"| 실패 {failures} "
+                f"| 경과 {elapsed}초",
                 flush=True
             )
+
+    os.makedirs("data/raw", exist_ok=True)
 
     output = (
         f"data/raw/{market.lower()}_{shard}.json"
     )
 
-    failure_output = (
-        f"data/raw/{market.lower()}_{shard}_failures.json"
-    )
+    temp = output + ".tmp"
 
-    save_json(output, records)
-    save_json(failure_output, failures)
+    with open(temp, "w", encoding="utf-8") as f:
 
-    elapsed = time.monotonic() - start_time
-
-    print("\n========== 수집 결과 ==========")
-    print(f"시장: {market}")
-    print(f"구간: {shard + 1}/{TOTAL_SHARDS}")
-    print(f"성공 종목: {completed}")
-    print(f"실패 종목: {len(failures)}")
-    print(f"수집 행: {len(records)}")
-    print(f"소요 시간: {elapsed:.1f}초")
-    print(f"저장 파일: {output}")
-
-    if timed_out:
-        raise TimeoutError(
-            "작업 시간 초과. 부분 수집 결과를 저장했습니다."
+        json.dump(
+            records,
+            f,
+            ensure_ascii=False
         )
+
+    os.replace(temp, output)
+
+    print(
+        f"작업 완료: {output}\n"
+        f"수집 행: {len(records)}\n"
+        f"실패: {failures}",
+        flush=True
+    )
 
 
 if __name__ == "__main__":
