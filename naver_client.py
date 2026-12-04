@@ -2,42 +2,55 @@
 import requests
 import time
 
-BASE_URL = "네이버 기존 API 주소"
+BASE_URL = "https://m.stock.naver.com/api/stock"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0",
-    "Referer": "https://finance.naver.com/"
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Referer": "https://m.stock.naver.com/"
 }
+
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
 
 
 def get_investor_data(code, timeout=10, retries=2):
-    session = requests.Session()
-    session.headers.update(HEADERS)
+    url = f"{BASE_URL}/{code}/integration"
 
     last_error = None
 
-    try:
-        for attempt in range(retries + 1):
-            try:
-                response = session.get(
-                    BASE_URL,
-                    params={"code": code},
-                    timeout=(5, timeout)
+    for attempt in range(retries + 1):
+        try:
+            response = SESSION.get(
+                url,
+                timeout=(5, timeout)
+            )
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            if not isinstance(data, dict):
+                raise ValueError("잘못된 API 응답 형식")
+
+            if "dealTrendInfos" not in data:
+                raise ValueError(
+                    f"투자자 데이터 없음. 응답 키: {list(data.keys())}"
                 )
 
-                response.raise_for_status()
+            return data
 
-                return response.json()
+        except (
+            requests.RequestException,
+            ValueError
+        ) as e:
+            last_error = e
 
-            except requests.RequestException as e:
-                last_error = e
+            if attempt < retries:
+                time.sleep(2 * (attempt + 1))
 
-                if attempt < retries:
-                    time.sleep(1.5 * (attempt + 1))
-
-        raise RuntimeError(
-            f"네이버 요청 실패: {code} - {last_error}"
-        )
-
-    finally:
-        session.close()
+    raise RuntimeError(
+        f"네이버 요청 실패: {code} - {last_error}"
+    )
