@@ -33,11 +33,13 @@ def get_investor_data(code, timeout=10, retries=2):
             data = response.json()
 
             if not isinstance(data, dict):
-                raise ValueError("잘못된 API 응답 형식")
+                raise ValueError("잘못된 API 응답")
 
-            if "dealTrendInfos" not in data:
+            if not isinstance(
+                data.get("dealTrendInfos"), list
+            ):
                 raise ValueError(
-                    f"투자자 데이터 없음. 응답 키: {list(data.keys())}"
+                    "dealTrendInfos 데이터가 없습니다."
                 )
 
             return data
