@@ -105,6 +105,7 @@ def normalize_rows(payload, code, name, market):
         return records
 
     for row in find_rows(payload):
+
         date = normalize_date(get_date(row))
 
         if not date:
@@ -118,7 +119,33 @@ def normalize_rows(payload, code, name, market):
         if close is None or close <= 0:
             continue
 
+        # 전일 대비 가격 변동
+        change = get_value(
+            row,
+            [
+                "compareToPreviousClosePrice",
+                "changePrice",
+                "compareToPreviousPriceValue"
+            ]
+        )
+
+        # 등락률 계산
+        if change is not None:
+
+            previous_close = close - change
+
+            if previous_close > 0:
+                change_rate = (
+                    change / previous_close
+                ) * 100
+            else:
+                change_rate = None
+
+        else:
+            change_rate = None
+
         for investor, aliases in INVESTOR_ALIASES.items():
+
             quantity = get_value(row, aliases)
 
             if quantity is None:
@@ -132,6 +159,8 @@ def normalize_rows(payload, code, name, market):
                 "investor": investor,
                 "net_quantity": quantity,
                 "close": close,
+                "change": change,
+                "change_rate": change_rate,
                 "net_amount": quantity * close
             })
 
@@ -139,6 +168,7 @@ def normalize_rows(payload, code, name, market):
 
 
 def analyze(records, previous=None):
+
     if not records:
         return pd.DataFrame()
 
@@ -161,6 +191,12 @@ def analyze(records, previous=None):
                 f"필수 데이터 누락: {column}"
             )
 
+    if "change" not in df.columns:
+        df["change"] = None
+
+    if "change_rate" not in df.columns:
+        df["change_rate"] = None
+
     df["date"] = pd.to_datetime(
         df["date"],
         errors="coerce"
@@ -169,7 +205,9 @@ def analyze(records, previous=None):
     for column in [
         "net_quantity",
         "close",
-        "net_amount"
+        "net_amount",
+        "change",
+        "change_rate"
     ]:
         df[column] = pd.to_numeric(
             df[column],
@@ -220,6 +258,7 @@ def analyze(records, previous=None):
     ]
 
     for key, group in df.groupby(keys):
+
         group = group.sort_values("date")
 
         recent = group.tail(3)
@@ -242,13 +281,32 @@ def analyze(records, previous=None):
             "code": str(code).zfill(6),
             "name": name,
             "days": 3,
+
+            # 최근 거래일 주가
             "close": float(latest["close"]),
+
+            # 전일 대비 가격
+            "change": (
+                float(latest["change"])
+                if pd.notna(latest["change"])
+                else None
+            ),
+
+            # 전일 대비 등락률
+            "change_rate": (
+                float(latest["change_rate"])
+                if pd.notna(latest["change_rate"])
+                else None
+            ),
+
             "net_quantity": float(
                 recent["net_quantity"].sum()
             ),
+
             "net_amount": float(
                 recent["net_amount"].sum()
             ),
+
             "dates": [
                 d.strftime("%Y-%m-%d")
                 for d in recent["date"]
@@ -284,6 +342,4 @@ def analyze(records, previous=None):
         .astype(int)
     )
 
-    result = result.reset_index(drop=True)
-
-    return result
+    return result.reset_index(drop=True)
