@@ -3,7 +3,10 @@ from datetime import datetime
 import requests
 import pandas as pd
 
-HDR = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.naver.com/"}
+HDR = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Referer": "https://finance.naver.com/",
+}
 
 STOCKS = [
     ("005930", "삼성전자", "KOSPI"), ("000660", "SK하이닉스", "KOSPI"),
@@ -24,43 +27,61 @@ STOCKS = [
 ]
 
 def to_num(v):
-    s = str(v).replace(",", "").replace("+", "").replace("\xa0", "").strip()
-    return int(float(s)) if s and s not in ("-", "N/A", "nan", "None") else 0
+    s = re.sub(r"[^0-9.\-]", "", str(v))
+    return int(float(s)) if s not in ("", "-", ".", "-.") else 0
 
 def get_daily(code, count=60):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count={count}&requestType=0"
-    txt = requests.get(url, headers=HDR, timeout=12).text
+    r = requests.get(url, headers=HDR, timeout=12)
+    r.raise_for_status()
     out = []
-    for raw in re.findall(r'<item data="([^"]+)"', txt):
+    for raw in re.findall(r'<item data="([^"]+)"', r.text):
         p = raw.split("|")
         if len(p) >= 5 and len(p[0]) == 8 and p[0].isdigit():
-            out.append({"date": f"{p[0][:4]}-{p[0][4:6]}-{p[0][6:8]}", "o": int(float(p[1])), "h": int(float(p[2])), "l": int(float(p[3])), "c": int(float(p[4]))})
+            out.append({
+                "date": f"{p[0][:4]}-{p[0][4:6]}-{p[0][6:8]}",
+                "o": int(float(p[1])), "h": int(float(p[2])),
+                "l": int(float(p[3])), "c": int(float(p[4])),
+            })
     return out
 
 def get_flows(code):
     url = f"https://finance.naver.com/item/frgn.naver?code={code}"
-    html = requests.get(url, headers=HDR, timeout=12).text
-    for df in pd.read_html(html, flavor="lxml"):
+    r = requests.get(url, headers=HDR, timeout=12)
+    r.raise_for_status()
+    r.encoding = r.apparent_encoding or "euc-kr"
+
+    for df in pd.read_html(r.text, flavor="lxml"):
         if df is None or df.empty or len(df.columns) < 7:
             continue
-        rows = [r for _, r in df.iterrows() if re.match(r"^\d{4}\.\d{2}\.\d{2}$", str(r.iloc[0]).strip())]
+        rows = []
+        for _, row in df.iterrows():
+            dt_txt = str(row.iloc[0]).strip().replace("-", ".")
+            if re.match(r"^\d{4}\.\d{2}\.\d{2}$", dt_txt):
+                rows.append((dt_txt, row))
         if len(rows) >= 5:
-            sub = pd.DataFrame(rows[:5]).iloc[::-1]
-            dates = [str(r.iloc[0]).strip()[5:].replace(".", "-") for _, r in sub.iterrows()]
-            closes = [to_num(r.iloc[1]) for _, r in sub.iterrows()]
-            inst_q = [to_num(r.iloc[5]) for _, r in sub.iterrows()]
-            frgn_q = [to_num(r.iloc[6]) for _, r in sub.iterrows()]
+            top5 = rows[:5][::-1]  # 과거 -> 최신
+            dates = [dt[5:].replace(".", "-") for dt, _ in top5]
+            closes = [to_num(row.iloc[1]) for _, row in top5]
+            inst_q = [to_num(row.iloc[5]) for _, row in top5]
+            frgn_q = [to_num(row.iloc[6]) for _, row in top5]
+
             f_amt = [round((q * c) / 1e8, 1) for q, c in zip(frgn_q, closes)]
             i_amt = [round((q * c) / 1e8, 1) for q, c in zip(inst_q, closes)]
             d_amt = [round((-(q1 + q2) * c) / 1e8, 1) for q1, q2, c in zip(frgn_q, inst_q, closes)]
-            return dates, {"foreign": f_amt, "inst": i_amt, "indiv": d_amt, "pension": [0.0]*5, "fin": [0.0]*5}
+            return dates, {
+                "foreign": f_amt, "inst": i_amt, "indiv": d_amt,
+                "pension": [0.0] * 5, "fin": [0.0] * 5,
+            }
     return None, None
 
 def streak_info(arr):
     s = 0
     for v in reversed(arr):
-        if v > 0: s += 1
-        else: break
+        if v > 0:
+            s += 1
+        else:
+            break
     is_new = len(arr) >= 4 and arr[-4] <= 0 and arr[-3] > 0 and arr[-2] > 0 and arr[-1] > 0
     return s, is_new
 
@@ -70,6 +91,8 @@ def main():
         try:
             candles = get_daily(code, 60)
             dates, flows = get_flows(code)
+            if i <= 3:
+                print(f"[DEBUG] {name}({code}): candles={len(candles)}, dates={dates}, flows={flows}")
             if len(candles) < 2 or not dates or not flows:
                 continue
             latest_dates = dates
@@ -79,13 +102,25 @@ def main():
                 streaks[k], new_entries[k] = st, nw
             c_now, c_prev = candles[-1]["c"], candles[-2]["c"]
             chg = round(((c_now - c_prev) / c_prev) * 100, 2) if c_prev else 0.0
-            items.append({"code": code, "name": name, "market": mkt, "price": c_now, "prevClose": c_prev, "changeRate": chg, "dates": dates, "flows": flows, "streaks": streaks, "newEntries": new_entries, "daily": candles})
-            if i % 10 == 0: time.sleep(0.2)
+            items.append({
+                "code": code, "name": name, "market": mkt,
+                "price": c_now, "prevClose": c_prev, "changeRate": chg,
+                "dates": dates, "flows": flows, "streaks": streaks,
+                "newEntries": new_entries, "daily": candles,
+            })
+            if i % 10 == 0:
+                time.sleep(0.2)
         except Exception as e:
-            print(f"[SKIP] {name}: {e}")
+            print(f"[ERR] {name}({code}): {e}")
+
     print(f"[INFO] 수집 완료 종목 수: {len(items)}")
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M KST"), "tradingDays": latest_dates, "count": len(items), "stocks": items}, f, ensure_ascii=False, indent=2)
+        json.dump({
+            "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M KST"),
+            "tradingDays": latest_dates,
+            "count": len(items),
+            "stocks": items,
+        }, f, ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
     main()
