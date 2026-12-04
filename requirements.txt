@@ -1,1 +1,8 @@
 
+streamlit
+pandas
+requests
+plotly
+finance-datareader
+beautifulsoup4
+
