@@ -118,6 +118,17 @@ button:hover {
     background: white;
     border-radius: 10px;
     padding: 14px;
+    cursor: pointer;
+    transition: background 0.2s, outline 0.2s;
+}
+
+.summary-card:hover {
+    background: #eaf2ff;
+}
+
+.summary-card.active {
+    outline: 2px solid #2563eb;
+    background: #eff6ff;
 }
 
 .summary-card small {
@@ -178,12 +189,6 @@ tbody tr:hover {
 .stock-link:hover {
     color: #2563eb;
     text-decoration: underline;
-}
-
-.stock-link::after {
-    content: " ↗";
-    font-size: 11px;
-    color: #64748b;
 }
 
 .price {
@@ -290,6 +295,7 @@ tbody tr:hover {
 <label>조회 조건</label>
 <select id="matchCount">
 <option value="0">검색 종목 전체</option>
+<option value="1">1개 이상 순매수</option>
 <option value="2">2개 이상 순매수</option>
 <option value="3">3개 모두 순매수</option>
 </select>
@@ -345,27 +351,47 @@ tbody tr:hover {
 
 </div>
 
+<!-- 기존 숫자 카드를 직접 선택 -->
+
 <div class="summary">
 
-<div class="summary-card">
+<div class="summary-card active"
+     role="button"
+     tabindex="0"
+     onclick="setMatchCount(0)"
+     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMatchCount(0)}">
+
 <small>검색 결과 종목</small>
 <strong id="totalCount">0</strong>
+
 </div>
 
-<div class="summary-card">
+<div class="summary-card"
+     role="button"
+     tabindex="0"
+     onclick="setMatchCount(2)"
+     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMatchCount(2)}">
+
 <small>2개 이상 순매수</small>
 <strong id="doubleCount">0</strong>
+
 </div>
 
-<div class="summary-card">
+<div class="summary-card"
+     role="button"
+     tabindex="0"
+     onclick="setMatchCount(3)"
+     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMatchCount(3)}">
+
 <small>3개 모두 순매수</small>
 <strong id="tripleCount">0</strong>
+
 </div>
 
 </div>
 
 <div class="panel">
-<strong id="resultTitle">전체 순매수 종목</strong>
+<strong id="resultTitle">검색 종목 전체</strong>
 <div class="status">
 표 제목을 누르면 오름차순·내림차순 정렬
 </div>
@@ -417,24 +443,62 @@ const investors = ["외국인", "기관", "개인"];
 
 const numberFormat = new Intl.NumberFormat("ko-KR");
 
+/* 숫자 카드 선택 */
+
+function setMatchCount(count) {
+
+    document.getElementById("matchCount").value =
+        String(count);
+
+    updateActiveCard();
+
+    render();
+}
+
+/* 선택된 카드 표시 */
+
+function updateActiveCard() {
+
+    const count = Number(
+        document.getElementById("matchCount").value
+    );
+
+    document.querySelectorAll(".summary-card")
+        .forEach((card, index) => {
+
+            const values = [0, 2, 3];
+
+            card.classList.toggle(
+                "active",
+                values[index] === count
+            );
+        });
+}
+
+/* 숫자 표시 */
+
 function money(value) {
+
     return numberFormat.format(
         Math.round(Number(value) || 0)
     ) + "원";
 }
 
 function quantity(value) {
+
     return numberFormat.format(
         Math.round(Number(value) || 0)
     );
 }
 
 function formatSigned(value) {
+
     const n = Number(value);
 
     if (!Number.isFinite(n)) return "-";
 
-    const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
+    const prefix =
+        n > 0 ? "+" : n < 0 ? "-" : "";
 
     return prefix + numberFormat.format(
         Math.abs(Math.round(n))
@@ -442,33 +506,41 @@ function formatSigned(value) {
 }
 
 function formatRate(value) {
+
     const n = Number(value);
 
     if (!Number.isFinite(n)) return "-";
 
-    const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
+    const prefix =
+        n > 0 ? "+" : n < 0 ? "-" : "";
 
     return prefix + Math.abs(n).toFixed(2) + "%";
 }
 
+/* 투자자 선택 */
+
 function selectedInvestors() {
+
     return Array.from(
         document.querySelectorAll(".investor:checked")
     ).map(el => el.value);
 }
 
 function selectInvestors(type) {
+
     const checkboxes =
         document.querySelectorAll(".investor");
 
     checkboxes.forEach((el, index) => {
-        el.checked = type === 0 || index < type;
+
+        el.checked =
+            type === 0 || index < type;
     });
 
     render();
 }
 
-/* 종목별 데이터 통합 */
+/* 종목 데이터 통합 */
 
 function groupStocks(data) {
 
@@ -478,16 +550,19 @@ function groupStocks(data) {
 
         if (!investors.includes(row.investor)) return;
 
-        const code = String(row.code).padStart(6, "0");
+        const code =
+            String(row.code).padStart(6, "0");
 
         const key = row.market + "_" + code;
 
         if (!map.has(key)) {
 
             map.set(key, {
-                code: code,
+
+                code,
                 name: row.name,
                 market: row.market,
+
                 close: Number(row.close) || 0,
 
                 change:
@@ -501,9 +576,13 @@ function groupStocks(data) {
                     : Number(row.change_rate),
 
                 investors: {},
+
                 rank: 999999,
+
                 isNew: false,
+
                 previousRank: null,
+
                 dates: row.dates || []
             });
         }
@@ -526,7 +605,10 @@ function groupStocks(data) {
                 Number(row.previous_rank);
         }
 
-        if (row.close != null && Number(row.close) > 0) {
+        if (
+            row.close != null &&
+            Number(row.close) > 0
+        ) {
             stock.close = Number(row.close);
         }
 
@@ -535,7 +617,8 @@ function groupStocks(data) {
         }
 
         if (row.change_rate != null) {
-            stock.change_rate = Number(row.change_rate);
+            stock.change_rate =
+                Number(row.change_rate);
         }
 
         if (row.dates && row.dates.length) {
@@ -559,7 +642,7 @@ function getInvestorData(stock, selected) {
     });
 }
 
-/* 조회 및 화면 표시 */
+/* 화면 렌더링 */
 
 function render() {
 
@@ -582,6 +665,8 @@ function render() {
     const tbody =
         document.getElementById("stockTable");
 
+    updateActiveCard();
+
     if (selected.length === 0) {
 
         tbody.innerHTML = `
@@ -592,10 +677,15 @@ function render() {
             </tr>
         `;
 
+        document.getElementById("totalCount")
+            .textContent = "0";
+
         return;
     }
 
-    const filtered = stocks.filter(stock => {
+    /* 검색 및 시장 필터 */
+
+    const baseFiltered = stocks.filter(stock => {
 
         if (
             market !== "전체" &&
@@ -607,6 +697,42 @@ function render() {
             stock.code.includes(search);
 
         if (!keyword) return false;
+
+        if (
+            entryFilter === "new" &&
+            !stock.isNew
+        ) return false;
+
+        if (
+            entryFilter === "existing" &&
+            stock.isNew
+        ) return false;
+
+        return true;
+    });
+
+    /* 숫자 카드 집계 */
+
+    const doubleCount = baseFiltered.filter(stock =>
+        getInvestorData(stock, selected).length >= 2
+    ).length;
+
+    const tripleCount = baseFiltered.filter(stock =>
+        selected.length === 3 &&
+        getInvestorData(stock, selected).length === 3
+    ).length;
+
+    document.getElementById("doubleCount")
+        .textContent =
+        numberFormat.format(doubleCount);
+
+    document.getElementById("tripleCount")
+        .textContent =
+        numberFormat.format(tripleCount);
+
+    /* 조회 조건 */
+
+    const filtered = baseFiltered.filter(stock => {
 
         const matched =
             getInvestorData(stock, selected);
@@ -621,18 +747,10 @@ function render() {
             selected.length !== 3
         ) return false;
 
-        if (
-            entryFilter === "new" &&
-            !stock.isNew
-        ) return false;
-
-        if (
-            entryFilter === "existing" &&
-            stock.isNew
-        ) return false;
-
         return true;
     });
+
+    /* 순매수 합계 */
 
     filtered.forEach(stock => {
 
@@ -669,6 +787,7 @@ function render() {
             sortKey === "name" ||
             sortKey === "market"
         ) {
+
             return String(av).localeCompare(
                 String(bv),
                 "ko"
@@ -676,6 +795,7 @@ function render() {
         }
 
         if (sortKey === "new") {
+
             av = a.isNew ? 1 : 0;
             bv = b.isNew ? 1 : 0;
         }
@@ -688,35 +808,19 @@ function render() {
 
     currentStocks = filtered;
 
-    document.getElementById("totalCount").textContent =
+    document.getElementById("totalCount")
+        .textContent =
         numberFormat.format(filtered.length);
-
-    const marketStocks = stocks.filter(stock =>
-        market === "전체" || stock.market === market
-    );
-
-    const doubleCount = marketStocks.filter(stock =>
-        getInvestorData(stock, selected).length >= 2
-    ).length;
-
-    const tripleCount = marketStocks.filter(stock =>
-        selected.length === 3 &&
-        getInvestorData(stock, selected).length === 3
-    ).length;
-
-    document.getElementById("doubleCount").textContent =
-        numberFormat.format(doubleCount);
-
-    document.getElementById("tripleCount").textContent =
-        numberFormat.format(tripleCount);
 
     const titles = {
         0: "검색 종목 전체",
+        1: "1개 이상 순매수 종목",
         2: "2개 이상 순매수 종목",
         3: "3개 모두 순매수 종목"
     };
 
-    document.getElementById("resultTitle").textContent =
+    document.getElementById("resultTitle")
+        .textContent =
         `${titles[minCount]} · ${filtered.length}개`;
 
     if (filtered.length === 0) {
@@ -804,7 +908,6 @@ function render() {
                         target="_blank"
                         rel="noopener noreferrer"
                         class="stock-link"
-                        title="네이버 증권에서 종목 보기"
                     >
                         ${escapeHtml(stock.name)}
                     </a>
@@ -951,7 +1054,8 @@ async function loadData() {
         status.textContent =
             "데이터 로딩 실패: " + error.message;
 
-        document.getElementById("stockTable").innerHTML = `
+        document.getElementById("stockTable")
+            .innerHTML = `
             <tr>
                 <td colspan="10" class="empty">
                     ranking.json을 확인하세요.
