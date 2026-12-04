@@ -1,1 +1,131 @@
 
+name: Korean Stock Investor Flow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: korean-stock-collection
+  cancel-in-progress: false
+
+jobs:
+
+  # ==================================
+  # 1. KOSPI / KOSDAQ 9분할 수집
+  # ==================================
+
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+
+      matrix:
+        market:
+          - KOSPI
+          - KOSDAQ
+
+        shard:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Collect stock data
+        run: |
+          python collector_shard.py \
+            ${{ matrix.market }} \
+            ${{ matrix.shard }}
+
+      - name: Upload shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.market }}-${{ matrix.shard }}
+          path: |
+            data/raw/${{ matrix.market }}_${{ matrix.shard }}.json
+            data/raw/${{ matrix.market }}_${{ matrix.shard }}_failures.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  # ==================================
+  # 2. 모든 수집 결과 통합 및 분석
+  # ==================================
+
+  merge:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download all shard results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: data/raw
+          merge-multiple: true
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Merge raw data
+        run: |
+          python merge_data.py
+
+      - name: Generate ranking
+        run: |
+          python analyze_market.py
+
+      - name: Validate ranking JSON
+        run: |
+          test -s data/ranking.json
+          python -c "import json; json.load(open('data/ranking.json', encoding='utf-8'))"
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -f data/
+
+          git diff --cached --quiet || \
+            git commit -m "Update stock investor ranking"
+
+          git push
+
