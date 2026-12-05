@@ -117,7 +117,6 @@ jobs:
 
       # 신규: 1개월 차트 수집
       - name: Collect monthly price history
-        continue-on-error: true
         run: |
           python collect_price_history.py
 
