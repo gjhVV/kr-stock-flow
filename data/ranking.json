@@ -17,7 +17,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -37,7 +38,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -57,7 +59,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -77,7 +80,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -97,7 +101,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -117,7 +122,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -137,7 +143,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -157,7 +164,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -177,7 +185,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -197,7 +206,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -217,7 +227,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -237,7 +248,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -257,7 +269,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -277,7 +290,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -297,7 +311,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -317,7 +332,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -337,7 +353,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -357,7 +374,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -377,7 +395,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -397,7 +416,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -417,7 +437,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -437,7 +458,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -457,7 +479,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -477,7 +500,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -497,7 +521,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -517,7 +542,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -537,7 +563,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -557,7 +584,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -577,7 +605,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -597,7 +626,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -617,7 +647,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -637,7 +668,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -657,7 +689,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -677,7 +710,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -697,7 +731,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -717,7 +752,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -737,7 +773,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -757,7 +794,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -777,7 +815,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -797,7 +836,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -817,7 +857,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -837,7 +878,8 @@
     ],
     "rank": 42,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -857,7 +899,8 @@
     ],
     "rank": 43,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -877,7 +920,8 @@
     ],
     "rank": 44,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -897,7 +941,8 @@
     ],
     "rank": 45,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -917,7 +962,8 @@
     ],
     "rank": 46,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -937,7 +983,8 @@
     ],
     "rank": 47,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -957,7 +1004,8 @@
     ],
     "rank": 48,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -977,7 +1025,8 @@
     ],
     "rank": 49,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -997,7 +1046,8 @@
     ],
     "rank": 50,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1017,7 +1067,8 @@
     ],
     "rank": 51,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1037,7 +1088,8 @@
     ],
     "rank": 52,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1057,7 +1109,8 @@
     ],
     "rank": 53,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1077,7 +1130,8 @@
     ],
     "rank": 54,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1097,7 +1151,8 @@
     ],
     "rank": 55,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1117,7 +1172,8 @@
     ],
     "rank": 56,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1137,7 +1193,8 @@
     ],
     "rank": 57,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1157,7 +1214,8 @@
     ],
     "rank": 58,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1177,7 +1235,8 @@
     ],
     "rank": 59,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1197,7 +1256,8 @@
     ],
     "rank": 60,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1217,7 +1277,8 @@
     ],
     "rank": 61,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1237,7 +1298,8 @@
     ],
     "rank": 62,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1257,7 +1319,8 @@
     ],
     "rank": 63,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1277,7 +1340,8 @@
     ],
     "rank": 64,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1297,7 +1361,8 @@
     ],
     "rank": 65,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1317,7 +1382,8 @@
     ],
     "rank": 66,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1337,7 +1403,8 @@
     ],
     "rank": 67,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1357,7 +1424,8 @@
     ],
     "rank": 68,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1377,7 +1445,8 @@
     ],
     "rank": 69,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1397,7 +1466,8 @@
     ],
     "rank": 70,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1417,7 +1487,8 @@
     ],
     "rank": 71,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1437,7 +1508,8 @@
     ],
     "rank": 72,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1457,7 +1529,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1477,7 +1550,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1497,7 +1571,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1517,7 +1592,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1537,7 +1613,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1557,7 +1634,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1577,7 +1655,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1597,7 +1676,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1617,7 +1697,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1637,7 +1718,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1657,7 +1739,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1677,7 +1760,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1697,7 +1781,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1717,7 +1802,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1737,7 +1823,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1757,7 +1844,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1777,7 +1865,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1797,7 +1886,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1817,7 +1907,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1837,7 +1928,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1857,7 +1949,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1877,7 +1970,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1897,7 +1991,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1917,7 +2012,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1937,7 +2033,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1957,7 +2054,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1977,7 +2075,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -1997,7 +2096,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2017,7 +2117,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2037,7 +2138,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2057,7 +2159,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2077,7 +2180,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2097,7 +2201,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2117,7 +2222,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2137,7 +2243,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2157,7 +2264,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2177,7 +2285,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2197,7 +2306,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2217,7 +2327,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2237,7 +2348,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2257,7 +2369,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2277,7 +2390,8 @@
     ],
     "rank": 42,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2297,7 +2411,8 @@
     ],
     "rank": 43,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2317,7 +2432,8 @@
     ],
     "rank": 44,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2337,7 +2453,8 @@
     ],
     "rank": 45,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2357,7 +2474,8 @@
     ],
     "rank": 46,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2377,7 +2495,8 @@
     ],
     "rank": 47,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2397,7 +2516,8 @@
     ],
     "rank": 48,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2417,7 +2537,8 @@
     ],
     "rank": 49,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2437,7 +2558,8 @@
     ],
     "rank": 50,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2457,7 +2579,8 @@
     ],
     "rank": 51,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2477,7 +2600,8 @@
     ],
     "rank": 52,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2497,7 +2621,8 @@
     ],
     "rank": 53,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2517,7 +2642,8 @@
     ],
     "rank": 54,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2537,7 +2663,8 @@
     ],
     "rank": 55,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2557,7 +2684,8 @@
     ],
     "rank": 56,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2577,7 +2705,8 @@
     ],
     "rank": 57,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2597,7 +2726,8 @@
     ],
     "rank": 58,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2617,7 +2747,8 @@
     ],
     "rank": 59,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2637,7 +2768,8 @@
     ],
     "rank": 60,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2657,7 +2789,8 @@
     ],
     "rank": 61,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2677,7 +2810,8 @@
     ],
     "rank": 62,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2697,7 +2831,8 @@
     ],
     "rank": 63,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2717,7 +2852,8 @@
     ],
     "rank": 64,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2737,7 +2873,8 @@
     ],
     "rank": 65,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2757,7 +2894,8 @@
     ],
     "rank": 66,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2777,7 +2915,8 @@
     ],
     "rank": 67,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2797,7 +2936,8 @@
     ],
     "rank": 68,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2817,7 +2957,8 @@
     ],
     "rank": 69,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2837,7 +2978,8 @@
     ],
     "rank": 70,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2857,7 +2999,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2877,7 +3020,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2897,7 +3041,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2917,7 +3062,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2937,7 +3083,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2957,7 +3104,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2977,7 +3125,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -2997,7 +3146,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3017,7 +3167,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3037,7 +3188,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3057,7 +3209,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3077,7 +3230,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3097,7 +3251,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3117,7 +3272,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3137,7 +3293,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3157,7 +3314,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3177,7 +3335,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3197,7 +3356,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3217,7 +3377,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3237,7 +3398,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3257,7 +3419,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3277,7 +3440,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3297,7 +3461,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3317,7 +3482,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3337,7 +3503,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3357,7 +3524,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3377,7 +3545,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3397,7 +3566,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3417,7 +3587,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3437,7 +3608,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3457,7 +3629,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3477,7 +3650,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3497,7 +3671,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3517,7 +3692,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3537,7 +3713,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3557,7 +3734,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3577,7 +3755,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3597,7 +3776,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3617,7 +3797,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3637,7 +3818,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3657,7 +3839,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3677,7 +3860,8 @@
     ],
     "rank": 42,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3697,7 +3881,8 @@
     ],
     "rank": 43,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3717,7 +3902,8 @@
     ],
     "rank": 44,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3737,7 +3923,8 @@
     ],
     "rank": 45,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3757,7 +3944,8 @@
     ],
     "rank": 46,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3777,7 +3965,8 @@
     ],
     "rank": 47,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3797,7 +3986,8 @@
     ],
     "rank": 48,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3817,7 +4007,8 @@
     ],
     "rank": 49,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3837,7 +4028,8 @@
     ],
     "rank": 50,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3857,7 +4049,8 @@
     ],
     "rank": 51,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3877,7 +4070,8 @@
     ],
     "rank": 52,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3897,7 +4091,8 @@
     ],
     "rank": 53,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3917,7 +4112,8 @@
     ],
     "rank": 54,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3937,7 +4133,8 @@
     ],
     "rank": 55,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3957,7 +4154,8 @@
     ],
     "rank": 56,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3977,7 +4175,8 @@
     ],
     "rank": 57,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -3997,7 +4196,8 @@
     ],
     "rank": 58,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4017,7 +4217,8 @@
     ],
     "rank": 59,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4037,7 +4238,8 @@
     ],
     "rank": 60,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4057,7 +4259,8 @@
     ],
     "rank": 61,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4077,7 +4280,8 @@
     ],
     "rank": 62,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4097,7 +4301,8 @@
     ],
     "rank": 63,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4117,7 +4322,8 @@
     ],
     "rank": 64,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4137,7 +4343,8 @@
     ],
     "rank": 65,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4157,7 +4364,8 @@
     ],
     "rank": 66,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4177,7 +4385,8 @@
     ],
     "rank": 67,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4197,7 +4406,8 @@
     ],
     "rank": 68,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4217,7 +4427,8 @@
     ],
     "rank": 69,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4237,7 +4448,8 @@
     ],
     "rank": 70,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4257,7 +4469,8 @@
     ],
     "rank": 71,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4277,7 +4490,8 @@
     ],
     "rank": 72,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4297,7 +4511,8 @@
     ],
     "rank": 73,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4317,7 +4532,8 @@
     ],
     "rank": 74,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4337,7 +4553,8 @@
     ],
     "rank": 75,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4357,7 +4574,8 @@
     ],
     "rank": 76,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4377,7 +4595,8 @@
     ],
     "rank": 77,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4397,7 +4616,8 @@
     ],
     "rank": 78,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4417,7 +4637,8 @@
     ],
     "rank": 79,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4437,7 +4658,8 @@
     ],
     "rank": 80,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4457,7 +4679,8 @@
     ],
     "rank": 81,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4477,7 +4700,8 @@
     ],
     "rank": 82,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4497,7 +4721,8 @@
     ],
     "rank": 83,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4517,7 +4742,8 @@
     ],
     "rank": 84,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4537,7 +4763,8 @@
     ],
     "rank": 85,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4557,7 +4784,8 @@
     ],
     "rank": 86,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4577,7 +4805,8 @@
     ],
     "rank": 87,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4597,7 +4826,8 @@
     ],
     "rank": 88,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4617,7 +4847,8 @@
     ],
     "rank": 89,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4637,7 +4868,8 @@
     ],
     "rank": 90,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4657,7 +4889,8 @@
     ],
     "rank": 91,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4677,7 +4910,8 @@
     ],
     "rank": 92,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4697,7 +4931,8 @@
     ],
     "rank": 93,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4717,7 +4952,8 @@
     ],
     "rank": 94,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4737,7 +4973,8 @@
     ],
     "rank": 95,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4757,7 +4994,8 @@
     ],
     "rank": 96,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4777,7 +5015,8 @@
     ],
     "rank": 97,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4797,7 +5036,8 @@
     ],
     "rank": 98,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4817,7 +5057,8 @@
     ],
     "rank": 99,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4837,7 +5078,8 @@
     ],
     "rank": 100,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4857,7 +5099,8 @@
     ],
     "rank": 101,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4877,7 +5120,8 @@
     ],
     "rank": 102,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4897,7 +5141,8 @@
     ],
     "rank": 103,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4917,7 +5162,8 @@
     ],
     "rank": 104,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4937,7 +5183,8 @@
     ],
     "rank": 105,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4957,7 +5204,8 @@
     ],
     "rank": 106,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4977,7 +5225,8 @@
     ],
     "rank": 107,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -4997,7 +5246,8 @@
     ],
     "rank": 108,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5017,7 +5267,8 @@
     ],
     "rank": 109,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5037,7 +5288,8 @@
     ],
     "rank": 110,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5057,7 +5309,8 @@
     ],
     "rank": 111,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5077,7 +5330,8 @@
     ],
     "rank": 112,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5097,7 +5351,8 @@
     ],
     "rank": 113,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5117,7 +5372,8 @@
     ],
     "rank": 114,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5137,7 +5393,8 @@
     ],
     "rank": 115,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5157,7 +5414,8 @@
     ],
     "rank": 116,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5177,7 +5435,8 @@
     ],
     "rank": 117,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5197,7 +5456,8 @@
     ],
     "rank": 118,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5217,7 +5477,8 @@
     ],
     "rank": 119,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5237,7 +5498,8 @@
     ],
     "rank": 120,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5257,7 +5519,8 @@
     ],
     "rank": 121,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5277,7 +5540,8 @@
     ],
     "rank": 122,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5297,7 +5561,8 @@
     ],
     "rank": 123,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5317,7 +5582,8 @@
     ],
     "rank": 124,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5337,7 +5603,8 @@
     ],
     "rank": 125,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5357,7 +5624,8 @@
     ],
     "rank": 126,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5377,7 +5645,8 @@
     ],
     "rank": 127,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5397,7 +5666,8 @@
     ],
     "rank": 128,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5417,7 +5687,8 @@
     ],
     "rank": 129,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5437,7 +5708,8 @@
     ],
     "rank": 130,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSDAQ",
@@ -5457,7 +5729,8 @@
     ],
     "rank": 131,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5477,7 +5750,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5497,7 +5771,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5517,7 +5792,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5537,7 +5813,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5557,7 +5834,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5577,7 +5855,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5597,7 +5876,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5617,7 +5897,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5637,7 +5918,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5657,7 +5939,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5677,7 +5960,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5697,7 +5981,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5717,7 +6002,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5737,7 +6023,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5757,7 +6044,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5777,7 +6065,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5797,7 +6086,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5817,7 +6107,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5837,7 +6128,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5857,7 +6149,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5877,7 +6170,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5897,7 +6191,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5917,7 +6212,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5937,7 +6233,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5957,7 +6254,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5977,7 +6275,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -5997,7 +6296,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6017,7 +6317,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6037,7 +6338,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6057,7 +6359,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6077,7 +6380,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6097,7 +6401,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6117,7 +6422,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6137,7 +6443,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6157,7 +6464,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6177,7 +6485,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6197,7 +6506,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6217,7 +6527,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6237,7 +6548,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6257,7 +6569,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6277,7 +6590,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6297,7 +6611,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6317,7 +6632,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6337,7 +6653,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6357,7 +6674,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6377,7 +6695,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6397,7 +6716,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6417,7 +6737,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6437,7 +6758,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6457,7 +6779,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6477,7 +6800,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6497,7 +6821,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6517,7 +6842,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6537,7 +6863,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6557,7 +6884,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6577,7 +6905,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6597,7 +6926,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6617,7 +6947,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6637,7 +6968,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6657,7 +6989,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6677,7 +7010,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6697,7 +7031,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6717,7 +7052,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6737,7 +7073,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6757,7 +7094,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6777,7 +7115,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6797,7 +7136,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6817,7 +7157,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6837,7 +7178,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6857,7 +7199,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6877,7 +7220,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6897,7 +7241,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6917,7 +7262,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6937,7 +7283,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6957,7 +7304,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6977,7 +7325,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -6997,7 +7346,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7017,7 +7367,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7037,7 +7388,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7057,7 +7409,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7077,7 +7430,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7097,7 +7451,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7117,7 +7472,8 @@
     ],
     "rank": 42,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7137,7 +7493,8 @@
     ],
     "rank": 43,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7157,7 +7514,8 @@
     ],
     "rank": 44,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7177,7 +7535,8 @@
     ],
     "rank": 45,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7197,7 +7556,8 @@
     ],
     "rank": 46,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7217,7 +7577,8 @@
     ],
     "rank": 47,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7237,7 +7598,8 @@
     ],
     "rank": 48,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7257,7 +7619,8 @@
     ],
     "rank": 49,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7277,7 +7640,8 @@
     ],
     "rank": 50,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7297,7 +7661,8 @@
     ],
     "rank": 51,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7317,7 +7682,8 @@
     ],
     "rank": 52,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7337,7 +7703,8 @@
     ],
     "rank": 53,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7357,7 +7724,8 @@
     ],
     "rank": 54,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7377,7 +7745,8 @@
     ],
     "rank": 1,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7397,7 +7766,8 @@
     ],
     "rank": 2,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7417,7 +7787,8 @@
     ],
     "rank": 3,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7437,7 +7808,8 @@
     ],
     "rank": 4,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7457,7 +7829,8 @@
     ],
     "rank": 5,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7477,7 +7850,8 @@
     ],
     "rank": 6,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7497,7 +7871,8 @@
     ],
     "rank": 7,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7517,7 +7892,8 @@
     ],
     "rank": 8,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7537,7 +7913,8 @@
     ],
     "rank": 9,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7557,7 +7934,8 @@
     ],
     "rank": 10,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7577,7 +7955,8 @@
     ],
     "rank": 11,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7597,7 +7976,8 @@
     ],
     "rank": 12,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7617,7 +7997,8 @@
     ],
     "rank": 13,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7637,7 +8018,8 @@
     ],
     "rank": 14,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7657,7 +8039,8 @@
     ],
     "rank": 15,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7677,7 +8060,8 @@
     ],
     "rank": 16,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7697,7 +8081,8 @@
     ],
     "rank": 17,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7717,7 +8102,8 @@
     ],
     "rank": 18,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7737,7 +8123,8 @@
     ],
     "rank": 19,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7757,7 +8144,8 @@
     ],
     "rank": 20,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7777,7 +8165,8 @@
     ],
     "rank": 21,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7797,7 +8186,8 @@
     ],
     "rank": 22,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7817,7 +8207,8 @@
     ],
     "rank": 23,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7837,7 +8228,8 @@
     ],
     "rank": 24,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7857,7 +8249,8 @@
     ],
     "rank": 25,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7877,7 +8270,8 @@
     ],
     "rank": 26,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7897,7 +8291,8 @@
     ],
     "rank": 27,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7917,7 +8312,8 @@
     ],
     "rank": 28,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7937,7 +8333,8 @@
     ],
     "rank": 29,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7957,7 +8354,8 @@
     ],
     "rank": 30,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7977,7 +8375,8 @@
     ],
     "rank": 31,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -7997,7 +8396,8 @@
     ],
     "rank": 32,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8017,7 +8417,8 @@
     ],
     "rank": 33,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8037,7 +8438,8 @@
     ],
     "rank": 34,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8057,7 +8459,8 @@
     ],
     "rank": 35,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8077,7 +8480,8 @@
     ],
     "rank": 36,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8097,7 +8501,8 @@
     ],
     "rank": 37,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8117,7 +8522,8 @@
     ],
     "rank": 38,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8137,7 +8543,8 @@
     ],
     "rank": 39,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8157,7 +8564,8 @@
     ],
     "rank": 40,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8177,7 +8585,8 @@
     ],
     "rank": 41,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8197,7 +8606,8 @@
     ],
     "rank": 42,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8217,7 +8627,8 @@
     ],
     "rank": 43,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8237,7 +8648,8 @@
     ],
     "rank": 44,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8257,7 +8669,8 @@
     ],
     "rank": 45,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8277,7 +8690,8 @@
     ],
     "rank": 46,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8297,7 +8711,8 @@
     ],
     "rank": 47,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8317,7 +8732,8 @@
     ],
     "rank": 48,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8337,7 +8753,8 @@
     ],
     "rank": 49,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8357,7 +8774,8 @@
     ],
     "rank": 50,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8377,7 +8795,8 @@
     ],
     "rank": 51,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8397,7 +8816,8 @@
     ],
     "rank": 52,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8417,7 +8837,8 @@
     ],
     "rank": 53,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8437,7 +8858,8 @@
     ],
     "rank": 54,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8457,7 +8879,8 @@
     ],
     "rank": 55,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8477,7 +8900,8 @@
     ],
     "rank": 56,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8497,7 +8921,8 @@
     ],
     "rank": 57,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8517,7 +8942,8 @@
     ],
     "rank": 58,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8537,7 +8963,8 @@
     ],
     "rank": 59,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8557,7 +8984,8 @@
     ],
     "rank": 60,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8577,7 +9005,8 @@
     ],
     "rank": 61,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8597,7 +9026,8 @@
     ],
     "rank": 62,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8617,7 +9047,8 @@
     ],
     "rank": 63,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8637,7 +9068,8 @@
     ],
     "rank": 64,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8657,7 +9089,8 @@
     ],
     "rank": 65,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8677,7 +9110,8 @@
     ],
     "rank": 66,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8697,7 +9131,8 @@
     ],
     "rank": 67,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8717,7 +9152,8 @@
     ],
     "rank": 68,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8737,7 +9173,8 @@
     ],
     "rank": 69,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8757,7 +9194,8 @@
     ],
     "rank": 70,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8777,7 +9215,8 @@
     ],
     "rank": 71,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8797,7 +9236,8 @@
     ],
     "rank": 72,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8817,7 +9257,8 @@
     ],
     "rank": 73,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8837,7 +9278,8 @@
     ],
     "rank": 74,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   },
   {
     "market": "KOSPI",
@@ -8857,6 +9299,7 @@
     ],
     "rank": 75,
     "previous_rank": null,
-    "is_new_entry": null
+    "is_new_entry": null,
+    "price_history": []
   }
 ]
