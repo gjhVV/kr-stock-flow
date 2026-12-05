@@ -6,7 +6,6 @@ on:
   schedule:
     - cron: '30 7 * * 1-5'
 
-  # GitHub에서 수동 실행 가능
   workflow_dispatch:
 
 permissions:
@@ -72,7 +71,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.market }}-${{ matrix.shard }}
-          path: data/raw/*.json
+          path: |
+            data/raw/${{ matrix.market }}_${{ matrix.shard }}.json
+            data/raw/${{ matrix.market }}_${{ matrix.shard }}_failures.json
           if-no-files-found: warn
           retention-days: 7
 
@@ -83,17 +84,38 @@ jobs:
   merge:
     needs: collect
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      # ==================================
+      # 이전 랭킹 백업
+      # ==================================
+
+      - name: Backup previous ranking
+        run: |
+          mkdir -p data
+
+          if [ -s data/ranking.json ]; then
+            cp data/ranking.json data/previous_ranking.json
+            echo "이전 랭킹 백업 완료"
+          else
+            echo "첫 실행: 이전 랭킹 없음"
+          fi
+
+      # ==================================
+      # 분할 수집 데이터 다운로드
+      # ==================================
 
       - name: Download all shard results
         uses: actions/download-artifact@v4
@@ -107,12 +129,12 @@ jobs:
           echo "===== 수집 파일 확인 ====="
           ls -lh data/raw/
 
-          COUNT=$(find data/raw -maxdepth 1 -name '*.json' | wc -l)
+          COUNT=$(find data/raw -maxdepth 1 -name '*.json' ! -name '*_failures.json' | wc -l)
 
-          echo "수집 파일 개수: $COUNT"
+          echo "정상 수집 파일 개수: $COUNT"
 
           if [ "$COUNT" -ne 18 ]; then
-            echo "오류: 18개 수집 파일이 필요합니다."
+            echo "오류: 정상 수집 파일 18개가 필요합니다."
             exit 1
           fi
 
@@ -122,7 +144,7 @@ jobs:
           pip install -r requirements.txt
 
       # ==================================
-      # 데이터 통합
+      # 원본 데이터 통합
       # ==================================
 
       - name: Merge raw data
@@ -130,7 +152,7 @@ jobs:
           python merge_data.py
 
       # ==================================
-      # 순매수 분석
+      # 투자자 순매수 분석
       # ==================================
 
       - name: Generate ranking
@@ -138,7 +160,15 @@ jobs:
           python analyze_market.py
 
       # ==================================
-      # 결과 검증
+      # 최근 1개월 주가 수집
+      # ==================================
+
+      - name: Collect monthly price history
+        run: |
+          python collect_price_history.py
+
+      # ==================================
+      # 랭킹 JSON 검증
       # ==================================
 
       - name: Validate ranking JSON
@@ -151,10 +181,60 @@ jobs:
           with open('data/ranking.json', encoding='utf-8') as f:
               data = json.load(f)
 
-          assert isinstance(data, list), 'JSON 형식 오류'
+          assert isinstance(data, list) and len(data) > 0
 
-          print('분석 종목 데이터:', len(data))
-          print('JSON 검증 성공')
+          valid = sum(
+              1 for row in data
+              if isinstance(row.get('price_history'), list)
+              and len(row['price_history']) >= 2
+          )
+
+          print('전체 랭킹:', len(data))
+          print('차트 데이터 연결:', valid)
+          print('차트 데이터 없음:', len(data) - valid)
+
+          "
+
+      # ==================================
+      # prices.json 검증
+      # ==================================
+
+      - name: Validate prices JSON
+        run: |
+          test -s data/prices.json
+
+          python -c "
+          import json
+
+          with open('data/prices.json', encoding='utf-8') as f:
+              data = json.load(f)
+
+          assert isinstance(data.get('stocks'), dict)
+          assert len(data['stocks']) > 0
+
+          print('주가 데이터 종목:', len(data['stocks']))
+          "
+
+      # ==================================
+      # 신규 / 기존 종목 JSON 검증
+      # ==================================
+
+      - name: Validate entry JSON files
+        run: |
+          test -s data/new_entries.json
+          test -s data/existing_entries.json
+
+          python -c "
+          import json
+
+          for path in [
+              'data/new_entries.json',
+              'data/existing_entries.json'
+          ]:
+              with open(path, encoding='utf-8') as f:
+                  json.load(f)
+
+              print(path, '검증 성공')
           "
 
       # ==================================
@@ -171,12 +251,12 @@ jobs:
           git add -f data/
 
           git diff --cached --quiet || \
-            git commit -m "Daily stock investor ranking update"
+            git commit -m "Daily stock investor ranking and price history update"
 
           git push
 
       - name: Complete
         run: |
           echo "================================"
-          echo "국내 투자자 순매수 업데이트 완료"
+          echo "국내 투자자 순매수 및 주가 이력 업데이트 완료"
           echo "================================"
