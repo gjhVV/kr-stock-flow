@@ -2,10 +2,9 @@
 import subprocess
 import sys
 import os
-import json
 
 MARKETS = ["KOSPI", "KOSDAQ"]
-TOTAL_SHARDS = 3
+TOTAL_SHARDS = 9
 
 
 def run_shard(market, shard):
@@ -21,8 +20,7 @@ def run_shard(market, shard):
             "collector_shard.py",
             market,
             str(shard)
-        ],
-        check=False
+        ]
     )
 
     if result.returncode != 0:
@@ -47,61 +45,49 @@ def run_shard(market, shard):
 
         return False
 
-    try:
+    print(
+        f"[성공] {output}",
+        flush=True
+    )
 
-        with open(output, encoding="utf-8") as f:
-            records = json.load(f)
-
-        if not isinstance(records, list):
-            raise ValueError("JSON 형식이 리스트가 아닙니다.")
-
-        print(
-            f"[성공] {output} | {len(records)}행",
-            flush=True
-        )
-
-        return True
-
-    except Exception as e:
-
-        print(
-            f"[실패] 결과 파일 검증 오류: {output} | {e}",
-            flush=True
-        )
-
-        return False
+    return True
 
 
 def main():
 
     failed = []
 
-    total_tasks = len(MARKETS) * TOTAL_SHARDS
+    total = len(MARKETS) * TOTAL_SHARDS
     completed = 0
-
-    print("========== 전체 수집 시작 ==========")
 
     for market in MARKETS:
 
         for shard in range(TOTAL_SHARDS):
 
-            success = run_shard(market, shard)
+            success = run_shard(
+                market,
+                shard
+            )
 
             completed += 1
-
-            print(
-                f"\n전체 진행: {completed}/{total_tasks}",
-                flush=True
-            )
 
             if not success:
                 failed.append((market, shard))
 
+            print(
+                f"\n전체 진행: {completed}/{total}",
+                flush=True
+            )
+
     print("\n========== 수집 결과 ==========")
+
+    print(f"전체 작업: {total}")
+    print(f"성공: {total - len(failed)}")
+    print(f"실패: {len(failed)}")
 
     if failed:
 
-        print("실패한 작업:")
+        print("\n실패한 작업:")
 
         for market, shard in failed:
 
@@ -113,7 +99,7 @@ def main():
             "일부 수집 작업이 실패했습니다."
         )
 
-    print("전체 수집 완료")
+    print("\n전체 수집 완료")
 
 
 if __name__ == "__main__":
