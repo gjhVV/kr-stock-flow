@@ -4,9 +4,6 @@ name: 국내 투자자 분석 및 주가 수집
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: '30 8 * * 1-5'
-
 permissions:
   contents: write
 
