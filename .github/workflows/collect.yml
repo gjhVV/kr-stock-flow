@@ -38,6 +38,7 @@ jobs:
           - 8
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -74,6 +75,7 @@ jobs:
     timeout-minutes: 40
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -115,7 +117,6 @@ jobs:
         run: |
           python analyze_market.py
 
-      # 신규: 1개월 차트 수집
       - name: Collect monthly price history
         run: |
           python collect_price_history.py
@@ -123,21 +124,31 @@ jobs:
       - name: Validate ranking JSON
         run: |
           test -s data/ranking.json
-          python -c "import json; json.load(open('data/ranking.json', encoding='utf-8'))"
+          python -c "import json; d=json.load(open('data/ranking.json', encoding='utf-8')); assert isinstance(d, list) and len(d) > 0"
+
+      - name: Validate prices JSON
+        run: |
+          test -s data/prices.json
+          python -c "import json; d=json.load(open('data/prices.json', encoding='utf-8')); assert isinstance(d.get('stocks'), dict) and len(d['stocks']) > 0"
 
       - name: Validate new entries JSON
         run: |
           test -s data/new_entries.json
           python -c "import json; json.load(open('data/new_entries.json', encoding='utf-8'))"
 
+      - name: Validate existing entries JSON
+        run: |
+          test -s data/existing_entries.json
+          python -c "import json; json.load(open('data/existing_entries.json', encoding='utf-8'))"
+
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
 
           git add -f data/
 
           git diff --cached --quiet || \
-            git commit -m "Update stock investor ranking"
+            git commit -m "Update stock investor ranking and price history"
 
           git push
