@@ -17,6 +17,8 @@ RAW_FILE = "data/merged.json"
 
 PRICE_FILE = "data/prices.json"
 
+PREVIOUS_FILE = "data/previous_ranking.json"
+
 OUTPUT_FILE = "data/ranking.json"
 
 
@@ -263,6 +265,7 @@ def apply_previous_rank(current, previous):
 
         # 정확히 3일이면 신규
         # 4일 이상이면 기존
+
         days = int(item.get("days", 0))
 
         item["is_new_entry"] = (
@@ -336,14 +339,14 @@ def attach_price_history(records):
             if not isinstance(item, dict):
                 continue
 
-            date = str(
+            date_string = str(
                 item.get("date", "")
             )[:10]
 
             try:
 
                 pd.to_datetime(
-                    date,
+                    date_string,
                     format="%Y-%m-%d",
                     errors="raise"
                 )
@@ -358,9 +361,9 @@ def attach_price_history(records):
             except (ValueError, TypeError):
                 continue
 
-            normalized[date] = {
+            normalized[date_string] = {
 
-                "date": date,
+                "date": date_string,
 
                 "close": close
 
@@ -398,6 +401,43 @@ def attach_price_history(records):
             linked += 1
 
     return records, linked
+
+
+# =====================================
+# 신규 / 기존 판정 검증
+# =====================================
+
+def validate_entry_status(records):
+
+    for row in records:
+
+        days = int(
+            row.get("days", 0)
+        )
+
+        expected = (
+            days == 3
+        )
+
+        actual = row.get(
+            "is_new_entry"
+        )
+
+        if actual is not expected:
+
+            raise RuntimeError(
+                f"편입 구분 오류: "
+                f"{row.get('name')} "
+                f"({row.get('code')}) "
+                f"연속 {days}일"
+            )
+
+        if days < 3:
+
+            raise RuntimeError(
+                f"3일 미만 종목이 분석 결과에 포함됨: "
+                f"{row.get('name')}"
+            )
 
 
 # =====================================
@@ -440,7 +480,7 @@ def main():
     # ---------------------------------
 
     previous = load_json(
-        OUTPUT_FILE,
+        PREVIOUS_FILE,
         []
     )
 
@@ -501,7 +541,15 @@ def main():
     )
 
     # ---------------------------------
-    # 6. 주가 차트 데이터 연결
+    # 6. 편입 상태 검증
+    # ---------------------------------
+
+    validate_entry_status(
+        current
+    )
+
+    # ---------------------------------
+    # 7. 주가 차트 데이터 연결
     # ---------------------------------
 
     current, linked = attach_price_history(
@@ -513,7 +561,7 @@ def main():
     )
 
     # ---------------------------------
-    # 7. JSON 데이터 정리
+    # 8. JSON 데이터 정리
     # ---------------------------------
 
     current = clean_values(
@@ -521,7 +569,7 @@ def main():
     )
 
     # ---------------------------------
-    # 8. ranking.json 저장
+    # 9. ranking.json 저장
     # ---------------------------------
 
     save_json(
@@ -530,7 +578,7 @@ def main():
     )
 
     # ---------------------------------
-    # 9. 최종 저장 검증
+    # 10. 최종 저장 검증
     # ---------------------------------
 
     saved = load_json(
@@ -544,27 +592,12 @@ def main():
             "저장 데이터 개수가 일치하지 않습니다."
         )
 
-    for row in saved:
-
-        if "is_new_entry" not in row:
-            raise RuntimeError(
-                "신규 편입 데이터 누락"
-            )
-
-        days = int(
-            row.get("days", 0)
-        )
-
-        expected = days == 3
-
-        if row["is_new_entry"] != expected:
-
-            raise RuntimeError(
-                f"신규 편입 판정 오류: {row.get('name')}"
-            )
+    validate_entry_status(
+        saved
+    )
 
     # ---------------------------------
-    # 10. 최종 결과
+    # 11. 최종 결과
     # ---------------------------------
 
     print("\n================================")
