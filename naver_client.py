@@ -1,5 +1,6 @@
 
 import time
+import math
 import requests
 
 from datetime import date, datetime, timedelta
@@ -44,11 +45,57 @@ def normalize_code(code):
     code = str(code or "").strip().zfill(6)
 
     if not code.isdigit() or code == "000000":
+
         raise ValueError(
             f"잘못된 종목 코드: {code}"
         )
 
     return code
+
+
+# ==========================================
+# 숫자 변환
+# ==========================================
+
+def parse_number(value):
+
+    if value is None:
+        return None
+
+    try:
+
+        number = float(
+            str(value).replace(",", "").strip()
+        )
+
+        if not math.isfinite(number):
+            return None
+
+        return number
+
+    except (ValueError, TypeError):
+
+        return None
+
+
+# ==========================================
+# 날짜 변환
+# ==========================================
+
+def parse_traded_date(value):
+
+    if not value:
+        return None
+
+    try:
+
+        return date.fromisoformat(
+            str(value).strip()[:10]
+        )
+
+    except (ValueError, TypeError):
+
+        return None
 
 
 # ==========================================
@@ -58,8 +105,8 @@ def normalize_code(code):
 def request_json(
     url,
     params=None,
-    timeout=10,
-    retries=2
+    timeout=15,
+    retries=3
 ):
 
     last_error = None
@@ -81,8 +128,9 @@ def request_json(
             data = response.json()
 
             if data is None:
+
                 raise ValueError(
-                    "네이버 API 응답이 비어 있습니다."
+                    "API 응답이 비어 있습니다."
                 )
 
             return data
@@ -95,16 +143,15 @@ def request_json(
             last_error = e
 
             print(
-                f"[API 재시도] "
-                f"{attempt + 1}/{retries + 1} "
-                f"- {e}",
+                f"[API 오류] "
+                f"{attempt + 1}/{retries + 1}: {e}",
                 flush=True
             )
 
             if attempt < retries:
 
                 time.sleep(
-                    2 * (attempt + 1)
+                    min(2 ** (attempt + 1), 15)
                 )
 
     raise RuntimeError(
@@ -118,8 +165,8 @@ def request_json(
 
 def get_investor_data(
     code,
-    timeout=10,
-    retries=2
+    timeout=15,
+    retries=3
 ):
 
     code = normalize_code(code)
@@ -137,7 +184,7 @@ def get_investor_data(
     if not isinstance(data, dict):
 
         raise ValueError(
-            f"투자자 데이터 형식 오류: {code}"
+            f"투자자 응답 형식 오류: {code}"
         )
 
     if not isinstance(
@@ -146,57 +193,10 @@ def get_investor_data(
     ):
 
         raise ValueError(
-            f"dealTrendInfos 데이터가 없습니다: {code}"
+            f"dealTrendInfos 데이터 없음: {code}"
         )
 
     return data
-
-
-# ==========================================
-# 종가 데이터 숫자 변환
-# ==========================================
-
-def parse_close_price(value):
-
-    if value is None:
-        return None
-
-    try:
-
-        price = float(
-            str(value)
-            .replace(",", "")
-            .strip()
-        )
-
-    except (ValueError, TypeError):
-
-        return None
-
-    if price <= 0:
-        return None
-
-    return price
-
-
-# ==========================================
-# 주가 데이터 날짜 변환
-# ==========================================
-
-def parse_traded_date(value):
-
-    if not value:
-        return None
-
-    try:
-
-        return date.fromisoformat(
-            str(value).strip()[:10]
-        )
-
-    except (ValueError, TypeError):
-
-        return None
 
 
 # ==========================================
@@ -210,19 +210,20 @@ def get_monthly_price_data(
 ):
 
     """
-    네이버 증권에서 최근 45일 이내의
-    일별 종가 데이터를 조회합니다.
+    네이버 증권 일별 주가 조회.
+
+    최근 45일 이내의 종가를 수집합니다.
 
     반환 형식:
 
     [
         {
-            "date": "2026-11-01",
+            "date": "2026-11-02",
             "close": 100000.0
         }
     ]
 
-    오래된 날짜부터 정렬하여 반환합니다.
+    오래된 날짜부터 정렬합니다.
     """
 
     code = normalize_code(code)
@@ -236,127 +237,78 @@ def get_monthly_price_data(
         "page": 1
     }
 
-    last_error = None
-
-    retries = max(0, int(retries))
-
-    for attempt in range(retries + 1):
-
-        try:
-
-            response = SESSION.get(
-                url,
-                params=params,
-                timeout=(5, timeout)
-            )
-
-            response.raise_for_status()
-
-            data = response.json()
-
-            if not isinstance(data, list):
-
-                raise ValueError(
-                    f"주가 API 응답 형식 오류: "
-                    f"{type(data).__name__}"
-                )
-
-            # 한국 날짜 기준 최근 45일
-
-            today = today_korea()
-
-            start_date = (
-                today - timedelta(days=45)
-            )
-
-            history = {}
-
-            for item in data:
-
-                if not isinstance(item, dict):
-                    continue
-
-                traded_at = item.get(
-                    "localTradedAt"
-                )
-
-                close_price = item.get(
-                    "closePrice"
-                )
-
-                traded_date = parse_traded_date(
-                    traded_at
-                )
-
-                close = parse_close_price(
-                    close_price
-                )
-
-                if traded_date is None:
-                    continue
-
-                if close is None:
-                    continue
-
-                if not (
-                    start_date <= traded_date <= today
-                ):
-                    continue
-
-                date_string = (
-                    traded_date.isoformat()
-                )
-
-                history[date_string] = {
-
-                    "date": date_string,
-
-                    "close": close
-
-                }
-
-            result = sorted(
-                history.values(),
-                key=lambda x: x["date"]
-            )
-
-            if len(result) < 2:
-
-                raise ValueError(
-                    f"주가 데이터 부족: "
-                    f"{code}, 확보 데이터 {len(result)}개"
-                )
-
-            return result
-
-        except (
-            requests.RequestException,
-            ValueError
-        ) as e:
-
-            last_error = e
-
-            print(
-                f"[주가 API 재시도] "
-                f"{code} "
-                f"{attempt + 1}/{retries + 1}: {e}",
-                flush=True
-            )
-
-            if attempt < retries:
-
-                time.sleep(
-                    2 * (attempt + 1)
-                )
-
-    raise RuntimeError(
-        f"1개월 주가 조회 실패: "
-        f"{code} - {last_error}"
+    data = request_json(
+        url,
+        params=params,
+        timeout=timeout,
+        retries=retries
     )
+
+    if not isinstance(data, list):
+
+        raise ValueError(
+            f"주가 API 응답 형식 오류: {code}"
+        )
+
+    today = today_korea()
+
+    start_date = (
+        today - timedelta(days=45)
+    )
+
+    history = {}
+
+    for item in data:
+
+        if not isinstance(item, dict):
+            continue
+
+        traded_date = parse_traded_date(
+            item.get("localTradedAt")
+        )
+
+        close = parse_number(
+            item.get("closePrice")
+        )
+
+        if traded_date is None:
+            continue
+
+        if close is None or close <= 0:
+            continue
+
+        if not (
+            start_date <= traded_date <= today
+        ):
+            continue
+
+        date_string = traded_date.isoformat()
+
+        history[date_string] = {
+
+            "date": date_string,
+
+            "close": close
+
+        }
+
+    result = sorted(
+        history.values(),
+        key=lambda x: x["date"]
+    )
+
+    if len(result) < 2:
+
+        raise RuntimeError(
+            f"주가 데이터 부족: "
+            f"{code}, 확보 {len(result)}일"
+        )
+
+    return result
 
 
 # ==========================================
-# 연결 테스트
+# API 연결 테스트
 # ==========================================
 
 if __name__ == "__main__":
@@ -372,7 +324,7 @@ if __name__ == "__main__":
         data = get_monthly_price_data(
             test_code,
             timeout=15,
-            retries=2
+            retries=3
         )
 
         print(
