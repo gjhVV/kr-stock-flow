@@ -119,8 +119,18 @@ df["code"] = (
     .str.zfill(6)
 )
 
+df["market"] = (
+    df["market"]
+    .astype(str)
+    .str.upper()
+)
+
+df["days"] = pd.to_numeric(
+    df["days"],
+    errors="coerce"
+).fillna(0).astype(int)
+
 numeric_columns = [
-    "days",
     "close",
     "net_quantity",
     "net_amount",
@@ -141,13 +151,19 @@ for col in numeric_columns:
 if "previous_rank" not in df.columns:
     df["previous_rank"] = None
 
-if "is_new_entry" not in df.columns:
-    df["is_new_entry"] = False
+
+# =====================================
+# 신규 / 기존 판정
+# =====================================
+
+# 거래일 간격과 관계없이 연속 순매수 일수 기준
 
 df["is_new_entry"] = (
-    df["is_new_entry"]
-    .fillna(False)
-    .astype(bool)
+    df["days"] == 3
+)
+
+df["entry_type"] = df["days"].apply(
+    lambda x: "신규" if x == 3 else "기존" if x > 3 else "-"
 )
 
 
@@ -208,17 +224,15 @@ if not available_investors:
 # 데이터 업데이트 정보
 # =====================================
 
-if os.path.exists(RANKING_FILE):
+modified = datetime.fromtimestamp(
+    os.path.getmtime(RANKING_FILE),
+    tz=ZoneInfo("Asia/Seoul")
+)
 
-    modified = datetime.fromtimestamp(
-        os.path.getmtime(RANKING_FILE),
-        tz=ZoneInfo("Asia/Seoul")
-    )
-
-    st.caption(
-        f"📅 데이터 파일 수정 시간: "
-        f"{modified.strftime('%Y-%m-%d %H:%M:%S')}"
-    )
+st.caption(
+    f"📅 데이터 파일 수정 시간: "
+    f"{modified.strftime('%Y-%m-%d %H:%M:%S')}"
+)
 
 
 # =====================================
@@ -275,13 +289,13 @@ filtered = filtered[
 if entry_filter == "신규":
 
     filtered = filtered[
-        filtered["is_new_entry"]
+        filtered["days"] == 3
     ]
 
 elif entry_filter == "기존":
 
     filtered = filtered[
-        ~filtered["is_new_entry"]
+        filtered["days"] > 3
     ]
 
 if search.strip():
@@ -316,10 +330,12 @@ st.divider()
 total = len(filtered)
 
 new_count = int(
-    filtered["is_new_entry"].sum()
+    (filtered["days"] == 3).sum()
 )
 
-existing_count = total - new_count
+existing_count = int(
+    (filtered["days"] > 3).sum()
+)
 
 total_amount = filtered["net_amount"].sum()
 
@@ -363,10 +379,6 @@ if filtered.empty:
 
 top = filtered.head(20).copy()
 
-top["net_amount_억원"] = (
-    top["net_amount"] / 100_000_000
-)
-
 
 # =====================================
 # 순매수 차트
@@ -380,7 +392,7 @@ fig = px.bar(
     color="net_amount",
     color_continuous_scale="Blues",
     labels={
-        "net_amount": "3일 누적 순매수 금액(원)",
+        "net_amount": "순매수 금액(원)",
         "name": "종목"
     },
     hover_data={
@@ -408,7 +420,7 @@ st.plotly_chart(
 
 
 # =====================================
-# 순위 테이블
+# 종목 순위 테이블
 # =====================================
 
 st.subheader("🏆 종목 순위")
@@ -436,11 +448,8 @@ display["등락률"] = display[
 )
 
 display["편입"] = display[
-    "is_new_entry"
-].map({
-    True: "NEW",
-    False: "기존"
-})
+    "entry_type"
+]
 
 display = display[[
     "rank",
@@ -463,7 +472,7 @@ display = display.rename(
         "market": "시장",
         "name": "종목명",
         "code": "종목코드",
-        "days": "연속 순매수"
+        "days": "연속 순매수 일수"
     }
 )
 
@@ -518,12 +527,28 @@ c2.metric(
 c3.metric(
     "최근 종가",
     f"{selected['close']:,.0f}원"
+    if pd.notna(selected["close"]) else "-"
 )
 
 c4.metric(
     "3일 순매수 금액",
     format_money(selected["net_amount"])
 )
+
+
+# =====================================
+# 편입 구분
+# =====================================
+
+if selected["days"] == 3:
+
+    st.success("신규 편입 · 연속 순매수 정확히 3일")
+
+elif selected["days"] > 3:
+
+    st.info(
+        f"기존 편입 · 연속 순매수 {selected['days']}일"
+    )
 
 
 # =====================================
@@ -648,8 +673,8 @@ st.caption(
 )
 
 st.caption(
-    "신규 편입은 3일 연속 순매수 기준이며, "
-    "이전 순위 비교는 이전 ranking.json과 비교합니다."
+    "신규 편입은 연속 순매수 정확히 3일, "
+    "기존 편입은 4일 이상을 기준으로 합니다."
 )
 
 st.caption(
