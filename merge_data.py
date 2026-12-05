@@ -1,32 +1,12 @@
 
 import json
 import os
-import math
 
 RAW_DIR = "data/raw"
 OUTPUT_DIR = "data"
+
+MARKETS = ("kospi", "kosdaq")
 TOTAL_SHARDS = 9
-
-
-def clean_json_values(data):
-
-    if isinstance(data, dict):
-        return {
-            str(k): clean_json_values(v)
-            for k, v in data.items()
-        }
-
-    if isinstance(data, list):
-        return [
-            clean_json_values(v)
-            for v in data
-        ]
-
-    if isinstance(data, float):
-        if not math.isfinite(data):
-            return None
-
-    return data
 
 
 def main():
@@ -35,11 +15,18 @@ def main():
 
     all_records = []
 
-    for market in ("kospi", "kosdaq"):
+    # =====================================
+    # 1. KOSPI / KOSDAQ 데이터 수집
+    # =====================================
+
+    for market in MARKETS:
 
         for shard in range(TOTAL_SHARDS):
 
-            path = f"{RAW_DIR}/{market}_{shard}.json"
+            path = os.path.join(
+                RAW_DIR,
+                f"{market}_{shard}.json"
+            )
 
             if not os.path.exists(path):
                 raise FileNotFoundError(
@@ -62,13 +49,20 @@ def main():
             all_records.extend(records)
 
             print(
-                f"{path}: {len(records)}행",
+                f"[완료] {path}: {len(records)}행",
                 flush=True
             )
+
+    # =====================================
+    # 2. 중복 데이터 제거
+    # =====================================
 
     unique = {}
 
     for row in all_records:
+
+        if not isinstance(row, dict):
+            continue
 
         key = (
             row.get("market"),
@@ -79,11 +73,30 @@ def main():
 
         unique[key] = row
 
-    cleaned = clean_json_values(
-        list(unique.values())
+    merged = list(unique.values())
+
+    # =====================================
+    # 3. 데이터 정렬
+    # =====================================
+
+    merged.sort(
+        key=lambda x: (
+            str(x.get("market", "")),
+            str(x.get("code", "")),
+            str(x.get("investor", "")),
+            str(x.get("date", ""))
+        )
     )
 
-    output = f"{OUTPUT_DIR}/merged.json"
+    # =====================================
+    # 4. JSON 저장
+    # =====================================
+
+    output = os.path.join(
+        OUTPUT_DIR,
+        "merged.json"
+    )
+
     temp = output + ".tmp"
 
     with open(
@@ -93,34 +106,38 @@ def main():
     ) as f:
 
         json.dump(
-            cleaned,
+            merged,
             f,
             ensure_ascii=False,
-            indent=2,
-            allow_nan=False
-        )
-
-    # 저장 결과 검증
-    with open(
-        temp,
-        "r",
-        encoding="utf-8"
-    ) as f:
-
-        check = json.load(f)
-
-    if not isinstance(check, list):
-        raise ValueError(
-            "merged.json 검증 실패"
+            allow_nan=False,
+            indent=2
         )
 
     os.replace(temp, output)
 
-    print("=" * 40)
-    print(f"전체 원본 행: {len(all_records)}")
-    print(f"중복 제거 후: {len(unique)}")
-    print(f"통합 완료: {output}")
-    print("=" * 40)
+    # =====================================
+    # 5. 결과 출력
+    # =====================================
+
+    print("\n========== 병합 결과 ==========")
+
+    print(
+        f"전체 수집 행: {len(all_records):,}"
+    )
+
+    print(
+        f"중복 제거 후: {len(merged):,}"
+    )
+
+    print(
+        f"중복 제거 행: {len(all_records) - len(merged):,}"
+    )
+
+    print(
+        f"저장 파일: {output}"
+    )
+
+    print("병합 작업 완료!")
 
 
 if __name__ == "__main__":
