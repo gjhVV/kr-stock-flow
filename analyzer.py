@@ -1,11 +1,6 @@
 
 import pandas as pd
 
-
-# =====================================
-# 투자자 데이터 필드
-# =====================================
-
 INVESTOR_ALIASES = {
     "외국인": [
         "foreignerPureBuyQuant",
@@ -22,17 +17,10 @@ INVESTOR_ALIASES = {
         "individualNetBuyQuantity",
         "individualNetBuy"
     ],
-    "금융투자": [
-        "financeInvestmentNetBuy"
-    ],
-    "투신": [
-        "trustNetBuy"
-    ],
-    "연기금": [
-        "pensionNetBuy"
-    ]
+    "금융투자": ["financeInvestmentNetBuy"],
+    "투신": ["trustNetBuy"],
+    "연기금": ["pensionNetBuy"]
 }
-
 
 DATE_FIELDS = [
     "localDate",
@@ -52,38 +40,20 @@ def to_number(value):
         return None
 
     try:
-
         value = str(value).strip()
+        value = value.replace(",", "").replace("+", "")
 
-        value = (
-            value
-            .replace(",", "")
-            .replace("+", "")
-        )
-
-        if value.lower() in (
-            "",
-            "-",
-            "none",
-            "null",
-            "nan"
-        ):
+        if value in ("", "-", "None", "null"):
             return None
 
-        number = float(value)
-
-        if not pd.notna(number):
-            return None
-
-        return number
+        return float(value)
 
     except (ValueError, TypeError):
-
         return None
 
 
 # =====================================
-# JSON 내부 거래 데이터 검색
+# 데이터 행 탐색
 # =====================================
 
 def find_rows(obj):
@@ -94,12 +64,8 @@ def find_rows(obj):
 
             if isinstance(item, dict):
 
-                if any(
-                    key in item
-                    for key in DATE_FIELDS
-                ):
+                if any(key in item for key in DATE_FIELDS):
                     yield item
-
                 else:
                     yield from find_rows(item)
 
@@ -128,7 +94,7 @@ def get_date(row):
 
 
 # =====================================
-# 투자자 수량 추출
+# 값 추출
 # =====================================
 
 def get_value(row, aliases):
@@ -137,9 +103,7 @@ def get_value(row, aliases):
 
         if key in row:
 
-            value = to_number(
-                row[key]
-            )
+            value = to_number(row[key])
 
             if value is not None:
                 return value
@@ -171,12 +135,7 @@ def normalize_date(value):
 # 원본 데이터 정규화
 # =====================================
 
-def normalize_rows(
-    payload,
-    code,
-    name,
-    market
-):
+def normalize_rows(payload, code, name, market):
 
     records = []
 
@@ -194,11 +153,7 @@ def normalize_rows(
 
         close = get_value(
             row,
-            [
-                "closePrice",
-                "close",
-                "closingPrice"
-            ]
+            ["closePrice", "close", "closingPrice"]
         )
 
         if close is None or close <= 0:
@@ -267,7 +222,7 @@ def normalize_rows(
 
 
 # =====================================
-# 연속 순매수 계산
+# 연속 순매수 일수 계산
 # =====================================
 
 def calculate_consecutive_days(group):
@@ -277,35 +232,15 @@ def calculate_consecutive_days(group):
         ascending=False
     )
 
-    if group.empty:
-        return 0
-
-    # 실제 데이터에 존재하는 거래일 목록
-    trading_dates = sorted(
-        group["date"].dropna().unique(),
-        reverse=True
-    )
-
-    if len(trading_dates) < 3:
-        return 0
-
     consecutive = 0
 
-    for traded_date in trading_dates:
+    # 실제 수집된 거래 데이터 행만 계산
+    # 주말 및 공휴일 날짜 간격은 검사하지 않음
 
-        day_data = group[
-            group["date"] == traded_date
-        ]
+    for _, row in group.iterrows():
 
-        if day_data.empty:
-            break
-
-        quantity = day_data.iloc[-1][
-            "net_quantity"
-        ]
-
-        # 순매수가 아니면 종료
-        if pd.isna(quantity) or quantity <= 0:
+        # 순매수 중단 시 종료
+        if row["net_quantity"] <= 0:
             break
 
         consecutive += 1
@@ -314,76 +249,7 @@ def calculate_consecutive_days(group):
 
 
 # =====================================
-# 이전 랭킹 데이터 정규화
-# =====================================
-
-def normalize_previous(previous):
-
-    if previous is None:
-        return None
-
-    if isinstance(previous, pd.DataFrame):
-
-        previous_df = previous.copy()
-
-    elif isinstance(previous, list):
-
-        previous_df = pd.DataFrame(
-            previous
-        )
-
-    else:
-
-        raise ValueError(
-            "previous는 DataFrame 또는 list여야 합니다."
-        )
-
-    if previous_df.empty:
-        return previous_df
-
-    required = [
-        "market",
-        "investor",
-        "code",
-        "rank"
-    ]
-
-    for column in required:
-
-        if column not in previous_df.columns:
-
-            raise ValueError(
-                f"이전 랭킹 데이터 누락: {column}"
-            )
-
-    previous_df["market"] = (
-        previous_df["market"]
-        .astype(str)
-        .str.upper()
-    )
-
-    previous_df["investor"] = (
-        previous_df["investor"]
-        .astype(str)
-    )
-
-    previous_df["code"] = (
-        previous_df["code"]
-        .astype(str)
-        .str.replace(r"\.0$", "", regex=True)
-        .str.zfill(6)
-    )
-
-    previous_df["rank"] = pd.to_numeric(
-        previous_df["rank"],
-        errors="coerce"
-    )
-
-    return previous_df
-
-
-# =====================================
-# 메인 분석
+# 투자자별 연속 순매수 분석
 # =====================================
 
 def analyze(records, previous=None):
@@ -412,38 +278,32 @@ def analyze(records, previous=None):
                 f"필수 데이터 누락: {column}"
             )
 
-    # 선택 데이터
-    for column in [
-        "change",
-        "change_rate"
-    ]:
+    if "change" not in df.columns:
+        df["change"] = None
 
-        if column not in df.columns:
-            df[column] = None
+    if "change_rate" not in df.columns:
+        df["change_rate"] = None
 
-    # 날짜 정규화
+    # 날짜 변환
     df["date"] = pd.to_datetime(
         df["date"],
         errors="coerce"
-    ).dt.normalize()
+    )
 
-    # 숫자 정규화
-    numeric_columns = [
+    # 숫자 변환
+    for column in [
         "net_quantity",
         "close",
         "net_amount",
         "change",
         "change_rate"
-    ]
-
-    for column in numeric_columns:
+    ]:
 
         df[column] = pd.to_numeric(
             df[column],
             errors="coerce"
         )
 
-    # 필수 데이터 결측 제거
     df = df.dropna(
         subset=[
             "date",
@@ -453,11 +313,10 @@ def analyze(records, previous=None):
         ]
     )
 
-    # 코드 정규화
+    # 종목 코드 정규화
     df["code"] = (
         df["code"]
         .astype(str)
-        .str.replace(r"\.0$", "", regex=True)
         .str.zfill(6)
     )
 
@@ -471,12 +330,6 @@ def analyze(records, previous=None):
         df["investor"]
         .astype(str)
     )
-
-    # 빈 데이터 제거
-    df = df[
-        (df["code"] != "000000")
-        & (df["market"].isin(["KOSPI", "KOSDAQ"]))
-    ]
 
     # 중복 제거
     df = (
@@ -492,12 +345,8 @@ def analyze(records, previous=None):
         )
     )
 
-    if df.empty:
-        return pd.DataFrame()
-
     results = []
 
-    # 종목별 그룹
     keys = [
         "market",
         "investor",
@@ -505,16 +354,14 @@ def analyze(records, previous=None):
         "name"
     ]
 
-    for key, group in df.groupby(
-        keys,
-        sort=False
-    ):
+    # =================================
+    # 종목별 분석
+    # =================================
 
-        group = group.sort_values(
-            "date"
-        )
+    for key, group in df.groupby(keys):
 
-        # 연속 순매수 일수
+        group = group.sort_values("date")
+
         consecutive_days = calculate_consecutive_days(
             group
         )
@@ -523,14 +370,8 @@ def analyze(records, previous=None):
         if consecutive_days < 3:
             continue
 
-        # 가장 최근 3거래일
-        recent = (
-            group.sort_values("date")
-            .tail(3)
-        )
-
-        if len(recent) < 3:
-            continue
+        # 최근 3거래일 데이터
+        recent = group.tail(3)
 
         market, investor, code, name = key
 
@@ -546,18 +387,16 @@ def analyze(records, previous=None):
 
             "name": name,
 
-            # 연속 순매수 일수
             "days": int(consecutive_days),
 
             # 정확히 3일이면 신규
+            # 4일 이상이면 기존
             "is_new_entry": consecutive_days == 3,
 
-            # 최근 종가
             "close": float(
                 latest["close"]
             ),
 
-            # 전일 대비 변동
             "change": (
                 float(latest["change"])
                 if pd.notna(latest["change"])
@@ -570,17 +409,14 @@ def analyze(records, previous=None):
                 else None
             ),
 
-            # 최근 3거래일 순매수 수량
             "net_quantity": float(
                 recent["net_quantity"].sum()
             ),
 
-            # 최근 3거래일 순매수 금액
             "net_amount": float(
                 recent["net_amount"].sum()
             ),
 
-            # 최근 3거래일
             "dates": [
                 d.strftime("%Y-%m-%d")
                 for d in recent["date"]
@@ -588,29 +424,25 @@ def analyze(records, previous=None):
 
         })
 
-    result = pd.DataFrame(
-        results
-    )
+    result = pd.DataFrame(results)
 
     if result.empty:
         return result
 
-    # =====================================
-    # 랭킹 계산
-    # =====================================
+    # =================================
+    # 순매수 금액 순위
+    # =================================
 
     result = result.sort_values(
         [
             "market",
             "investor",
-            "net_amount",
-            "code"
+            "net_amount"
         ],
         ascending=[
             True,
             True,
-            False,
-            True
+            False
         ]
     )
 
@@ -625,35 +457,75 @@ def analyze(records, previous=None):
         .astype(int)
     )
 
-    # =====================================
-    # 이전 순위 비교
-    # =====================================
+    # =================================
+    # 이전 랭킹 비교
+    # =================================
 
     result["previous_rank"] = None
 
     if previous is not None:
 
-        previous_df = normalize_previous(
-            previous
-        )
+        if isinstance(previous, pd.DataFrame):
+
+            previous_df = previous.copy()
+
+        elif isinstance(previous, list):
+
+            previous_df = pd.DataFrame(previous)
+
+        else:
+
+            raise ValueError(
+                "previous는 DataFrame 또는 list여야 합니다."
+            )
 
         if not previous_df.empty:
+
+            required_previous = [
+                "market",
+                "investor",
+                "code",
+                "rank"
+            ]
+
+            for column in required_previous:
+
+                if column not in previous_df.columns:
+
+                    raise ValueError(
+                        f"이전 랭킹 데이터 누락: {column}"
+                    )
+
+            previous_df["code"] = (
+                previous_df["code"]
+                .astype(str)
+                .str.zfill(6)
+            )
+
+            previous_df["market"] = (
+                previous_df["market"]
+                .astype(str)
+                .str.upper()
+            )
+
+            previous_df["rank"] = pd.to_numeric(
+                previous_df["rank"],
+                errors="coerce"
+            )
 
             previous_map = {}
 
             for _, row in previous_df.iterrows():
 
-                key = (
+                previous_key = (
                     row["market"],
                     row["investor"],
                     row["code"]
                 )
 
-                old_rank = row["rank"]
-
-                previous_map[key] = (
-                    int(old_rank)
-                    if pd.notna(old_rank)
+                previous_map[previous_key] = (
+                    int(row["rank"])
+                    if pd.notna(row["rank"])
                     else None
                 )
 
@@ -670,6 +542,4 @@ def analyze(records, previous=None):
                 axis=1
             )
 
-    return result.reset_index(
-        drop=True
-    )
+    return result.reset_index(drop=True)
