@@ -2,6 +2,7 @@
 import json
 import os
 import math
+
 import pandas as pd
 import numpy as np
 
@@ -13,12 +14,14 @@ from analyzer import analyze
 # =====================================
 
 RAW_FILE = "data/merged.json"
+
 PRICE_FILE = "data/prices.json"
+
 OUTPUT_FILE = "data/ranking.json"
 
 
 # =====================================
-# JSON 데이터 정리
+# JSON 저장용 데이터 정리
 # =====================================
 
 def clean_values(data):
@@ -48,12 +51,14 @@ def clean_values(data):
         return data.strftime("%Y-%m-%d")
 
     if isinstance(data, dict):
+
         return {
             str(k): clean_values(v)
             for k, v in data.items()
         }
 
     if isinstance(data, (list, tuple)):
+
         return [
             clean_values(v)
             for v in data
@@ -99,13 +104,27 @@ def load_json(path, default=None):
     if not os.path.exists(path):
         return default
 
-    with open(
-        path,
-        "r",
-        encoding="utf-8"
-    ) as f:
+    try:
 
-        data = json.load(f)
+        with open(
+            path,
+            "r",
+            encoding="utf-8"
+        ) as f:
+
+            data = json.load(f)
+
+    except (json.JSONDecodeError, OSError) as e:
+
+        raise RuntimeError(
+            f"JSON 읽기 실패: {path} - {e}"
+        )
+
+    if not isinstance(data, type(default)):
+
+        raise ValueError(
+            f"JSON 데이터 형식 오류: {path}"
+        )
 
     return data
 
@@ -116,12 +135,10 @@ def load_json(path, default=None):
 
 def save_json(path, data):
 
-    os.makedirs(
-        os.path.dirname(path) or ".",
-        exist_ok=True
-    )
+    directory = os.path.dirname(path)
 
-    data = clean_values(data)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
 
     temp_file = path + ".tmp"
 
@@ -134,7 +151,7 @@ def save_json(path, data):
         ) as f:
 
             json.dump(
-                data,
+                clean_values(data),
                 f,
                 ensure_ascii=False,
                 allow_nan=False,
@@ -161,16 +178,31 @@ def save_json(path, data):
 
 def normalize_code(code):
 
-    code = str(code or "").strip()
+    code = str(code or "").strip().zfill(6)
 
-    if code.endswith(".0"):
-        code = code[:-2]
+    if not code.isdigit() or code == "000000":
 
-    return code.zfill(6)
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    return code
 
 
 # =====================================
-# 이전 순위 비교
+# 종목 저장 키
+# =====================================
+
+def storage_key(market, code):
+
+    return (
+        str(market).strip().upper(),
+        normalize_code(code)
+    )
+
+
+# =====================================
+# 이전 랭킹 비교
 # =====================================
 
 def apply_previous_rank(current, previous):
@@ -182,11 +214,16 @@ def apply_previous_rank(current, previous):
         if not isinstance(row, dict):
             continue
 
-        key = (
-            str(row.get("market", "")).upper(),
-            str(row.get("investor", "")),
-            normalize_code(row.get("code"))
-        )
+        try:
+
+            key = (
+                str(row.get("market", "")).upper(),
+                str(row.get("investor", "")),
+                normalize_code(row.get("code"))
+            )
+
+        except ValueError:
+            continue
 
         previous_map[key] = row
 
@@ -207,54 +244,30 @@ def apply_previous_rank(current, previous):
         if old is None:
 
             item["previous_rank"] = None
-            item["rank_change"] = None
-            item["rank_status"] = "NEW"
-
-            # 기존 연속 순매수 일수 기준 유지
-            item["is_new_entry"] = (
-                int(item.get("days", 0)) <= 3
-            )
 
         else:
 
             old_rank = old.get("rank")
 
             try:
-                old_rank = int(old_rank)
-            except (ValueError, TypeError):
-                old_rank = None
 
-            item["previous_rank"] = old_rank
-
-            current_rank = int(
-                item.get("rank", 0)
-            )
-
-            if old_rank is None:
-
-                item["rank_change"] = None
-                item["rank_status"] = "NEW"
-
-            else:
-
-                # 양수: 순위 상승
-                # 음수: 순위 하락
-                # 0: 순위 유지
-                item["rank_change"] = (
-                    old_rank - current_rank
+                item["previous_rank"] = (
+                    int(old_rank)
+                    if old_rank is not None
+                    else None
                 )
 
-                if current_rank < old_rank:
-                    item["rank_status"] = "UP"
+            except (ValueError, TypeError):
 
-                elif current_rank > old_rank:
-                    item["rank_status"] = "DOWN"
+                item["previous_rank"] = None
 
-                else:
-                    item["rank_status"] = "SAME"
+        # 정확히 3일이면 신규
+        # 4일 이상이면 기존
+        days = int(item.get("days", 0))
 
-            # 전날 랭킹에 없으면 신규 편입
-            item["is_new_entry"] = False
+        item["is_new_entry"] = (
+            days == 3
+        )
 
         results.append(item)
 
@@ -262,7 +275,7 @@ def apply_previous_rank(current, previous):
 
 
 # =====================================
-# 주가 데이터 연결
+# 주가 차트 데이터 연결
 # =====================================
 
 def attach_price_history(records):
@@ -272,43 +285,41 @@ def attach_price_history(records):
         {}
     )
 
-    if not isinstance(price_data, dict):
-
-        print(
-            "[주의] prices.json 형식 오류"
-        )
-
-        return records
-
     stocks = price_data.get(
         "stocks",
         {}
     )
 
     if not isinstance(stocks, dict):
-        stocks = {}
 
-    linked = 0
-
-    for row in records:
-
-        market = str(
-            row.get("market", "")
-        ).upper()
-
-        code = normalize_code(
-            row.get("code")
+        raise ValueError(
+            "prices.json stocks 형식 오류"
         )
 
-        key = f"{market}_{code}"
+    history_map = {}
 
-        stock = stocks.get(
-            key,
-            {}
-        )
+    for key, stock in stocks.items():
 
         if not isinstance(stock, dict):
-            stock = {}
+            continue
+
+        try:
+
+            market = str(
+                stock.get("market", "")
+            ).upper()
+
+            code = normalize_code(
+                stock.get("code")
+            )
+
+            storage = storage_key(
+                market,
+                code
+            )
+
+        except ValueError:
+            continue
 
         prices = stock.get(
             "prices",
@@ -316,76 +327,77 @@ def attach_price_history(records):
         )
 
         if not isinstance(prices, list):
-            prices = []
+            continue
 
-        history_map = {}
+        normalized = {}
 
         for item in prices:
 
             if not isinstance(item, dict):
                 continue
 
-            traded_date = str(
+            date = str(
                 item.get("date", "")
             )[:10]
 
             try:
+
+                pd.to_datetime(
+                    date,
+                    format="%Y-%m-%d",
+                    errors="raise"
+                )
+
                 close = float(
                     item.get("close")
                 )
+
+                if not math.isfinite(close) or close <= 0:
+                    continue
+
             except (ValueError, TypeError):
                 continue
 
-            if (
-                not traded_date
-                or not math.isfinite(close)
-                or close <= 0
-            ):
-                continue
+            normalized[date] = {
 
-            history_map[traded_date] = {
-                "date": traded_date,
+                "date": date,
+
                 "close": close
+
             }
 
-        history = sorted(
-            history_map.values(),
+        history_map[storage] = sorted(
+            normalized.values(),
             key=lambda x: x["date"]
         )[-23:]
 
-        row["price_history"] = history
+    linked = 0
 
-        if history:
-            linked += 1
+    for row in records:
 
-    print(
-        f"주가 차트 연결: {linked}/{len(records)}"
-    )
+        try:
 
-    return records
+            key = storage_key(
+                row.get("market"),
+                row.get("code")
+            )
 
+        except ValueError:
 
-# =====================================
-# 이전 랭킹 읽기
-# =====================================
+            row["price_history"] = []
+            continue
 
-def load_previous():
-
-    if not os.path.exists(OUTPUT_FILE):
-        return []
-
-    previous = load_json(
-        OUTPUT_FILE,
-        []
-    )
-
-    if not isinstance(previous, list):
-
-        raise ValueError(
-            "이전 ranking.json 형식 오류"
+        history = history_map.get(
+            key,
+            []
         )
 
-    return previous
+        row["price_history"] = history
+
+        if len(history) >= 2:
+            linked += 1
+
+    return records, linked
 
 
 # =====================================
@@ -395,7 +407,7 @@ def load_previous():
 def main():
 
     print("\n================================")
-    print("       시장 분석 시작")
+    print("       국내 투자자 시장 분석")
     print("================================\n")
 
     os.makedirs(
@@ -403,17 +415,19 @@ def main():
         exist_ok=True
     )
 
-    # 1. 원본 데이터
+    # ---------------------------------
+    # 1. 원본 데이터 불러오기
+    # ---------------------------------
 
     records = load_json(
         RAW_FILE,
         []
     )
 
-    if not isinstance(records, list) or not records:
+    if not records:
 
         raise RuntimeError(
-            "merged.json이 없거나 비어 있습니다. "
+            "통합 데이터가 없습니다. "
             "먼저 merge_data.py를 실행하세요."
         )
 
@@ -421,23 +435,29 @@ def main():
         f"원본 데이터: {len(records):,}행"
     )
 
-    # 2. 이전 랭킹
+    # ---------------------------------
+    # 2. 이전 랭킹 불러오기
+    # ---------------------------------
 
-    previous = load_previous()
+    previous = load_json(
+        OUTPUT_FILE,
+        []
+    )
 
     print(
         f"이전 랭킹: {len(previous):,}행"
     )
 
+    # ---------------------------------
     # 3. 투자자 분석
+    # ---------------------------------
 
     result = analyze(records)
 
     if result is None or result.empty:
 
         raise RuntimeError(
-            "분석 결과가 없습니다. "
-            "analyzer.py의 분석 조건과 원본 데이터를 확인하세요."
+            "분석 결과가 없습니다."
         )
 
     current = result.to_dict(
@@ -448,31 +468,21 @@ def main():
         f"분석 결과: {len(current):,}행"
     )
 
+    # ---------------------------------
     # 4. 이전 순위 비교
+    # ---------------------------------
 
     current = apply_previous_rank(
         current,
         previous
     )
 
-    # 5. 주가 데이터 연결
-
-    current = attach_price_history(
-        current
-    )
-
-    # 6. JSON 안전 저장
-
-    save_json(
-        OUTPUT_FILE,
-        current
-    )
-
-    # 7. 결과 집계
+    # ---------------------------------
+    # 5. 신규 / 기존 판정
+    # ---------------------------------
 
     new_count = sum(
-        1
-        for row in current
+        1 for row in current
         if row.get("is_new_entry") is True
     )
 
@@ -480,55 +490,108 @@ def main():
         len(current) - new_count
     )
 
-    up_count = sum(
-        1
-        for row in current
-        if row.get("rank_status") == "UP"
+    print("\n========== 편입 구분 ==========")
+
+    print(
+        f"신규 편입 (정확히 3일): {new_count:,}개"
     )
 
-    down_count = sum(
-        1
-        for row in current
-        if row.get("rank_status") == "DOWN"
+    print(
+        f"기존 편입 (4일 이상): {existing_count:,}개"
     )
 
-    same_count = sum(
-        1
-        for row in current
-        if row.get("rank_status") == "SAME"
+    # ---------------------------------
+    # 6. 주가 차트 데이터 연결
+    # ---------------------------------
+
+    current, linked = attach_price_history(
+        current
     )
+
+    print(
+        f"\n주가 차트 연결: {linked}/{len(current)}"
+    )
+
+    # ---------------------------------
+    # 7. JSON 데이터 정리
+    # ---------------------------------
+
+    current = clean_values(
+        current
+    )
+
+    # ---------------------------------
+    # 8. ranking.json 저장
+    # ---------------------------------
+
+    save_json(
+        OUTPUT_FILE,
+        current
+    )
+
+    # ---------------------------------
+    # 9. 최종 저장 검증
+    # ---------------------------------
+
+    saved = load_json(
+        OUTPUT_FILE,
+        []
+    )
+
+    if len(saved) != len(current):
+
+        raise RuntimeError(
+            "저장 데이터 개수가 일치하지 않습니다."
+        )
+
+    for row in saved:
+
+        if "is_new_entry" not in row:
+            raise RuntimeError(
+                "신규 편입 데이터 누락"
+            )
+
+        days = int(
+            row.get("days", 0)
+        )
+
+        expected = days == 3
+
+        if row["is_new_entry"] != expected:
+
+            raise RuntimeError(
+                f"신규 편입 판정 오류: {row.get('name')}"
+            )
+
+    # ---------------------------------
+    # 10. 최종 결과
+    # ---------------------------------
 
     print("\n================================")
     print("           분석 완료")
     print("================================")
 
     print(
-        f"전체 결과: {len(current):,}행"
+        f"전체 분석 결과: {len(saved):,}개"
     )
 
     print(
-        f"신규 편입: {new_count:,}행"
+        f"신규 편입: {new_count:,}개"
     )
 
     print(
-        f"기존 편입: {existing_count:,}행"
+        f"기존 편입: {existing_count:,}개"
     )
 
     print(
-        f"순위 상승: {up_count:,}행"
-    )
-
-    print(
-        f"순위 하락: {down_count:,}행"
-    )
-
-    print(
-        f"순위 유지: {same_count:,}행"
+        f"주가 차트 연결: {linked:,}개"
     )
 
     print(
         f"저장 파일: {OUTPUT_FILE}"
     )
+
+    print("\n시장 분석 작업 종료")
 
 
 # =====================================
