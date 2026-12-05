@@ -31,6 +31,7 @@ DATE_FIELDS = [
 
 
 def to_number(value):
+
     if value is None:
         return None
 
@@ -48,22 +49,30 @@ def to_number(value):
 
 
 def find_rows(obj):
+
     if isinstance(obj, list):
+
         for item in obj:
+
             if isinstance(item, dict):
+
                 if any(key in item for key in DATE_FIELDS):
                     yield item
                 else:
                     yield from find_rows(item)
 
     elif isinstance(obj, dict):
+
         for value in obj.values():
+
             if isinstance(value, (dict, list)):
                 yield from find_rows(value)
 
 
 def get_date(row):
+
     for key in DATE_FIELDS:
+
         value = row.get(key)
 
         if value:
@@ -73,8 +82,11 @@ def get_date(row):
 
 
 def get_value(row, aliases):
+
     for key in aliases:
+
         if key in row:
+
             value = to_number(row[key])
 
             if value is not None:
@@ -84,6 +96,7 @@ def get_value(row, aliases):
 
 
 def normalize_date(value):
+
     if not value:
         return None
 
@@ -99,6 +112,7 @@ def normalize_date(value):
 
 
 def normalize_rows(payload, code, name, market):
+
     records = []
 
     if not isinstance(payload, (dict, list)):
@@ -166,12 +180,6 @@ def normalize_rows(payload, code, name, market):
 
 
 def calculate_consecutive_days(group):
-    """
-    가장 최근 거래일부터 거꾸로 확인하여
-    연속 순매수 일수를 계산한다.
-
-    순매수 수량이 0 이하이면 연속 횟수를 종료한다.
-    """
 
     group = group.sort_values(
         "date",
@@ -188,14 +196,12 @@ def calculate_consecutive_days(group):
         if row["net_quantity"] <= 0:
             break
 
-        # 거래일 사이에 데이터가 빠진 경우
-        # 연속 순매수로 간주하지 않음
         if previous_date is not None:
 
-            gap = (previous_date - current_date).days
+            gap = (
+                previous_date - current_date
+            ).days
 
-            # 주말과 공휴일은 허용하되
-            # 7일 이상 날짜 간격은 중단
             if gap >= 7:
                 break
 
@@ -224,6 +230,7 @@ def analyze(records, previous=None):
     ]
 
     for column in required:
+
         if column not in df.columns:
             raise ValueError(
                 f"필수 데이터 누락: {column}"
@@ -247,6 +254,7 @@ def analyze(records, previous=None):
         "change",
         "change_rate"
     ]:
+
         df[column] = pd.to_numeric(
             df[column],
             errors="coerce"
@@ -271,6 +279,11 @@ def analyze(records, previous=None):
         df["market"]
         .astype(str)
         .str.upper()
+    )
+
+    df["investor"] = (
+        df["investor"]
+        .astype(str)
     )
 
     df = (
@@ -299,13 +312,10 @@ def analyze(records, previous=None):
 
         group = group.sort_values("date")
 
-        # 실제 연속 순매수 일수 계산
         consecutive_days = calculate_consecutive_days(
             group
         )
 
-        # 기존 기능 유지:
-        # 최근 3거래일 모두 순매수인 종목만 추출
         if consecutive_days < 3:
             continue
 
@@ -316,18 +326,18 @@ def analyze(records, previous=None):
         latest = recent.iloc[-1]
 
         results.append({
+
             "market": market,
             "investor": investor,
             "code": str(code).zfill(6),
             "name": name,
 
-            # 실제 연속 순매수 일수
             "days": int(consecutive_days),
 
-            # 신규 / 기존 판정
-            "is_new_entry": consecutive_days <= 3,
+            # 정확히 3일이면 신규
+            # 4일 이상이면 기존
+            "is_new_entry": consecutive_days == 3,
 
-            # 최근 거래일 주가
             "close": float(latest["close"]),
 
             "change": (
@@ -342,12 +352,10 @@ def analyze(records, previous=None):
                 else None
             ),
 
-            # 최근 3거래일 순매수 수량
             "net_quantity": float(
                 recent["net_quantity"].sum()
             ),
 
-            # 최근 3거래일 순매수 금액
             "net_amount": float(
                 recent["net_amount"].sum()
             ),
@@ -386,5 +394,84 @@ def analyze(records, previous=None):
         )
         .astype(int)
     )
+
+    # =====================================
+    # 이전 랭킹 비교
+    # =====================================
+
+    result["previous_rank"] = None
+
+    if previous is not None:
+
+        if isinstance(previous, pd.DataFrame):
+            previous_df = previous.copy()
+
+        elif isinstance(previous, list):
+            previous_df = pd.DataFrame(previous)
+
+        else:
+            raise ValueError(
+                "previous는 DataFrame 또는 list여야 합니다."
+            )
+
+        if not previous_df.empty:
+
+            required_previous = [
+                "market",
+                "investor",
+                "code",
+                "rank"
+            ]
+
+            for column in required_previous:
+
+                if column not in previous_df.columns:
+                    raise ValueError(
+                        f"이전 랭킹 데이터 누락: {column}"
+                    )
+
+            previous_df["code"] = (
+                previous_df["code"]
+                .astype(str)
+                .str.zfill(6)
+            )
+
+            previous_df["market"] = (
+                previous_df["market"]
+                .astype(str)
+                .str.upper()
+            )
+
+            previous_df["rank"] = pd.to_numeric(
+                previous_df["rank"],
+                errors="coerce"
+            )
+
+            previous_map = {}
+
+            for _, row in previous_df.iterrows():
+
+                previous_key = (
+                    row["market"],
+                    row["investor"],
+                    row["code"]
+                )
+
+                previous_map[previous_key] = (
+                    int(row["rank"])
+                    if pd.notna(row["rank"])
+                    else None
+                )
+
+            result["previous_rank"] = result.apply(
+                lambda row: previous_map.get(
+                    (
+                        row["market"],
+                        row["investor"],
+                        row["code"]
+                    )
+                ),
+                axis=1
+            )
 
     return result.reset_index(drop=True)
