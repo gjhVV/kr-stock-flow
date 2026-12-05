@@ -119,7 +119,6 @@ def normalize_rows(payload, code, name, market):
         if close is None or close <= 0:
             continue
 
-        # 전일 대비 가격 변동
         change = get_value(
             row,
             [
@@ -129,7 +128,6 @@ def normalize_rows(payload, code, name, market):
             ]
         )
 
-        # 등락률 계산
         if change is not None:
 
             previous_close = close - change
@@ -165,6 +163,46 @@ def normalize_rows(payload, code, name, market):
             })
 
     return records
+
+
+def calculate_consecutive_days(group):
+    """
+    가장 최근 거래일부터 거꾸로 확인하여
+    연속 순매수 일수를 계산한다.
+
+    순매수 수량이 0 이하이면 연속 횟수를 종료한다.
+    """
+
+    group = group.sort_values(
+        "date",
+        ascending=False
+    )
+
+    consecutive = 0
+    previous_date = None
+
+    for _, row in group.iterrows():
+
+        current_date = row["date"]
+
+        if row["net_quantity"] <= 0:
+            break
+
+        # 거래일 사이에 데이터가 빠진 경우
+        # 연속 순매수로 간주하지 않음
+        if previous_date is not None:
+
+            gap = (previous_date - current_date).days
+
+            # 주말과 공휴일은 허용하되
+            # 7일 이상 날짜 간격은 중단
+            if gap >= 7:
+                break
+
+        consecutive += 1
+        previous_date = current_date
+
+    return consecutive
 
 
 def analyze(records, previous=None):
@@ -261,15 +299,17 @@ def analyze(records, previous=None):
 
         group = group.sort_values("date")
 
+        # 실제 연속 순매수 일수 계산
+        consecutive_days = calculate_consecutive_days(
+            group
+        )
+
+        # 기존 기능 유지:
+        # 최근 3거래일 모두 순매수인 종목만 추출
+        if consecutive_days < 3:
+            continue
+
         recent = group.tail(3)
-
-        if len(recent) != 3:
-            continue
-
-        if not (
-            recent["net_quantity"] > 0
-        ).all():
-            continue
 
         market, investor, code, name = key
 
@@ -280,29 +320,34 @@ def analyze(records, previous=None):
             "investor": investor,
             "code": str(code).zfill(6),
             "name": name,
-            "days": 3,
+
+            # 실제 연속 순매수 일수
+            "days": int(consecutive_days),
+
+            # 신규 / 기존 판정
+            "is_new_entry": consecutive_days <= 3,
 
             # 최근 거래일 주가
             "close": float(latest["close"]),
 
-            # 전일 대비 가격
             "change": (
                 float(latest["change"])
                 if pd.notna(latest["change"])
                 else None
             ),
 
-            # 전일 대비 등락률
             "change_rate": (
                 float(latest["change_rate"])
                 if pd.notna(latest["change_rate"])
                 else None
             ),
 
+            # 최근 3거래일 순매수 수량
             "net_quantity": float(
                 recent["net_quantity"].sum()
             ),
 
+            # 최근 3거래일 순매수 금액
             "net_amount": float(
                 recent["net_amount"].sum()
             ),
