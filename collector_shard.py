@@ -2,15 +2,49 @@
 import FinanceDataReader as fdr
 import json
 import os
+import re
 import sys
 import time
 
 from naver_client import get_investor_data
 from analyzer import normalize_rows
 
+
+# ==========================================
+# 설정
+# ==========================================
+
 MAX_RUNTIME = 23 * 60
 TOTAL_SHARDS = 9
 
+RAW_DIR = "data/raw"
+
+
+# ==========================================
+# 종목 코드 정규화
+# ==========================================
+
+def normalize_stock_code(value):
+
+    code = str(value or "").strip().upper()
+
+    # 숫자 및 영문 혼합 6자리 허용
+    if not re.fullmatch(r"[0-9A-Z]{6}", code):
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    if code == "000000":
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    return code
+
+
+# ==========================================
+# 메인 수집
+# ==========================================
 
 def main():
 
@@ -35,6 +69,10 @@ def main():
         flush=True
     )
 
+    # ======================================
+    # 종목 목록 조회
+    # ======================================
+
     listing = fdr.StockListing(market)
 
     if listing.empty:
@@ -50,8 +88,13 @@ def main():
     print(f"전체 종목: {len(listing)}개")
     print(f"이번 작업: {len(subset)}개")
 
+    # ======================================
+    # 데이터 수집
+    # ======================================
+
     records = []
     failures = 0
+    success = 0
 
     for index, stock in enumerate(
         subset.itertuples(index=False),
@@ -63,10 +106,13 @@ def main():
                 f"{market} shard {shard} 수집 시간 초과"
             )
 
-        code = str(stock.Code).zfill(6)
         name = str(stock.Name)
 
         try:
+
+            code = normalize_stock_code(
+                stock.Code
+            )
 
             payload = get_investor_data(
                 code,
@@ -82,15 +128,20 @@ def main():
             )
 
             records.extend(rows)
+            success += 1
 
         except Exception as e:
 
             failures += 1
 
             print(
-                f"[실패] {code} {name}: {e}",
+                f"[실패] {stock.Code} {name}: {e}",
                 flush=True
             )
+
+        # ==================================
+        # 진행 상황
+        # ==================================
 
         if index % 20 == 0 or index == len(subset):
 
@@ -101,16 +152,24 @@ def main():
             print(
                 f"[{market} {shard + 1}/{TOTAL_SHARDS}] "
                 f"{index}/{len(subset)} 완료 "
+                f"| 성공 {success} "
                 f"| 수집 {len(records)}행 "
                 f"| 실패 {failures} "
                 f"| 경과 {elapsed}초",
                 flush=True
             )
 
-    os.makedirs("data/raw", exist_ok=True)
+    # ======================================
+    # 결과 저장
+    # ======================================
+
+    os.makedirs(
+        RAW_DIR,
+        exist_ok=True
+    )
 
     output = (
-        f"data/raw/{market.lower()}_{shard}.json"
+        f"{RAW_DIR}/{market.lower()}_{shard}.json"
     )
 
     temp = output + ".tmp"
@@ -125,8 +184,13 @@ def main():
 
     os.replace(temp, output)
 
+    # ======================================
+    # 완료
+    # ======================================
+
     print(
-        f"작업 완료: {output}\n"
+        f"\n작업 완료: {output}\n"
+        f"성공: {success}\n"
         f"수집 행: {len(records)}\n"
         f"실패: {failures}",
         flush=True
