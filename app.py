@@ -544,7 +544,7 @@ if selected["days"] == 3:
 
     st.success("신규 편입 · 연속 순매수 정확히 3일")
 
-elif selected["days"] > 3:
+else:
 
     st.info(
         f"기존 편입 · 연속 순매수 {selected['days']}일"
