@@ -1,1 +1,45 @@
 
+name: 국내 투자자 분석 및 주가 수집
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: '30 8 * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 라이브러리 설치
+        run: |
+          pip install -r requirements.txt
+
+      - name: 투자자 분석
+        run: |
+          python analyze_market.py
+
+      - name: 월간 주가 수집
+        run: |
+          python collect_price_history.py
+
+      - name: 데이터 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Update market analysis data"
+          git push
+
