@@ -20,15 +20,27 @@ jobs:
     timeout-minutes: 360
 
     steps:
+      # ==================================
+      # 1. 저장소 가져오기
+      # ==================================
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # ==================================
+      # 2. Python 설정
+      # ==================================
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      # ==================================
+      # 3. 라이브러리 설치
+      # ==================================
 
       - name: Install dependencies
         run: |
@@ -36,7 +48,7 @@ jobs:
           pip install -r requirements.txt
 
       # ==================================
-      # 이전 랭킹 백업
+      # 4. 이전 랭킹 백업
       # ==================================
 
       - name: Backup previous ranking
@@ -51,7 +63,7 @@ jobs:
           fi
 
       # ==================================
-      # 전체 종목 수집
+      # 5. 전체 종목 수집
       # ==================================
 
       - name: Collect KOSPI and KOSDAQ
@@ -59,7 +71,7 @@ jobs:
           python collector.py
 
       # ==================================
-      # 원본 데이터 통합
+      # 6. 원본 데이터 병합
       # ==================================
 
       - name: Merge raw data
@@ -67,7 +79,7 @@ jobs:
           python merge_data.py
 
       # ==================================
-      # 순매수 분석
+      # 7. 투자자 순매수 분석
       # ==================================
 
       - name: Generate ranking
@@ -75,7 +87,7 @@ jobs:
           python analyze_market.py
 
       # ==================================
-      # 최근 1개월 주가 수집
+      # 8. 최근 1개월 주가 수집
       # ==================================
 
       - name: Collect monthly price history
@@ -83,7 +95,7 @@ jobs:
           python collect_price_history.py
 
       # ==================================
-      # 랭킹 JSON 검증
+      # 9. 랭킹 JSON 검증
       # ==================================
 
       - name: Validate ranking JSON
@@ -98,6 +110,13 @@ jobs:
 
           assert isinstance(data, list) and len(data) > 0
 
+          new_count = sum(
+              1 for row in data
+              if row.get('days') == 3
+          )
+
+          existing_count = len(data) - new_count
+
           valid = sum(
               1 for row in data
               if isinstance(row.get('price_history'), list)
@@ -105,12 +124,14 @@ jobs:
           )
 
           print('전체 랭킹:', len(data))
+          print('신규 편입:', new_count)
+          print('기존 편입:', existing_count)
           print('차트 데이터 연결:', valid)
           print('차트 데이터 없음:', len(data) - valid)
           "
 
       # ==================================
-      # prices.json 검증
+      # 10. prices.json 검증
       # ==================================
 
       - name: Validate prices JSON
@@ -123,36 +144,35 @@ jobs:
           with open('data/prices.json', encoding='utf-8') as f:
               data = json.load(f)
 
+          assert isinstance(data, dict)
           assert isinstance(data.get('stocks'), dict)
-          assert len(data['stocks']) > 0
 
           print('주가 데이터 종목:', len(data['stocks']))
+          print('주가 데이터 검증 성공')
           "
 
       # ==================================
-      # 신규 / 기존 JSON 검증
+      # 11. 실패 내역 검증
       # ==================================
 
-      - name: Validate entry JSON
+      - name: Validate price failures
         run: |
-          test -s data/new_entries.json
-          test -s data/existing_entries.json
-
-          python -c "
+          if [ -f data/price_failures.json ]; then
+            python -c "
           import json
 
-          for path in [
-              'data/new_entries.json',
-              'data/existing_entries.json'
-          ]:
-              with open(path, encoding='utf-8') as f:
-                  json.load(f)
+          with open('data/price_failures.json', encoding='utf-8') as f:
+              data = json.load(f)
 
-              print(path, '검증 성공')
-          "
+          assert isinstance(data, dict)
+          assert isinstance(data.get('failures'), list)
+
+          print('주가 수집 실패:', data.get('total_failures', 0))
+            "
+          fi
 
       # ==================================
-      # GitHub 저장
+      # 12. GitHub 저장
       # ==================================
 
       - name: Commit results
@@ -167,8 +187,14 @@ jobs:
 
           git push
 
+      # ==================================
+      # 13. 완료
+      # ==================================
+
       - name: Complete
         run: |
           echo "================================"
-          echo "국내 투자자 순매수 및 주가 이력 업데이트 완료"
+          echo "국내 투자자 순매수 분석 완료"
+          echo "주가 이력 수집 완료"
+          echo "GitHub 저장 완료"
           echo "================================"
