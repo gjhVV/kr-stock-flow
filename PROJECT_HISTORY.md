@@ -1,17 +1,19 @@
 국내 투자자 연속 순매수 랭킹 프로젝트 히스토리
 
-- 최종 정리일: 2026-12-06
-- 프로젝트: 국내 주식 투자자별 연속 순매수 분석 시스템
+- 프로젝트명: 국내 투자자별 연속 순매수 랭킹
+- 데이터 출처: 네이버 증권
 - 대상 시장: KOSPI / KOSDAQ
-- 실행 환경: Python 3.11 / GitHub Actions / Streamlit
+- 개발 언어: Python
+- 주요 라이브러리: Pandas, NumPy, Streamlit, Plotly, Requests, FinanceDataReader
+- 기준 시간대: Asia/Seoul
 
 ---
 
 1. 프로젝트 목적
 
-네이버 증권 데이터를 기반으로 국내 주식시장의 투자자별 순매수 흐름을 수집하고 분석한다.
+국내 주식시장에서 투자자별 순매수 데이터를 수집하고, 종목별 연속 순매수 현황을 분석하여 랭킹 대시보드로 제공하는 프로젝트.
 
-주요 분석 대상:
+주요 분석 대상 투자자:
 
 - 외국인
 - 기관
@@ -20,53 +22,34 @@
 - 투신
 - 연기금
 
-핵심 기능:
+핵심 분석 기능:
 
-1. KOSPI / KOSDAQ 전체 종목 데이터 수집
-2. 투자자별 순매수 데이터 정규화
-3. 연속 순매수 일수 분석
-4. 순매수 금액 기준 랭킹 생성
-5. 신규 / 기존 편입 구분
-6. 이전 순위 비교
-7. 최근 1개월 주가 데이터 수집
-8. 종목별 주가 차트 연결
-9. Streamlit 대시보드 제공
-10. GitHub Actions 자동 업데이트
-
----
-
-2. 신규 / 기존 편입 판정 기준
-
-현재 프로젝트에서 가장 중요한 기준이다.
-
-주말 및 공휴일을 별도로 계산하지 않는다.
-
-실제 데이터에 존재하는 순매수 기록을 기준으로 연속 순매수 일수를 계산한다.
-
-연속 순매수 일수| 구분
-정확히 3일| 신규
-4일 이상| 기존
-3일 미만| 랭킹 제외
-
-Python 판정 코드:
-
-is_new_entry = days == 3
-
-주의:
-
-- 주말을 고려한 달력 날짜 계산을 신규 판정에 사용하지 않는다.
-- 공휴일을 별도로 보정하지 않는다.
-- 3일을 초과하면 무조건 기존으로 표시한다.
+1. 투자자별 종목 순매수 데이터 수집
+2. 종목별 연속 순매수 일수 계산
+3. 연속 순매수 3일 이상인 종목 추출
+4. 정확히 3일인 종목은 신규 편입으로 분류
+5. 4일 이상인 종목은 기존 편입으로 분류
+6. 최근 3거래일 순매수 금액 기준 랭킹 생성
+7. 이전 랭킹과 비교하여 순위 변화 표시
+8. 최근 주가 데이터 수집 및 차트 연결
+9. Streamlit 기반 투자자별 랭킹 대시보드 제공
 
 ---
 
-3. 현재 프로젝트 파일 구조
+2. 현재 프로젝트 파일 구성
 
 project/
 │
-├── .github/
-│   └── workflows/
-│       └── update.yml
+├── app.py
+│
+├── analyzer.py
+├── naver_client.py
+│
+├── collector_shard.py
+├── run_collectors.py
+├── merge_data.py
+├── build_ranking.py
+├── collect_price_history.py
 │
 ├── data/
 │   ├── raw/
@@ -84,355 +67,443 @@ project/
 │   ├── prices.json
 │   └── price_failures.json
 │
-├── collector.py
-├── collector_shard.py
-├── merge_data.py
-├── analyzer.py
-├── analyze_market.py
-├── collect_price_history.py
-├── naver_client.py
-│
-├── app.py
-├── requirements.txt
-│
-└── PROJECT_HISTORY.md
+└── 프로젝트_히스토리.md
 
-참고:
-
-- 실제 파일 구성은 저장소에서 확인해야 한다.
-- "new_entries.json", "existing_entries.json"은 현재 워크플로에서 검증 대상으로 지정되어 있지만 생성 코드가 확인되지 않았으므로 추가 확인이 필요하다.
-- "merged.json"은 분석에 필요한 중간 데이터이므로 현재 파이프라인에서는 삭제하지 않는다.
+※ 현재 공유된 코드 기준의 구성이다. 실제 폴더와 파일명은 프로젝트 환경에 맞춰 확인한다.
 
 ---
 
-4. 파일별 역할
+3. 각 Python 파일의 역할
 
-collector.py
+3-1. naver_client.py
 
-KOSPI / KOSDAQ 데이터 수집 실행 관리.
+네이버 증권 API 통신 모듈.
 
-설정:
+주요 함수:
 
-- 시장: KOSPI, KOSDAQ
-- TOTAL_SHARDS = 9
-- 총 18개 수집 작업
+- "get_investor_data()"
+  - 종목별 투자자 순매수 데이터 조회
+- "get_monthly_price_data()"
+  - 최근 45일 이내 일별 주가 조회
+- "request_json()"
+  - API 요청, 재시도, 타임아웃 처리
+- "normalize_code()"
+  - 종목 코드 6자리 정규화
 
-각 작업은 "collector_shard.py"를 실행한다.
+API 통신에는 requests.Session을 사용한다.
 
-결과:
+3-2. analyzer.py
 
-- "data/raw/kospi_0.json" ~ "kospi_8.json"
-- "data/raw/kosdaq_0.json" ~ "kosdaq_8.json"
-
-수집 실패 및 결과 파일 검증 기능 포함.
-
-collector_shard.py
-
-개별 시장 및 분할 단위의 원본 데이터 수집.
-
-merge_data.py
-
-18개 원본 파일을 통합한다.
-
-기능:
-
-- 데이터 검증
-- 종목코드 6자리 정규화
-- 날짜 정규화
-- 숫자 데이터 검증
-- 중복 제거
-- 정렬
-- JSON 저장 및 검증
-
-결과:
-"data/merged.json"
-
-analyzer.py
-
-투자자별 연속 순매수 분석 모듈.
+데이터 정규화 및 투자자별 연속 순매수 분석 모듈.
 
 주요 기능:
 
-- 투자자별 순매수 데이터 정규화
-- 날짜 정렬
-- 중복 데이터 제거
-- 연속 순매수 일수 계산
-- 최근 3일 순매수 수량 합산
-- 최근 3일 순매수 금액 합산
-- 순매수 금액 기준 순위 산출
-- 이전 랭킹 비교 기능
+- 투자자별 데이터 필드 매핑
+- 날짜 및 숫자 정규화
+- 종가 및 등락률 계산
+- 순매수 금액 계산
+- 종목별 연속 순매수 일수 계산
+- 최근 3거래일 순매수 금액 합산
+- 투자자별 순매수 랭킹 계산
+- 이전 순위 비교
 
-중요한 판정:
+핵심 기준:
 
-is_new_entry = consecutive_days == 3
+consecutive_days < 3
 
-analyze_market.py
+3일 미만인 종목은 분석 결과에서 제외한다.
 
-전체 분석 실행 파일.
+consecutive_days == 3
 
-실행 순서:
+신규 편입.
 
-1. merged.json 읽기
-2. 이전 ranking.json 읽기
-3. analyzer.py 분석 실행
-4. 이전 순위 비교
-5. 신규 / 기존 판정
-6. prices.json 주가 데이터 연결
-7. JSON 데이터 정리
-8. ranking.json 저장
-9. 저장 결과 검증
+consecutive_days > 3
 
-결과:
-"data/ranking.json"
+기존 편입.
 
-collect_price_history.py
+순매수 금액:
 
-랭킹에 포함된 종목의 최근 1개월 주가 수집.
+net_amount = net_quantity * close
+
+최근 3거래일 순매수 금액과 수량을 합산한다.
+
+※ analyzer.py는 현재까지 공유된 버전을 기준으로 하며, 최종 수정 및 검증은 아직 완료되지 않았다.
+
+3-3. collector_shard.py
+
+시장별 종목 데이터를 분할 수집하는 프로그램.
+
+- KOSPI / KOSDAQ 지원
+- 시장별 9개 구간으로 분할
+- 총 18개 수집 작업
+- FinanceDataReader로 종목 목록 조회
+- 네이버 증권 API로 종목별 투자자 데이터 수집
+- 수집 결과를 JSON으로 저장
+
+저장 위치:
+
+data/raw/
+
+3-4. run_collectors.py
+
+전체 수집 작업 실행 관리 프로그램.
+
+- KOSPI 9개 작업
+- KOSDAQ 9개 작업
+- 총 18개 작업 순차 실행
+- 각 작업의 종료 코드 확인
+- 결과 JSON 파일 존재 여부 확인
+- JSON 형식 검증
+- 실패 작업 기록
+
+일부 작업이 실패하면 전체 작업을 실패로 처리한다.
+
+3-5. merge_data.py
+
+18개 수집 파일을 하나로 통합한다.
+
+주요 기능:
+
+- 수집 파일 검증
+- 필수 필드 검증
+- 종목 코드 정규화
+- 날짜 정규화
+- 숫자 데이터 검증
+- 중복 거래 데이터 제거
+- 통합 데이터 정렬
+- merged.json 저장
+
+중복 제거 기준:
+
+(
+    market,
+    code,
+    investor,
+    date
+)
+
+최종 저장:
+
+data/merged.json
+
+3-6. build_ranking.py
+
+투자자 분석 결과를 최종 랭킹 JSON으로 생성하는 프로그램.
+
+주요 기능:
+
+- merged.json 읽기
+- previous_ranking.json 읽기
+- analyzer.py의 analyze() 실행
+- 이전 순위 비교
+- 신규 / 기존 편입 판정
+- 주가 차트 데이터 연결
+- JSON 데이터 정리
+- ranking.json 저장
+- 저장 데이터 검증
+
+이전 순위 비교 기준:
+
+(
+    market,
+    investor,
+    code
+)
+
+3-7. collect_price_history.py
+
+최종 랭킹 종목의 주가 데이터를 수집하고 연결한다.
 
 주요 기능:
 
 - ranking.json에서 고유 종목 추출
-- 네이버 주가 데이터 요청
-- 기존 주가 데이터 보존
-- 요청 실패 내역 기록
-- 가격 데이터 정규화
-- ranking.json 차트 데이터 연결
+- 기존 prices.json 데이터 보존
+- 네이버 증권 일별 주가 수집
+- 기존 주가와 신규 주가 병합
+- 최근 최대 23개 거래일 유지
+- 수집 실패 종목 기록
+- ranking.json에 price_history 연결
 
-결과:
+관련 파일:
 
-- "data/prices.json"
-- "data/price_failures.json"
-- 업데이트된 "data/ranking.json"
+data/prices.json
+data/price_failures.json
+data/ranking.json
 
-주의:
+---
 
-- 가격 데이터가 수집되지 않아도 기존 데이터는 보존하도록 설계되어 있다.
-- "prices.json"의 저장 구조는 "stocks" 딕셔너리 형태다.
+4. Streamlit 대시보드 기능
 
-app.py
+파일: "app.py"
 
-Streamlit 대시보드.
+주요 화면:
 
-주요 기능:
+시장 및 투자자 필터
 
-- 시장 선택
-- 투자자 선택
-- 신규 / 기존 필터
-- 종목명 및 종목코드 검색
-- 전체 종목 수 요약
-- 신규 / 기존 종목 수 요약
-- 누적 순매수 금액 표시
-- TOP 20 순매수 차트
-- 종목별 순위 테이블
-- 이전 순위 변화 표시
-- 종목별 상세 분석
+- 전체 시장
+- KOSPI
+- KOSDAQ
+- 외국인
+- 기관
+- 개인
+- 금융투자
+- 투신
+- 연기금
+
+편입 구분
+
+- 전체
+- 신규
+- 기존
+
+신규 기준은 연속 순매수 정확히 3일이다.
+
+기존 기준은 연속 순매수 4일 이상이다.
+
+종목 검색
+
+- 종목명 검색
+- 종목코드 검색
+
+요약 지표
+
+- 검색 종목 수
+- 신규 편입 종목 수
+- 기존 편입 종목 수
+- 누적 순매수 금액
+
+TOP 20 차트
+
+최근 3거래일 순매수 금액을 기준으로 상위 20개 종목을 시각화한다.
+
+종목 순위 테이블
+
+표시 항목:
+
+- 순위
+- 순위 변화
+- 시장
+- 종목명
+- 종목코드
+- 연속 순매수 일수
+- 종가
+- 등락률
+- 순매수 수량
+- 순매수 금액
+- 편입 구분
+
+종목 상세 분석
+
+- 현재 순위
+- 연속 순매수 일수
+- 최근 종가
+- 최근 3일 순매수 금액
+- 거래일 정보
 - 최근 주가 차트
-- 데이터 업데이트 시간 표시
-
-requirements.txt
-
-현재 확인된 패키지:
-
-streamlit
-pandas
-numpy
-requests
-plotly
-finance-datareader
-beautifulsoup4
 
 ---
 
-5. ranking.json 주요 데이터 구조
+5. 전체 데이터 처리 흐름
 
-종목별 기본 데이터:
+현재 설계된 데이터 흐름:
 
-{
-  "market": "KOSPI",
-  "investor": "외국인",
-  "code": "005930",
-  "name": "삼성전자",
-  "days": 3,
-  "is_new_entry": true,
-  "rank": 1,
-  "previous_rank": null,
-  "close": 100000,
-  "change": 1000,
-  "change_rate": 1.01,
-  "net_quantity": 100000,
-  "net_amount": 10000000000,
-  "dates": [
-    "2026-12-02",
-    "2026-12-03",
-    "2026-12-04"
-  ],
-  "price_history": [
-    {
-      "date": "2026-11-10",
-      "close": 98000
-    }
-  ]
-}
-
-위 데이터는 구조 설명용 예시이며 실제 수집값이 아니다.
-
----
-
-6. prices.json 주요 구조
-
-{
-  "updated_at": "2026-12-06T09:00:00+09:00",
-  "stocks": {
-    "KOSPI_005930": {
-      "market": "KOSPI",
-      "code": "005930",
-      "name": "삼성전자",
-      "close": 100000,
-      "prices": [
-        {
-          "date": "2026-12-01",
-          "close": 99000
-        }
-      ]
-    }
-  },
-  "summary": {
-    "requested": 1,
-    "success": 1,
-    "failures": 0,
-    "preserved": 0,
-    "total_saved": 1
-  }
-}
-
----
-
-7. GitHub Actions 자동화
-
-파일:
-".github/workflows/update.yml"
-
-현재 설정:
-
-- 수동 실행: workflow_dispatch
-- 자동 실행: 평일 오전 8시 30분 UTC
-- Python 3.11
-- 전체 데이터 수집
-- 이전 랭킹 백업
-- 데이터 병합
-- 투자자 순매수 분석
-- 최근 1개월 주가 수집
-- JSON 검증
-- GitHub 자동 커밋 및 푸시
-
-현재 워크플로 실행 순서:
-
-Checkout
-   ↓
-Python 설치
-   ↓
-requirements 설치
-   ↓
-이전 ranking.json 백업
-   ↓
-collector.py
-   ↓
+FinanceDataReader
+       │
+       ▼
+run_collectors.py
+       │
+       ▼
+collector_shard.py
+       │
+       ▼
+네이버 증권 API
+       │
+       ▼
+data/raw/
+KOSPI 9개 + KOSDAQ 9개
+       │
+       ▼
 merge_data.py
-   ↓
-analyze_market.py
-   ↓
+       │
+       ▼
+merged.json
+       │
+       ▼
+analyzer.py
+       │
+       ▼
+build_ranking.py
+       │
+       ▼
+ranking.json
+       │
+       ▼
 collect_price_history.py
-   ↓
-ranking.json 검증
-   ↓
-prices.json 검증
-   ↓
-신규 / 기존 JSON 검증
-   ↓
-GitHub Commit & Push
-
-주의:
-
-- 현재 워크플로는 "new_entries.json", "existing_entries.json"을 검증한다.
-- 실제 생성 코드가 확인되지 않았으므로 Actions 실행 전 이 부분을 점검해야 한다.
-- cron은 UTC 기준이므로 한국 시간과 9시간 차이가 있다.
+       │
+       ├── prices.json
+       ├── price_failures.json
+       └── ranking.json 업데이트
+       │
+       ▼
+Streamlit app.py
+       │
+       ▼
+투자자별 연속 순매수 랭킹 대시보드
 
 ---
 
-8. 현재까지 확인한 주요 설계 사항
+6. 핵심 데이터 파일의 역할
 
-1. 신규 편입은 정확히 3일이다.
-2. 4일 이상은 기존 편입이다.
-3. 주말 및 공휴일 별도 계산은 하지 않는다.
-4. 순매수 금액은 수량 × 종가의 합산 추정치다.
-5. 이전 순위는 이전 ranking.json을 기준으로 비교한다.
-6. 가격 데이터는 별도 prices.json에 보관한다.
-7. ranking.json에는 가격 차트 데이터를 연결한다.
-8. KOSPI와 KOSDAQ은 별도로 구분한다.
-9. 종목코드는 항상 6자리로 정규화한다.
-10. JSON 저장 시 NaN 및 Infinity를 허용하지 않는다.
+파일| 역할
+merged.json| 전체 투자자 원본 통합 데이터
+ranking.json| 최신 분석 및 랭킹 결과
+previous_ranking.json| 이전 순위 비교 기준
+prices.json| 종목별 주가 이력
+price_failures.json| 주가 수집 실패 내역
 
----
+특히 중요한 데이터 관리 원칙
 
-9. 다음 진행 작업
+"previous_ranking.json"은 삭제하거나 무조건 덮어쓰면 안 된다.
 
-현재까지 주요 Python 코드와 Streamlit 화면 코드를 확인했다.
+이전 순위 비교에 사용하는 기준 데이터이기 때문이다.
 
-다음 작업은 실제 전체 파이프라인 검증이다.
+매일 정상적으로 분석을 완료한 랭킹을 다음 실행의 이전 순위 기준으로 보존해야 한다.
 
-1단계: 파일 간 호환성 확인
+"ranking.json"은 최신 분석 결과다.
 
-- collector.py
-- collector_shard.py
-- merge_data.py
-- analyzer.py
-- analyze_market.py
-- collect_price_history.py
-- naver_client.py
-- app.py
-
-2단계: GitHub Actions 수정
-
-- 생성되지 않는 JSON 검증 단계 정리
-- 이전 랭킹 백업과 비교 로직 확인
-- 실행 순서 확인
-- 실패 시 기존 데이터 보호 확인
-
-3단계: 실제 GitHub Actions 테스트
-
-- workflow_dispatch 실행
-- 18개 수집 작업 확인
-- merged.json 생성 확인
-- ranking.json 생성 확인
-- 신규 / 기존 판정 확인
-- prices.json 생성 확인
-- 차트 데이터 연결 확인
-
-4단계: Streamlit 배포
-
-- Streamlit Cloud 연결
-- GitHub 저장소 연결
-- app.py 실행
-- 대시보드 확인
-
-5단계: 최종 안정화
-
-- API 오류 대응
-- 중복 데이터 점검
-- 데이터 누락 점검
-- 가격 데이터 보존 점검
-- 자동 업데이트 확인
+"prices.json"은 기존 주가 이력을 유지하면서 새로운 데이터를 추가해야 한다.
 
 ---
 
-10. 다음 대화에서 이어서 사용할 지시문
+7. 현재 확인된 개선 필요 사항
 
-아래 문장을 다음 대화에 붙여 넣으면 된다.
+7-1. analyzer.py 최종 수정
 
-"국내 투자자 연속 순매수 랭킹 프로젝트를 이어서 진행하자. PROJECT_HISTORY.md 내용을 기준으로 작업하고, 신규는 정확히 연속 3일, 기존은 4일 이상이라는 기준을 유지해줘. 현재 파일 간 호환성과 GitHub Actions update.yml을 먼저 점검하고 전체 파이프라인을 완성하자. 기존 기능을 임의로 삭제하지 말고 수정할 파일은 전체 코드로 제공해줘."
+아직 최종 수정이 완료되지 않았다.
+
+우선적으로 확인할 항목:
+
+- 네이버 API 원본 필드와 투자자별 필드 매핑 정확성
+- 거래일 데이터 누락 여부
+- 종목별 중복 데이터 처리
+- 연속 순매수 일수 계산
+- 최근 3거래일 합산 정확성
+- 신규 / 기존 편입 구분
+- 투자자별 랭킹 계산
+- 이전 순위 비교
+
+7-2. 이전 랭킹 자동 관리
+
+현재 build_ranking.py는 previous_ranking.json을 읽지만, 새로운 ranking.json을 다음 실행의 이전 순위 기준으로 자동 저장하지 않는다.
+
+따라서 별도의 이전 랭킹 관리 절차가 필요하다.
+
+권장 방식:
+
+1. 기존 정상 ranking.json 보존
+2. 새로운 분석 시작 전 이전 랭킹 기준 확보
+3. 신규 분석 및 주가 연결 실행
+4. 모든 검증 성공 시 최신 ranking.json 게시
+5. 다음 실행을 위해 이전 랭킹 기준 갱신
+
+실패 시 기존 정상 랭킹을 보존해야 한다.
+
+7-3. 통합 실행 파일 제작
+
+현재는 여러 명령어를 순서대로 직접 실행해야 한다.
+
+향후 "run_all.py"를 제작하여 전체 과정을 자동화할 예정이다.
+
+예상 실행 순서:
+
+1. 기존 랭킹 백업
+2. 이전 순위 데이터 준비
+3. 전체 수집 작업 실행
+4. 데이터 병합
+5. 투자자 분석
+6. 랭킹 생성
+7. 주가 데이터 수집
+8. 최종 JSON 검증
+9. 정상 완료 시 최신 데이터 게시
+
+7-4. 데이터 안정성 강화
+
+향후 개선 사항:
+
+- 단계별 실패 시 후속 작업 중단
+- 기존 정상 랭킹 보존
+- 임시 파일을 활용한 안전한 저장
+- API 요청 실패 기록
+- 수집 종목 수 및 누락 종목 검증
+- 최종 데이터 무결성 검증
+- 전체 실행 로그 저장
 
 ---
 
-현재 진행 위치: GitHub Actions 및 전체 파이프라인 최종 점검 단계
+8. 다음 개발 작업 순서
 
-기본 분석 구조와 Streamlit 화면 구성은 확인했으며, 실제 자동 실행 및 배포 검증은 아직 완료되지 않았다.
+현재 프로젝트 진행 위치를 기준으로 다음 순서로 진행한다.
+
+1단계: analyzer.py 수정
+
+연속 순매수 계산 및 데이터 정규화 로직을 최종 점검하고 수정한다.
+
+2단계: 전체 파이프라인 검증
+
+각 모듈이 정상적으로 연결되는지 확인한다.
+
+3단계: previous_ranking.json 관리 로직 수정
+
+이전 순위 비교가 매일 정확하게 이루어지도록 개선한다.
+
+4단계: run_all.py 제작
+
+전체 데이터 수집부터 최종 대시보드 데이터 생성까지 통합 자동화한다.
+
+5단계: 실제 전체 실행 테스트
+
+18개 수집 작업부터 최종 Streamlit 대시보드까지 검증한다.
+
+6단계: 매일 자동 실행 환경 구성
+
+정상 실행 및 실패 복구가 가능한 자동화 환경을 구축한다.
+
+---
+
+9. 현재 프로젝트 진행 상태
+
+항목| 상태
+네이버 증권 API 연결 코드| 작성
+투자자 데이터 정규화| 작성 / 최종 검증 필요
+종목 분할 수집| 작성
+18개 작업 실행 관리| 작성
+데이터 병합| 작성
+연속 순매수 분석| 작성 / 수정 예정
+이전 순위 비교| 작성 / 자동 관리 보완 필요
+랭킹 JSON 생성| 작성
+주가 데이터 수집| 작성
+주가 차트 연결| 작성
+Streamlit 대시보드| 작성
+전체 자동 실행 run_all.py| 미작성
+전체 파이프라인 통합 테스트| 미완료
+
+---
+
+10. 다음 작업을 위한 개발 원칙
+
+1. 기존에 작성한 파일 구조를 최대한 유지한다.
+2. 이미 정상 작동하는 코드는 불필요하게 변경하지 않는다.
+3. 수정할 때는 해당 파일의 전체 코드를 제공한다.
+4. 각 모듈의 입력 및 출력 JSON 형식을 일관되게 유지한다.
+5. 연속 순매수 일수는 거래일 기준으로 계산한다.
+6. 신규 편입은 정확히 3일로 고정한다.
+7. 기존 편입은 4일 이상으로 고정한다.
+8. 순매수 금액은 최근 3거래일 기준으로 계산한다.
+9. 이전 랭킹과 주가 이력을 안전하게 보존한다.
+10. 전체 작업이 성공적으로 완료된 경우에만 최신 대시보드 데이터를 갱신한다.
+
+---
+
+현재 최우선 작업: analyzer.py 최종 수정 및 검증
+
+이후 previous_ranking.json 관리 로직과 run_all.py를 순서대로 개발한다.
