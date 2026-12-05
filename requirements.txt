@@ -1,8 +1,8 @@
 
 streamlit
 pandas
+numpy
 requests
 plotly
 finance-datareader
 beautifulsoup4
-
