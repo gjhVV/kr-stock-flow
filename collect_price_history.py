@@ -3,7 +3,8 @@ import json
 import os
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from naver_client import get_monthly_price_data
 
@@ -14,13 +15,21 @@ from naver_client import get_monthly_price_data
 
 RANKING_FILE = "data/ranking.json"
 PRICE_FILE = "data/prices.json"
+FAILURE_FILE = "data/price_failures.json"
 
-# 종목당 요청 간격
 REQUEST_INTERVAL = 0.25
-
-# API 요청 설정
 REQUEST_TIMEOUT = 15
 REQUEST_RETRIES = 3
+
+
+# ==========================================
+# 한국 날짜
+# ==========================================
+
+def today_korea():
+    return datetime.now(
+        ZoneInfo("Asia/Seoul")
+    ).date()
 
 
 # ==========================================
@@ -50,7 +59,6 @@ def save_json(path, data):
     temp = path + ".tmp"
 
     try:
-
         with open(temp, "w", encoding="utf-8") as f:
 
             json.dump(
@@ -66,7 +74,6 @@ def save_json(path, data):
         os.replace(temp, path)
 
     finally:
-
         if os.path.exists(temp):
             os.remove(temp)
 
@@ -77,24 +84,20 @@ def save_json(path, data):
 
 def normalize_code(code):
 
-    return str(code).strip().zfill(6)
+    return str(code or "").strip().zfill(6)
 
-
-# ==========================================
-# 종목 식별 키
-# ==========================================
 
 def stock_key(market, code):
 
     return (
-        str(market).strip(),
+        str(market).strip().upper(),
         normalize_code(code)
     )
 
 
 def storage_key(market, code):
 
-    return f"{market}_{normalize_code(code)}"
+    return f"{str(market).strip().upper()}_{normalize_code(code)}"
 
 
 # ==========================================
@@ -118,17 +121,18 @@ def normalize_old_stocks(data):
         if not isinstance(value, dict):
             continue
 
-        market = value.get("market", "")
+        market = str(value.get("market", "")).strip()
         code = value.get("code")
 
-        # 이전 형식은 key 자체가 종목 코드
         if code is None:
+
             if "_" in str(key):
                 market, code = str(key).split("_", 1)
+
             else:
                 code = key
 
-        if not market:
+        if not market or not str(code).strip():
             continue
 
         normalized_key = storage_key(
@@ -148,7 +152,9 @@ def normalize_old_stocks(data):
 def validate_history(history):
 
     if not isinstance(history, list):
-        raise ValueError("주가 데이터가 리스트가 아닙니다.")
+        raise ValueError(
+            "주가 데이터가 리스트가 아닙니다."
+        )
 
     normalized = {}
 
@@ -175,8 +181,15 @@ def validate_history(history):
         if close <= 0:
             continue
 
-        normalized[str(traded_date)] = {
-            "date": str(traded_date),
+        date_string = str(traded_date)[:10]
+
+        try:
+            date.fromisoformat(date_string)
+        except ValueError:
+            continue
+
+        normalized[date_string] = {
+            "date": date_string,
             "close": close
         }
 
@@ -186,9 +199,56 @@ def validate_history(history):
     )
 
     if len(result) < 2:
-        raise ValueError("유효한 주가 데이터가 2개 미만입니다.")
+        raise ValueError(
+            "유효한 주가 데이터가 2개 미만입니다."
+        )
 
     return result
+
+
+# ==========================================
+# 랭킹 데이터에서 종목 추출
+# ==========================================
+
+def extract_unique_stocks(ranking):
+
+    unique_stocks = {}
+
+    for row in ranking:
+
+        if not isinstance(row, dict):
+            continue
+
+        market = str(
+            row.get("market", "")
+        ).strip().upper()
+
+        raw_code = str(
+            row.get("code", "")
+        ).strip()
+
+        if not market or not raw_code:
+            continue
+
+        code = normalize_code(raw_code)
+
+        if not code.isdigit() or code == "000000":
+            continue
+
+        key = stock_key(
+            market,
+            code
+        )
+
+        if key not in unique_stocks:
+
+            unique_stocks[key] = {
+                "market": market,
+                "code": code,
+                "name": row.get("name", code)
+            }
+
+    return unique_stocks
 
 
 # ==========================================
@@ -203,9 +263,7 @@ def main():
 
     os.makedirs("data", exist_ok=True)
 
-    # --------------------------------------
-    # 1. 랭킹 데이터 불러오기
-    # --------------------------------------
+    # 1. 랭킹 데이터
 
     ranking = load_json(
         RANKING_FILE,
@@ -215,12 +273,10 @@ def main():
     if not isinstance(ranking, list) or not ranking:
 
         raise RuntimeError(
-            "ranking.json이 없거나 데이터가 비어 있습니다."
+            "ranking.json이 없거나 비어 있습니다."
         )
 
-    # --------------------------------------
-    # 2. 기존 주가 데이터 불러오기
-    # --------------------------------------
+    # 2. 기존 주가 데이터
 
     old_data = load_json(
         PRICE_FILE,
@@ -235,34 +291,11 @@ def main():
         f"기존 주가 데이터: {len(old_stocks)}개"
     )
 
-    # --------------------------------------
     # 3. 고유 종목 추출
-    # --------------------------------------
 
-    unique_stocks = {}
-
-    for row in ranking:
-
-        if not isinstance(row, dict):
-            continue
-
-        code = normalize_code(
-            row.get("code", "")
-        )
-
-        market = str(
-            row.get("market", "")
-        ).strip()
-
-        if not market or not code.isdigit():
-            continue
-
-        key = stock_key(
-            market,
-            code
-        )
-
-        unique_stocks[key] = row
+    unique_stocks = extract_unique_stocks(
+        ranking
+    )
 
     if not unique_stocks:
 
@@ -270,17 +303,10 @@ def main():
             "수집할 종목이 없습니다."
         )
 
-    print(
-        f"랭킹 행: {len(ranking)}"
-    )
+    print(f"랭킹 행: {len(ranking)}")
+    print(f"고유 종목: {len(unique_stocks)}")
 
-    print(
-        f"고유 종목: {len(unique_stocks)}"
-    )
-
-    # --------------------------------------
-    # 4. 기존 데이터 복사
-    # --------------------------------------
+    # 4. 기존 데이터 보존
 
     result = dict(old_stocks)
 
@@ -288,21 +314,18 @@ def main():
     failures = 0
     preserved = 0
 
-    # --------------------------------------
+    failure_details = []
+
     # 5. 종목별 주가 수집
-    # --------------------------------------
 
     for index, (key, stock) in enumerate(
         unique_stocks.items(),
         1
     ):
 
-        market, code = key
-
-        name = stock.get(
-            "name",
-            code
-        )
+        market = stock["market"]
+        code = stock["code"]
+        name = stock["name"]
 
         save_key = storage_key(
             market,
@@ -311,7 +334,8 @@ def main():
 
         print(
             f"\n[{index}/{len(unique_stocks)}] "
-            f"{name} ({code})"
+            f"{name} ({market}, {code})",
+            flush=True
         )
 
         try:
@@ -343,14 +367,31 @@ def main():
             success += 1
 
             print(
-                f"[성공] {len(history)}일 주가 확보"
+                f"[성공] {len(history)}일 주가 확보 "
+                f"(최근 종가: {history[-1]['close']:,.0f}원)",
+                flush=True
             )
 
         except Exception as e:
 
             failures += 1
 
-            # 기존 데이터가 있다면 유지
+            error_message = str(e)
+
+            failure_details.append({
+
+                "market": market,
+
+                "code": code,
+
+                "name": name,
+
+                "error": error_message
+
+            })
+
+            # 기존 데이터가 있으면 보존
+
             if save_key in old_stocks:
 
                 result[save_key] = old_stocks[
@@ -360,13 +401,15 @@ def main():
                 preserved += 1
 
                 print(
-                    f"[보존] 기존 차트 데이터 사용: {e}"
+                    f"[보존] 기존 데이터 사용: {error_message}",
+                    flush=True
                 )
 
             else:
 
                 print(
-                    f"[실패] {e}"
+                    f"[실패] {error_message}",
+                    flush=True
                 )
 
         if index < len(unique_stocks):
@@ -375,9 +418,7 @@ def main():
                 REQUEST_INTERVAL
             )
 
-    # --------------------------------------
-    # 6. 수집 결과 확인
-    # --------------------------------------
+    # 6. 수집 결과
 
     print("\n================================")
     print("           수집 결과")
@@ -388,24 +429,26 @@ def main():
     print(f"기존 데이터 보존: {preserved}")
     print(f"전체 저장 종목: {len(result)}")
 
-    # 신규 수집도 실패하고 기존 데이터도 없으면
-    # 기존 파일을 덮어쓰지 않는다.
-    if success == 0 and not old_stocks:
-
-        raise RuntimeError(
-            "주가 수집에 모두 실패했습니다. "
-            "prices.json을 생성하지 않았습니다."
-        )
-
-    # --------------------------------------
     # 7. prices.json 저장
-    # --------------------------------------
+    # 모두 실패해도 파일 생성
 
     output = {
 
-        "updated_at": date.today().isoformat(),
+        "updated_at": today_korea().isoformat(),
 
-        "stocks": result
+        "stocks": result,
+
+        "summary": {
+
+            "requested": len(unique_stocks),
+
+            "success": success,
+
+            "failures": failures,
+
+            "preserved": preserved
+
+        }
 
     }
 
@@ -415,12 +458,34 @@ def main():
     )
 
     print(
-        f"\n[저장 완료] {PRICE_FILE}"
+        f"\n[저장 완료] {PRICE_FILE}",
+        flush=True
     )
 
-    # --------------------------------------
-    # 8. ranking.json 차트 데이터 연결
-    # --------------------------------------
+    # 8. 실패 내역 저장
+
+    failure_output = {
+
+        "updated_at": today_korea().isoformat(),
+
+        "total_failures": len(failure_details),
+
+        "failures": failure_details
+
+    }
+
+    save_json(
+        FAILURE_FILE,
+        failure_output
+    )
+
+    print(
+        f"[저장 완료] {FAILURE_FILE}"
+    )
+
+    # 9. ranking.json에 차트 연결
+
+    linked = 0
 
     for row in ranking:
 
@@ -444,6 +509,9 @@ def main():
 
         row["price_history"] = prices
 
+        if isinstance(prices, list) and len(prices) >= 2:
+            linked += 1
+
     save_json(
         RANKING_FILE,
         ranking
@@ -453,22 +521,31 @@ def main():
         f"[저장 완료] {RANKING_FILE}"
     )
 
-    # --------------------------------------
-    # 9. 최종 검증
-    # --------------------------------------
+    # 10. 최종 검증
 
     saved = load_json(
         PRICE_FILE,
         {}
     )
 
-    if not isinstance(
-        saved.get("stocks"),
-        dict
-    ):
-
+    if not isinstance(saved, dict):
         raise RuntimeError(
-            "prices.json 저장 검증 실패"
+            "prices.json 형식 오류"
+        )
+
+    if not isinstance(saved.get("stocks"), dict):
+        raise RuntimeError(
+            "prices.json stocks 데이터 오류"
+        )
+
+    saved_ranking = load_json(
+        RANKING_FILE,
+        []
+    )
+
+    if not isinstance(saved_ranking, list):
+        raise RuntimeError(
+            "ranking.json 저장 검증 실패"
         )
 
     print("\n================================")
@@ -476,12 +553,26 @@ def main():
     print("================================")
 
     print(
-        f"주가 데이터 종목: {len(saved['stocks'])}"
+        f"주가 저장 종목: {len(saved['stocks'])}"
+    )
+
+    print(
+        f"차트 연결 행: {linked}/{len(ranking)}"
+    )
+
+    print(
+        f"실패 종목: {len(failure_details)}"
     )
 
     print(
         "ranking.json price_history 연결 완료"
     )
+
+    if success == 0:
+        print(
+            "\n[주의] 신규 주가 수집 성공 종목이 없습니다. "
+            "price_failures.json을 확인하세요."
+        )
 
 
 # ==========================================
