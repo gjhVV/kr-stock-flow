@@ -1,3 +1,4 @@
+
 import json
 import os
 import sys
@@ -15,23 +16,26 @@ from analyzer import analyze
 RAW_DIR = "data/raw"
 
 SOURCE = "data/merged.json"
-
 OUTPUT = "data/ranking.json"
-
 PREVIOUS = "data/previous_ranking.json"
-
 PRICE_FILE = "data/prices.json"
 
 NEW_OUTPUT = "data/new_entries.json"
-
 EXISTING_OUTPUT = "data/existing_entries.json"
 
 
 # ==========================================
-# JSON 값 정리
+# 모든 JSON 데이터 정리
+# NaN / Infinity / pandas 결측값 제거
 # ==========================================
 
 def clean_json_values(data):
+
+    if data is None:
+        return None
+
+    if data is pd.NA or data is pd.NaT:
+        return None
 
     if isinstance(data, dict):
 
@@ -47,22 +51,10 @@ def clean_json_values(data):
             for v in data
         ]
 
-    if data is None:
-        return None
-
-    if isinstance(data, (float, np.floating)):
-
-        value = float(data)
-
-        return value if math.isfinite(value) else None
-
-    if isinstance(data, np.integer):
-        return int(data)
-
-    if isinstance(data, np.bool_):
-        return bool(data)
-
     if isinstance(data, np.ndarray):
+        return clean_json_values(data.tolist())
+
+    if isinstance(data, pd.Series):
         return clean_json_values(data.tolist())
 
     if isinstance(data, pd.Timestamp):
@@ -72,14 +64,32 @@ def clean_json_values(data):
 
         return data.isoformat()
 
-    if isinstance(data, pd.Series):
-        return clean_json_values(data.tolist())
+    if isinstance(data, np.bool_):
+        return bool(data)
+
+    if isinstance(data, (np.integer,)):
+        return int(data)
+
+    if isinstance(data, (float, np.floating)):
+
+        value = float(data)
+
+        if not math.isfinite(value):
+            return None
+
+        return value
+
+    if isinstance(data, float):
+
+        if not math.isfinite(data):
+            return None
 
     return data
 
 
 # ==========================================
-# JSON 저장
+# JSON 안전 저장
+# 임시 파일 저장 후 검증 및 교체
 # ==========================================
 
 def save_json(path, data):
@@ -109,10 +119,19 @@ def save_json(path, data):
             f.flush()
             os.fsync(f.fileno())
 
-        # 저장 전 JSON 검증
-
+        # 저장된 JSON 재검증
         with open(temp, "r", encoding="utf-8") as f:
-            json.load(f)
+
+            json.load(
+                f,
+                parse_constant=lambda value: (
+                    (_ for _ in ()).throw(
+                        ValueError(
+                            f"잘못된 JSON 상수: {value}"
+                        )
+                    )
+                )
+            )
 
         os.replace(temp, path)
 
@@ -313,7 +332,6 @@ def mark_new_entries(current_df, previous_df):
     if previous_df.empty:
 
         result["previous_rank"] = None
-
         result["is_new_entry"] = None
 
         return result
@@ -352,7 +370,6 @@ def mark_new_entries(current_df, previous_df):
         new_flags.append(old_rank is None)
 
     result["previous_rank"] = previous_ranks
-
     result["is_new_entry"] = new_flags
 
     return result
@@ -460,7 +477,7 @@ def load_price_history():
 
 
 # ==========================================
-# 주가 차트 연결
+# 주가 차트 연결 및 이전 데이터 보존
 # ==========================================
 
 def connect_price_history(
@@ -478,7 +495,7 @@ def connect_price_history(
 
         history = row.get("price_history")
 
-        if isinstance(history, list) and history:
+        if isinstance(history, list) and len(history) >= 2:
 
             previous_map[
                 stock_key(row)
@@ -489,12 +506,9 @@ def connect_price_history(
 
     for row in ranking_data:
 
-        market = row.get("market", "")
-        code = row.get("code", "")
-
         key = storage_key(
-            market,
-            code
+            row.get("market", ""),
+            row.get("code", "")
         )
 
         stock_data = price_stocks.get(
@@ -510,7 +524,6 @@ def connect_price_history(
         if isinstance(history, list) and len(history) >= 2:
 
             row["price_history"] = history
-
             linked += 1
 
         else:
@@ -547,7 +560,6 @@ def print_summary(result):
     if result.empty:
 
         print("분석 결과가 없습니다.")
-
         return
 
     print(
@@ -564,13 +576,8 @@ def print_summary(result):
             result["is_new_entry"] == False
         ).sum()
 
-        print(
-            f"신규 편입: {new_count}"
-        )
-
-        print(
-            f"기존 편입: {existing_count}"
-        )
+        print(f"신규 편입: {new_count}")
+        print(f"기존 편입: {existing_count}")
 
     for market in ["KOSPI", "KOSDAQ"]:
 
@@ -583,7 +590,7 @@ def print_summary(result):
         )
 
         for investor in sorted(
-            market_df["investor"].unique()
+            market_df["investor"].dropna().unique()
         ):
 
             count = len(
@@ -607,16 +614,21 @@ def main():
     print(" 국내 투자자 순매수 분석 시작")
     print("================================")
 
+    os.makedirs("data", exist_ok=True)
+
     # 1. 원본 데이터 통합
 
     records = merge_raw_files()
 
-    # 2. 기존 랭킹 불러오기
+    # 2. 이전 랭킹 불러오기
 
     previous = load_json(
         PREVIOUS,
         []
     )
+
+    if not isinstance(previous, list):
+        raise ValueError("이전 랭킹 형식 오류")
 
     previous_df = load_previous_ranking()
 
@@ -624,7 +636,7 @@ def main():
 
     price_stocks = load_price_history()
 
-    # 4. 분석
+    # 4. 투자자 분석
 
     print(
         "\n===== 투자자 분석 시작 ====="
@@ -639,7 +651,7 @@ def main():
     if current_df.empty:
 
         raise RuntimeError(
-            "분석 결과가 비어 있습니다."
+            "분석 결과가 비어 있습니다. 기존 파일을 유지합니다."
         )
 
     # 5. 신규 편입 판정
@@ -654,7 +666,6 @@ def main():
     if previous_df.empty:
 
         new_entries = pd.DataFrame()
-
         existing_entries = pd.DataFrame()
 
     else:
@@ -689,14 +700,21 @@ def main():
         previous
     )
 
-    # 9. 통합 데이터 저장
+    # 9. 모든 데이터 NaN 정리
+
+    ranking_data = clean_json_values(ranking_data)
+    new_data = clean_json_values(new_data)
+    existing_data = clean_json_values(existing_data)
+    records = clean_json_values(records)
+
+    # 10. 통합 데이터 저장
 
     save_json(
         SOURCE,
         records
     )
 
-    # 10. 랭킹 저장
+    # 11. 랭킹 저장
 
     save_json(
         OUTPUT,
@@ -713,7 +731,7 @@ def main():
         existing_data
     )
 
-    # 11. 결과 출력
+    # 12. 결과 출력
 
     print_summary(result)
 
@@ -724,6 +742,23 @@ def main():
     print(f"기존 편입: {EXISTING_OUTPUT}")
     print(f"통합 데이터: {SOURCE}")
     print(f"주가 데이터: {PRICE_FILE}")
+
+    # 13. 최종 JSON 검증
+
+    print("\n===== JSON 최종 검증 =====")
+
+    for path in [
+        SOURCE,
+        OUTPUT,
+        NEW_OUTPUT,
+        EXISTING_OUTPUT
+    ]:
+
+        load_json(path)
+
+        print(
+            f"[검증 성공] {path}"
+        )
 
     print("\n분석 작업 완료!")
 
