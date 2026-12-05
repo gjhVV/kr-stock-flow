@@ -4,6 +4,9 @@ name: Korean Stock Investor Flow
 on:
   workflow_dispatch:
 
+  schedule:
+    - cron: '30 8 * * 1-5'
+
 permissions:
   contents: write
 
