@@ -24,8 +24,6 @@ def load_json(path):
 
 
 def save_json(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-
     temp = path + ".tmp"
 
     with open(temp, "w", encoding="utf-8") as f:
@@ -48,18 +46,13 @@ def stock_key(row):
 
 def main():
 
-    print("===== 주가 차트 데이터 수집 시작 =====")
+    print("===== 1개월 주가 수집 시작 =====")
 
     ranking = load_json(RANKING_FILE)
     previous = load_json(PREVIOUS_FILE)
 
     if not ranking:
         raise RuntimeError("랭킹 데이터가 없습니다.")
-
-    unique_stocks = {}
-
-    for row in ranking:
-        unique_stocks[stock_key(row)] = row
 
     previous_history = {}
 
@@ -69,12 +62,18 @@ def main():
         if isinstance(history, list) and history:
             previous_history[stock_key(row)] = history
 
+    unique_stocks = {}
+
+    for row in ranking:
+        unique_stocks[stock_key(row)] = row
+
+    print(f"랭킹 행: {len(ranking)}")
+    print(f"고유 종목: {len(unique_stocks)}")
+
     history_cache = {}
 
     success = 0
     failures = 0
-
-    total = len(unique_stocks)
 
     for index, (key, stock) in enumerate(
         unique_stocks.items(), 1
@@ -91,14 +90,11 @@ def main():
                 retries=2
             )
 
-            if len(history) < 2:
-                raise ValueError("차트 데이터 부족")
-
             history_cache[key] = history
             success += 1
 
             print(
-                f"[성공] {index}/{total} "
+                f"[완료] {index}/{len(unique_stocks)} "
                 f"{name} {len(history)}일",
                 flush=True
             )
@@ -112,14 +108,12 @@ def main():
             )
 
             print(
-                f"[실패] {index}/{total} "
-                f"{name} {code}: {e}",
+                f"[실패] {name} {code}: {e}",
                 flush=True
             )
 
         time.sleep(0.25)
 
-    # 기존 랭킹 데이터 유지
     for row in ranking:
 
         key = stock_key(row)
@@ -130,20 +124,15 @@ def main():
 
     save_json(RANKING_FILE, ranking)
 
-    chart_count = sum(
-        1 for row in ranking
-        if len(row.get("price_history", [])) >= 2
-    )
+    print("\n===== 수집 결과 =====")
+    print(f"성공: {success}")
+    print(f"실패: {failures}")
+    print(f"랭킹 행: {len(ranking)}")
 
-    print("\n===== 수집 완료 =====")
-    print(f"고유 종목: {total}")
-    print(f"수집 성공: {success}")
-    print(f"수집 실패: {failures}")
-    print(f"차트 표시 가능: {chart_count}")
-    print(f"저장 파일: {RANKING_FILE}")
-
-    if chart_count == 0:
-        raise RuntimeError("차트 데이터가 없습니다.")
+    if success == 0:
+        raise RuntimeError(
+            "차트 데이터를 하나도 수집하지 못했습니다."
+        )
 
 
 if __name__ == "__main__":
@@ -152,5 +141,5 @@ if __name__ == "__main__":
         main()
 
     except Exception as e:
-        print(f"[오류] {e}", flush=True)
+        print(f"[차트 수집 오류] {e}", flush=True)
         sys.exit(1)
