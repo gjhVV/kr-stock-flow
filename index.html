@@ -175,14 +175,10 @@ th {
     text-align: right;
 }
 
-th:first-child,
-td:first-child,
-th:nth-child(2),
-td:nth-child(2),
-th:nth-child(3),
-td:nth-child(3),
-th.chart-heading,
-td.chart-cell {
+th:first-child, td:first-child,
+th:nth-child(2), td:nth-child(2),
+th:nth-child(3), td:nth-child(3),
+th.chart-heading, td.chart-cell {
     text-align: center;
 }
 
@@ -237,7 +233,7 @@ tbody tr:hover { background: #f1f7ff; }
     justify-content: center;
     align-items: center;
     margin: auto;
-    color: #cbd5e1;
+    color: #94a3b8;
     font-size: 11px;
 }
 
@@ -322,20 +318,17 @@ tbody tr:hover { background: #f1f7ff; }
     <div class="investors">
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="외국인" checked>
-            외국인
+                   value="외국인" checked> 외국인
         </label>
 
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="기관" checked>
-            기관
+                   value="기관" checked> 기관
         </label>
 
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="개인" checked>
-            개인
+                   value="개인" checked> 개인
         </label>
     </div>
 
@@ -364,7 +357,6 @@ tbody tr:hover { background: #f1f7ff; }
     <div class="status" id="updated">
         데이터 불러오는 중...
     </div>
-
 </div>
 
 <div class="market-tabs">
@@ -397,9 +389,7 @@ tbody tr:hover { background: #f1f7ff; }
 
 <tbody id="stockTable">
 <tr>
-    <td colspan="11" class="empty">
-        데이터를 불러오는 중입니다.
-    </td>
+    <td colspan="11" class="empty">데이터를 불러오는 중입니다.</td>
 </tr>
 </tbody>
 </table>
@@ -414,11 +404,7 @@ let rawData = [];
 let stocks = [];
 let currentStocks = [];
 
-let priceData = {};
-let priceUpdatedAt = null;
-
 let selectedMarket = "전체";
-
 let sortKey = "net_amount";
 let sortDirection = -1;
 
@@ -439,7 +425,6 @@ function quantity(value) {
 
 function formatSigned(value) {
     const n = Number(value);
-
     if (!Number.isFinite(n)) return "-";
 
     const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
@@ -451,7 +436,6 @@ function formatSigned(value) {
 
 function formatRate(value) {
     const n = Number(value);
-
     if (!Number.isFinite(n)) return "-";
 
     const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
@@ -498,28 +482,66 @@ function updateActiveCard() {
         });
 }
 
+/* =====================================
+   차트 데이터 정리
+===================================== */
+
+function normalizeHistory(history) {
+    if (!Array.isArray(history)) return [];
+
+    const unique = new Map();
+
+    history.forEach(item => {
+        if (!item || !item.date) return;
+
+        const close = Number(
+            String(item.close ?? "").replace(/,/g, "")
+        );
+
+        if (!Number.isFinite(close) || close <= 0) return;
+
+        unique.set(String(item.date), {
+            date: String(item.date),
+            close
+        });
+    });
+
+    return Array.from(unique.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-23);
+}
+
+/* =====================================
+   종목 통합
+===================================== */
+
 function groupStocks(data) {
     const map = new Map();
 
     data.forEach(row => {
         if (!investors.includes(row.investor)) return;
 
-        const code = String(row.code).padStart(6, "0");
-        const key = String(row.market) + "_" + code;
+        const code = String(row.code || "").padStart(6, "0");
+        if (!code || code === "000000") return;
+
+        const market = String(row.market || "");
+        const key = market + "_" + code;
 
         if (!map.has(key)) {
             map.set(key, {
                 code,
-                name: row.name,
-                market: row.market,
+                name: row.name || code,
+                market,
                 close: Number(row.close) || 0,
                 change: row.change == null ? null : Number(row.change),
-                change_rate: row.change_rate == null ? null : Number(row.change_rate),
+                change_rate: row.change_rate == null
+                    ? null : Number(row.change_rate),
                 investors: {},
                 rank: Number(row.rank) || 999999,
                 isNew: false,
                 previousRank: null,
-                dates: row.dates || []
+                dates: Array.isArray(row.dates) ? row.dates : [],
+                price_history: normalizeHistory(row.price_history)
             });
         }
 
@@ -552,98 +574,44 @@ function groupStocks(data) {
             stock.change_rate = Number(row.change_rate);
         }
 
-        if (row.dates?.length) {
+        if (Array.isArray(row.dates) && row.dates.length) {
             stock.dates = row.dates;
+        }
+
+        /*
+         * 투자자별 행 중 차트 데이터가 있는 행을 사용.
+         * 기존에 들어온 차트 데이터는 빈 배열로 덮어쓰지 않음.
+         */
+        const history = normalizeHistory(row.price_history);
+
+        if (history.length > stock.price_history.length) {
+            stock.price_history = history;
         }
     });
 
     return Array.from(map.values());
 }
 
-/* 주가 JSON 데이터 정규화 */
-
-function normalizePriceData(data) {
-    if (!data || typeof data !== "object") return {};
-
-    const source = data.stocks || data;
-    const result = {};
-
-    if (Array.isArray(source)) {
-        source.forEach(item => {
-            if (!item.code) return;
-
-            result[String(item.code).padStart(6, "0")] = item;
-        });
-
-        return result;
-    }
-
-    if (typeof source !== "object") return {};
-
-    Object.entries(source).forEach(([code, item]) => {
-        if (!item || typeof item !== "object") return;
-
-        result[String(code).padStart(6, "0")] = item;
-    });
-
-    return result;
-}
-
-/* 주가 데이터 연결 */
-
 function getPriceInfo(stock) {
-    const price = priceData[stock.code];
-
-    const result = { ...stock };
-
-    if (!price) {
-        result.priceHistory = [];
-        return result;
-    }
-
-    const history = Array.isArray(price.prices)
-        ? price.prices
-        : Array.isArray(price.price_history)
-            ? price.price_history
-            : [];
-
-    result.priceHistory = history
-        .map(item => ({
-            date: String(item.date || "").slice(0, 10),
-            close: Number(item.close)
-        }))
-        .filter(item =>
-            /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-            Number.isFinite(item.close) &&
-            item.close > 0
-        )
-        .sort((a, b) =>
-            a.date.localeCompare(b.date)
-        )
-        .slice(-23);
-
-    if (Number(price.close) > 0) {
-        result.close = Number(price.close);
-    }
-
-    if (price.change != null) {
-        result.change = Number(price.change);
-    }
-
-    if (price.change_rate != null) {
-        result.change_rate = Number(price.change_rate);
-    }
-
-    return result;
+    return {
+        ...stock,
+        priceHistory: normalizeHistory(stock.price_history)
+    };
 }
 
-/* 미니 차트 */
+/* =====================================
+   미니 차트
+===================================== */
 
 function createMiniChart(stock) {
     const prices = stock.priceHistory || [];
 
     if (prices.length < 2) {
-        return `<div class="chart-empty">차트 준비 중</div>`;
+        return `
+            <div class="chart-empty">
+                데이터 없음 (${prices.length}일)
+            </div>
+        `;
     }
 
     const values = prices.map(item => item.close);
@@ -671,7 +639,10 @@ function createMiniChart(stock) {
         return `${x.toFixed(2)},${y.toFixed(2)}`;
     }).join(" ");
 
-    const color = last >= first ? "#e53935" : "#2563eb";
+    const rising = last >= first;
+    const color = rising ? "#e53935" : "#2563eb";
+
+    const lastX = width - padding;
 
     const lastY = height - padding -
         ((last - min) / range) *
@@ -696,7 +667,7 @@ function createMiniChart(stock) {
             />
 
             <circle
-                cx="${width - padding}"
+                cx="${lastX}"
                 cy="${lastY}"
                 r="2.5"
                 fill="${color}"
@@ -710,13 +681,22 @@ function createMiniChart(stock) {
     `;
 }
 
+/* =====================================
+   투자자 계산
+===================================== */
+
 function getInvestorData(stock, selected) {
     return selected.filter(name => {
         const row = stock.investors[name];
 
-        return row && Number(row.net_quantity) > 0;
+        return row &&
+            Number(row.net_quantity) > 0;
     });
 }
+
+/* =====================================
+   시장 선택
+===================================== */
 
 function setMarket(market) {
     selectedMarket = market;
@@ -732,7 +712,9 @@ function setMarket(market) {
     render();
 }
 
-/* 메인 렌더링 */
+/* =====================================
+   화면 렌더링
+===================================== */
 
 function render() {
     const selected = selectedInvestors();
@@ -752,15 +734,16 @@ function render() {
 
     if (selected.length === 0) {
         tbody.innerHTML = `
-            <tr><td colspan="11" class="empty">
-                투자자를 한 명 이상 선택하세요.
-            </td></tr>
+            <tr>
+                <td colspan="11" class="empty">
+                    투자자를 한 명 이상 선택하세요.
+                </td>
+            </tr>
         `;
 
         document.getElementById("totalCount").textContent = "0";
         document.getElementById("doubleCount").textContent = "0";
         document.getElementById("tripleCount").textContent = "0";
-
         return;
     }
 
@@ -809,25 +792,24 @@ function render() {
     const displayStocks = filtered.map(stock => {
         const matched = getInvestorData(stock, selected);
 
-        const result = getPriceInfo(stock);
+        return {
+            ...getPriceInfo(stock),
+            matched: matched.length,
 
-        result.matched = matched.length;
+            net_quantity: matched.reduce(
+                (sum, name) =>
+                    sum + Number(stock.investors[name].net_quantity || 0),
+                0
+            ),
 
-        result.net_quantity = matched.reduce(
-            (sum, name) =>
-                sum + Number(stock.investors[name].net_quantity || 0),
-            0
-        );
+            net_amount: matched.reduce(
+                (sum, name) =>
+                    sum + Number(stock.investors[name].net_amount || 0),
+                0
+            ),
 
-        result.net_amount = matched.reduce(
-            (sum, name) =>
-                sum + Number(stock.investors[name].net_amount || 0),
-            0
-        );
-
-        result.displayRank = stock.rank;
-
-        return result;
+            displayRank: stock.rank
+        };
     });
 
     displayStocks.sort((a, b) => {
@@ -835,9 +817,8 @@ function render() {
         let bv = b[sortKey];
 
         if (sortKey === "name" || sortKey === "market") {
-            return String(av || "").localeCompare(
-                String(bv || ""),
-                "ko"
+            return String(av).localeCompare(
+                String(bv), "ko"
             ) * sortDirection;
         }
 
@@ -874,9 +855,11 @@ function render() {
 
     if (displayStocks.length === 0) {
         tbody.innerHTML = `
-            <tr><td colspan="11" class="empty">
-                조건에 맞는 종목이 없습니다.
-            </td></tr>
+            <tr>
+                <td colspan="11" class="empty">
+                    조건에 맞는 종목이 없습니다.
+                </td>
+            </tr>
         `;
         return;
     }
@@ -985,7 +968,9 @@ function render() {
     }).join("");
 }
 
-/* 정렬 */
+/* =====================================
+   정렬 이벤트
+===================================== */
 
 document.querySelectorAll("th[data-sort]")
     .forEach(th => {
@@ -1003,7 +988,9 @@ document.querySelectorAll("th[data-sort]")
         });
     });
 
-/* 시장 탭 */
+/* =====================================
+   시장 탭 이벤트
+===================================== */
 
 document.querySelectorAll(".market-tab")
     .forEach(button => {
@@ -1012,7 +999,9 @@ document.querySelectorAll(".market-tab")
         });
     });
 
-/* 검색 및 필터 */
+/* =====================================
+   검색 및 필터
+===================================== */
 
 document.getElementById("search")
     .addEventListener("input", render);
@@ -1025,7 +1014,9 @@ document.querySelectorAll(".investor")
         el.addEventListener("change", render);
     });
 
-/* 랭킹 JSON */
+/* =====================================
+   ranking.json 불러오기
+===================================== */
 
 async function loadRankingData() {
     const response = await fetch(
@@ -1034,7 +1025,9 @@ async function loadRankingData() {
     );
 
     if (!response.ok) {
-        throw new Error("ranking.json 파일을 불러오지 못했습니다.");
+        throw new Error(
+            "ranking.json 파일을 불러오지 못했습니다."
+        );
     }
 
     const data = await response.json();
@@ -1047,68 +1040,32 @@ async function loadRankingData() {
     stocks = groupStocks(rawData);
 }
 
-/* 주가 JSON */
-
-async function loadPriceData() {
-    try {
-        const response = await fetch(
-            "./data/prices.json?t=" + Date.now(),
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("prices.json 파일 없음");
-        }
-
-        const data = await response.json();
-
-        priceData = normalizePriceData(data);
-        priceUpdatedAt = data.updated_at || null;
-
-        return true;
-    } catch (error) {
-        console.warn("주가 데이터 로드 실패:", error.message);
-
-        priceData = {};
-        priceUpdatedAt = null;
-
-        return false;
-    }
-}
-
-/* 전체 로딩 */
+/* =====================================
+   전체 데이터 로딩
+===================================== */
 
 async function loadData() {
     const status = document.getElementById("updated");
 
-    status.textContent = "랭킹 및 주가 데이터를 불러오는 중...";
+    status.textContent = "랭킹 데이터를 불러오는 중...";
 
     try {
         await loadRankingData();
 
-        const priceLoaded = await loadPriceData();
+        const chartCount = stocks.filter(stock =>
+            stock.price_history.length >= 2
+        ).length;
 
-        const priceCount = Object.keys(priceData).length;
-
-        let message =
-            `랭킹 정상 로드 · ${rawData.length}개 투자자별 데이터 · ${stocks.length}개 종목`;
-
-        if (priceLoaded) {
-            message += ` · 주가 데이터 ${priceCount}개 종목`;
-
-            if (priceUpdatedAt) {
-                message += ` · 주가 기준일 ${priceUpdatedAt}`;
-            }
-        } else {
-            message += " · 주가 데이터 없음 (차트 준비 중)";
-        }
-
-        status.textContent = message;
+        status.textContent =
+            `랭킹 ${rawData.length}개 행 · ` +
+            `${stocks.length}개 종목 · ` +
+            `차트 데이터 ${chartCount}개 종목`;
 
         render();
 
     } catch (error) {
-        status.textContent = "데이터 로딩 실패: " + error.message;
+        status.textContent =
+            "데이터 로딩 실패: " + error.message;
 
         document.getElementById("stockTable").innerHTML = `
             <tr>
