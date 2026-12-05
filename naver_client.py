@@ -1,7 +1,7 @@
 
 import requests
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 BASE_URL = "https://m.stock.naver.com/api/stock"
 
@@ -18,12 +18,7 @@ SESSION.headers.update(HEADERS)
 
 
 def get_investor_data(code, timeout=10, retries=2):
-    """
-    기존 투자자별 매매 동향 수집
-    기존 기능 유지
-    """
     url = f"{BASE_URL}/{code}/integration"
-
     last_error = None
 
     for attempt in range(retries + 1):
@@ -32,29 +27,19 @@ def get_investor_data(code, timeout=10, retries=2):
                 url,
                 timeout=(5, timeout)
             )
-
             response.raise_for_status()
-
             data = response.json()
 
             if not isinstance(data, dict):
                 raise ValueError("잘못된 API 응답")
 
-            if not isinstance(
-                data.get("dealTrendInfos"), list
-            ):
-                raise ValueError(
-                    "dealTrendInfos 데이터가 없습니다."
-                )
+            if not isinstance(data.get("dealTrendInfos"), list):
+                raise ValueError("dealTrendInfos 데이터가 없습니다.")
 
             return data
 
-        except (
-            requests.RequestException,
-            ValueError
-        ) as e:
+        except (requests.RequestException, ValueError) as e:
             last_error = e
-
             if attempt < retries:
                 time.sleep(2 * (attempt + 1))
 
@@ -65,22 +50,13 @@ def get_investor_data(code, timeout=10, retries=2):
 
 def get_monthly_price_data(code, timeout=10, retries=2):
     """
-    최근 1개월 일별 주가 수집
-
-    반환 예시:
-    [
-        {"date": "2026-11-05", "close": 25000},
-        {"date": "2026-11-06", "close": 25800},
-        {"date": "2026-11-09", "close": 25400}
-    ]
-
-    날짜는 오래된 순서부터 정렬
+    최근 35일 이내 일별 종가 조회.
+    반환값은 오래된 날짜부터 정렬된 리스트.
     """
 
     url = f"{BASE_URL}/{code}/price"
-
     params = {
-        "pageSize": 40,
+        "pageSize": 60,
         "page": 1
     }
 
@@ -93,38 +69,32 @@ def get_monthly_price_data(code, timeout=10, retries=2):
                 params=params,
                 timeout=(5, timeout)
             )
-
             response.raise_for_status()
 
             data = response.json()
 
             if not isinstance(data, list):
-                raise ValueError(
-                    "일별 주가 응답 형식이 올바르지 않습니다."
-                )
+                raise ValueError("주가 API 응답 형식 오류")
 
-            history = []
-
-            # 최근 1개월 범위
             today = date.today()
-            month_ago = today - timedelta(days=35)
+            start_date = today - timedelta(days=35)
+
+            history = {}
 
             for item in data:
                 if not isinstance(item, dict):
                     continue
 
                 traded_at = item.get("localTradedAt")
-
                 close_price = item.get("closePrice")
 
                 if not traded_at or close_price is None:
                     continue
 
                 try:
-                    traded_date = datetime.strptime(
-                        str(traded_at)[:10],
-                        "%Y-%m-%d"
-                    ).date()
+                    traded_date = date.fromisoformat(
+                        str(traded_at)[:10]
+                    )
 
                     close = float(
                         str(close_price).replace(",", "")
@@ -133,48 +103,33 @@ def get_monthly_price_data(code, timeout=10, retries=2):
                 except (ValueError, TypeError):
                     continue
 
+                if not start_date <= traded_date <= today:
+                    continue
+
                 if close <= 0:
                     continue
 
-                if traded_date < month_ago:
-                    continue
-
-                if traded_date > today:
-                    continue
-
-                history.append({
+                history[traded_date.isoformat()] = {
                     "date": traded_date.isoformat(),
                     "close": close
-                })
+                }
 
-            # 날짜 중복 제거
-            unique_history = {
-                item["date"]: item
-                for item in history
-            }
-
-            # 오래된 날짜부터 정렬
             result = sorted(
-                unique_history.values(),
+                history.values(),
                 key=lambda x: x["date"]
             )
 
-            if not result:
-                raise ValueError(
-                    f"{code} 최근 1개월 주가 데이터가 없습니다."
-                )
+            if len(result) < 2:
+                raise ValueError("주가 데이터가 부족합니다.")
 
             return result
 
-        except (
-            requests.RequestException,
-            ValueError
-        ) as e:
+        except (requests.RequestException, ValueError) as e:
             last_error = e
 
             if attempt < retries:
                 time.sleep(2 * (attempt + 1))
 
     raise RuntimeError(
-        f"네이버 주가 요청 실패: {code} - {last_error}"
+        f"1개월 주가 조회 실패: {code} - {last_error}"
     )
