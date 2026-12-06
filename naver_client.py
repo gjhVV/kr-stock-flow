@@ -2,6 +2,7 @@
 import time
 import math
 import re
+import threading
 import requests
 
 from datetime import date, datetime, timedelta
@@ -22,8 +23,20 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/"
 }
 
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
+# 스레드별 Session 사용
+_thread_local = threading.local()
+
+
+def get_session():
+
+    if not hasattr(_thread_local, "session"):
+
+        session = requests.Session()
+        session.headers.update(HEADERS)
+
+        _thread_local.session = session
+
+    return _thread_local.session
 
 
 # ==========================================
@@ -43,35 +56,13 @@ def today_korea():
 
 def normalize_code(code):
 
-    """
-    종목코드 정규화.
-
-    허용:
-    - 숫자 6자리
-    - 영문 대문자 + 숫자 조합 6자리
-
-    예:
-    005930
-    000660
-    0126Z0
-    0068Y0
-
-    소문자는 대문자로 변환합니다.
-    """
-
     code = str(code or "").strip().upper()
 
     if not re.fullmatch(r"[0-9A-Z]{6}", code):
-
-        raise ValueError(
-            f"잘못된 종목 코드: {code}"
-        )
+        raise ValueError(f"잘못된 종목 코드: {code}")
 
     if code == "000000":
-
-        raise ValueError(
-            f"잘못된 종목 코드: {code}"
-        )
+        raise ValueError(f"잘못된 종목 코드: {code}")
 
     return code
 
@@ -129,18 +120,19 @@ def request_json(
     url,
     params=None,
     timeout=15,
-    retries=3
+    retries=2
 ):
 
     last_error = None
-
     retries = max(0, int(retries))
+
+    session = get_session()
 
     for attempt in range(retries + 1):
 
         try:
 
-            response = SESSION.get(
+            response = session.get(
                 url,
                 params=params,
                 timeout=(5, timeout)
@@ -151,10 +143,7 @@ def request_json(
             data = response.json()
 
             if data is None:
-
-                raise ValueError(
-                    "API 응답이 비어 있습니다."
-                )
+                raise ValueError("API 응답이 비어 있습니다.")
 
             return data
 
@@ -173,9 +162,21 @@ def request_json(
 
             if attempt < retries:
 
-                time.sleep(
-                    min(2 ** (attempt + 1), 15)
+                # 429 또는 서버 오류라면 조금 더 대기
+                status = getattr(
+                    getattr(e, "response", None),
+                    "status_code",
+                    None
                 )
+
+                if status == 429:
+                    delay = min(3 * (attempt + 1), 10)
+                elif status and status >= 500:
+                    delay = min(2 * (attempt + 1), 6)
+                else:
+                    delay = min(1 * (attempt + 1), 4)
+
+                time.sleep(delay)
 
     raise RuntimeError(
         f"네이버 API 요청 실패: {last_error}"
@@ -189,14 +190,12 @@ def request_json(
 def get_investor_data(
     code,
     timeout=15,
-    retries=3
+    retries=2
 ):
 
     code = normalize_code(code)
 
-    url = (
-        f"{BASE_URL}/{code}/integration"
-    )
+    url = f"{BASE_URL}/{code}/integration"
 
     data = request_json(
         url,
@@ -205,16 +204,11 @@ def get_investor_data(
     )
 
     if not isinstance(data, dict):
-
         raise ValueError(
             f"투자자 응답 형식 오류: {code}"
         )
 
-    if not isinstance(
-        data.get("dealTrendInfos"),
-        list
-    ):
-
+    if not isinstance(data.get("dealTrendInfos"), list):
         raise ValueError(
             f"dealTrendInfos 데이터 없음: {code}"
         )
@@ -229,31 +223,12 @@ def get_investor_data(
 def get_monthly_price_data(
     code,
     timeout=15,
-    retries=3
+    retries=2
 ):
-
-    """
-    네이버 증권 일별 주가 조회.
-
-    최근 45일 이내의 종가를 수집합니다.
-
-    반환 형식:
-
-    [
-        {
-            "date": "2026-11-02",
-            "close": 100000.0
-        }
-    ]
-
-    오래된 날짜부터 정렬합니다.
-    """
 
     code = normalize_code(code)
 
-    url = (
-        f"{BASE_URL}/{code}/price"
-    )
+    url = f"{BASE_URL}/{code}/price"
 
     params = {
         "pageSize": 60,
@@ -268,16 +243,12 @@ def get_monthly_price_data(
     )
 
     if not isinstance(data, list):
-
         raise ValueError(
             f"주가 API 응답 형식 오류: {code}"
         )
 
     today = today_korea()
-
-    start_date = (
-        today - timedelta(days=45)
-    )
+    start_date = today - timedelta(days=45)
 
     history = {}
 
@@ -300,19 +271,14 @@ def get_monthly_price_data(
         if close is None or close <= 0:
             continue
 
-        if not (
-            start_date <= traded_date <= today
-        ):
+        if not start_date <= traded_date <= today:
             continue
 
         date_string = traded_date.isoformat()
 
         history[date_string] = {
-
             "date": date_string,
-
             "close": close
-
         }
 
     result = sorted(
@@ -321,10 +287,8 @@ def get_monthly_price_data(
     )
 
     if len(result) < 2:
-
         raise RuntimeError(
-            f"주가 데이터 부족: "
-            f"{code}, 확보 {len(result)}일"
+            f"주가 데이터 부족: {code}, 확보 {len(result)}일"
         )
 
     return result
@@ -341,41 +305,27 @@ if __name__ == "__main__":
         "0126Z0"
     ]
 
-    print("================================")
     print("네이버 증권 API 테스트")
-    print("================================")
 
     for test_code in test_codes:
 
-        print()
-        print(f"[테스트] 종목코드: {test_code}")
+        print(f"\n[테스트] {test_code}")
 
         try:
 
             normalized = normalize_code(test_code)
 
-            print(
-                f"종목 코드 검증 성공: {normalized}"
-            )
+            print(f"코드 검증 성공: {normalized}")
 
             data = get_monthly_price_data(
                 normalized,
                 timeout=15,
-                retries=3
+                retries=2
             )
 
-            print(
-                f"확보 거래일: {len(data)}일"
-            )
-
-            print(
-                f"시작일: {data[0]['date']}"
-            )
-
-            print(
-                f"마지막일: {data[-1]['date']}"
-            )
-
+            print(f"확보 거래일: {len(data)}일")
+            print(f"시작일: {data[0]['date']}")
+            print(f"마지막일: {data[-1]['date']}")
             print(
                 f"최근 종가: {data[-1]['close']:,.0f}원"
             )
@@ -384,7 +334,4 @@ if __name__ == "__main__":
 
         except Exception as e:
 
-            print(
-                f"API 테스트 실패: {e}"
-            )
-
+            print(f"API 테스트 실패: {e}")
