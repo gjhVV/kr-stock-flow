@@ -1,51 +1,57 @@
 
-name: 투자자 데이터 정확성 검증
+name: Investor Data Verification
 
 on:
   workflow_dispatch:
     inputs:
-      verify_all:
-        description: 전체 종목 검증 여부
+      limit:
+        description: '검증할 종목 수 (0이면 전체)'
         required: true
-        type: boolean
-        default: false
+        default: '30'
+        type: string
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: investor-verification
+  cancel-in-progress: false
 
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
 
     steps:
-      - name: 저장소 체크아웃
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Python 설치
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
-      - name: 패키지 설치
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 기존 수집 데이터 확인
+      - name: Check raw data
         run: |
-          test -f data/raw/kospi_0.json
-          test -f data/raw/kosdaq_8.json
+          test -d data/raw
+          ls -lh data/raw/
 
-      - name: 투자자 데이터 검증
+      - name: Run investor verification
         run: |
-          if [ "${{ inputs.verify_all }}" = "true" ]; then
-            python verify_investor_data.py --all
+          if [ "${{ inputs.limit }}" = "0" ]; then
+            python validate_investor_data.py --all
           else
-            python verify_investor_data.py --limit 30
+            python validate_investor_data.py --limit "${{ inputs.limit }}"
           fi
 
-      - name: 검증 결과 업로드
+      - name: Upload verification results
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -54,3 +60,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Complete
+        if: always()
+        run: |
+          echo "투자자 데이터 검증 작업 종료"
