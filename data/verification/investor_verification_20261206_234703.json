@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-12-06T23:47:01.103769+09:00",
+  "finished_at": "2026-12-06T23:47:03.738475+09:00",
+  "total_raw_rows": 41571,
+  "target_stocks": 30,
+  "completed_stocks": 30,
+  "api_errors": 0,
+  "compared_records": 450,
+  "matched": 450,
+  "mismatched": 0,
+  "raw_missing": 0,
+  "api_missing": 0,
+  "duplicate_raw_rows": 0,
+  "match_rate": 100.0,
+  "errors": []
+}
