@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: '30 8 * * 1-5'
+    # 한국시간 평일 오후 4시 10분
+    - cron: '10 7 * * 1-5'
 
 permissions:
   contents: write
@@ -20,37 +21,25 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      # ==================================
       # 1. 저장소 가져오기
-      # ==================================
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # ==================================
       # 2. Python 설정
-      # ==================================
-
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      # ==================================
       # 3. 라이브러리 설치
-      # ==================================
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # ==================================
       # 4. 이전 랭킹 백업
-      # ==================================
-
       - name: Backup previous ranking
         run: |
           mkdir -p data
@@ -62,42 +51,27 @@ jobs:
             echo "첫 실행: 이전 랭킹 없음"
           fi
 
-      # ==================================
       # 5. 전체 종목 수집
-      # ==================================
-
       - name: Collect KOSPI and KOSDAQ
         run: |
           python collector.py
 
-      # ==================================
       # 6. 원본 데이터 병합
-      # ==================================
-
       - name: Merge raw data
         run: |
           python merge_data.py
 
-      # ==================================
       # 7. 투자자 순매수 분석
-      # ==================================
-
       - name: Generate ranking
         run: |
           python analyze_market.py
 
-      # ==================================
       # 8. 최근 1개월 주가 수집
-      # ==================================
-
       - name: Collect monthly price history
         run: |
           python collect_price_history.py
 
-      # ==================================
       # 9. 랭킹 JSON 검증
-      # ==================================
-
       - name: Validate ranking JSON
         run: |
           test -s data/ranking.json
@@ -130,10 +104,7 @@ jobs:
           print('차트 데이터 없음:', len(data) - valid)
           "
 
-      # ==================================
       # 10. prices.json 검증
-      # ==================================
-
       - name: Validate prices JSON
         run: |
           test -s data/prices.json
@@ -151,10 +122,7 @@ jobs:
           print('주가 데이터 검증 성공')
           "
 
-      # ==================================
       # 11. 실패 내역 검증
-      # ==================================
-
       - name: Validate price failures
         run: |
           if [ -f data/price_failures.json ]; then
@@ -171,10 +139,7 @@ jobs:
             "
           fi
 
-      # ==================================
       # 12. GitHub 저장
-      # ==================================
-
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
@@ -187,10 +152,7 @@ jobs:
 
           git push
 
-      # ==================================
       # 13. 완료
-      # ==================================
-
       - name: Complete
         run: |
           echo "================================"
