@@ -1,4 +1,5 @@
 
+import re
 import pandas as pd
 
 from datetime import timedelta
@@ -46,6 +47,40 @@ DATE_FIELDS = [
     "date",
     "tradeDate"
 ]
+
+
+# =====================================
+# 종목 코드 정규화
+# =====================================
+
+def normalize_stock_code(value):
+
+    """
+    숫자 및 영문 혼합 6자리 종목코드 지원.
+
+    예:
+    005930
+    000660
+    0126Z0
+
+    소문자는 대문자로 변환합니다.
+    """
+
+    code = str(value or "").strip().upper()
+
+    if not re.fullmatch(r"[0-9A-Z]{6}", code):
+
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    if code == "000000":
+
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    return code
 
 
 # =====================================
@@ -157,15 +192,15 @@ def normalize_date(value):
     if not value:
         return None
 
-    date = pd.to_datetime(
+    parsed_date = pd.to_datetime(
         str(value),
         errors="coerce"
     )
 
-    if pd.isna(date):
+    if pd.isna(parsed_date):
         return None
 
-    return date.strftime("%Y-%m-%d")
+    return parsed_date.strftime("%Y-%m-%d")
 
 
 # =====================================
@@ -175,6 +210,8 @@ def normalize_date(value):
 def normalize_rows(payload, code, name, market):
 
     records = []
+
+    code = normalize_stock_code(code)
 
     if not isinstance(payload, (dict, list)):
         return records
@@ -241,7 +278,7 @@ def normalize_rows(payload, code, name, market):
 
                 "date": date,
 
-                "code": str(code).zfill(6),
+                "code": code,
 
                 "name": str(name),
 
@@ -271,12 +308,11 @@ def normalize_rows(payload, code, name, market):
 def is_next_trading_day(previous_date, current_date):
 
     """
-    주말 및 공휴일을 고려하여
-    두 날짜 사이의 거래일 간격을 검증합니다.
+    주말을 고려한 거래일 간격 검증.
 
-    한국 거래소 휴장일은 pandas 기본 달력으로
-    완벽히 확인할 수 없으므로 별도 휴장일 데이터가
-    없는 경우 평일을 거래일 후보로 판단합니다.
+    주의:
+    한국거래소의 임시 휴장일 및 공휴일은
+    별도 거래일 달력이 없으면 정확히 판별하지 못합니다.
     """
 
     if current_date <= previous_date:
@@ -311,14 +347,11 @@ def calculate_consecutive_days(group):
     for _, row in group.iterrows():
 
         current_date = row["date"]
-
         quantity = row["net_quantity"]
 
-        # 순매수가 0 이하이면 종료
         if pd.isna(quantity) or quantity <= 0:
             break
 
-        # 거래일 간격 검증
         if previous_date is not None:
 
             if not is_next_trading_day(
@@ -328,7 +361,6 @@ def calculate_consecutive_days(group):
                 break
 
         consecutive += 1
-
         previous_date = current_date
 
     return consecutive
@@ -346,13 +378,11 @@ def get_consecutive_records(group):
     )
 
     records = []
-
     previous_date = None
 
     for _, row in group.iterrows():
 
         current_date = row["date"]
-
         quantity = row["net_quantity"]
 
         if pd.isna(quantity) or quantity <= 0:
@@ -367,7 +397,6 @@ def get_consecutive_records(group):
                 break
 
         records.append(row)
-
         previous_date = current_date
 
     return pd.DataFrame(records)
@@ -409,13 +438,19 @@ def analyze(records, previous=None):
     if "change_rate" not in df.columns:
         df["change_rate"] = None
 
+    # =================================
     # 날짜 변환
+    # =================================
+
     df["date"] = pd.to_datetime(
         df["date"],
         errors="coerce"
     ).dt.normalize()
 
+    # =================================
     # 숫자 변환
+    # =================================
+
     numeric_columns = [
         "net_quantity",
         "close",
@@ -442,17 +477,19 @@ def analyze(records, previous=None):
 
     df = df[df["close"] > 0]
 
+    # =================================
     # 종목 코드 정규화
-    df["code"] = (
-        df["code"]
-        .astype(str)
-        .str.zfill(6)
+    # =================================
+
+    df["code"] = df["code"].apply(
+        normalize_stock_code
     )
 
     df["market"] = (
         df["market"]
         .astype(str)
         .str.upper()
+        .str.strip()
     )
 
     df["investor"] = (
@@ -467,7 +504,10 @@ def analyze(records, previous=None):
         .str.strip()
     )
 
+    # =================================
     # 중복 거래일 제거
+    # =================================
+
     df = (
         df.sort_values("date")
         .drop_duplicates(
@@ -501,18 +541,15 @@ def analyze(records, previous=None):
             ascending=True
         )
 
-        # 연속 순매수 데이터 추출
         consecutive = get_consecutive_records(
             group
         )
 
         consecutive_days = len(consecutive)
 
-        # 3일 미만 제외
         if consecutive_days < 3:
             continue
 
-        # 최근 연속 순매수 3거래일
         recent = consecutive.head(3)
 
         market, investor, code, name = key
@@ -529,7 +566,7 @@ def analyze(records, previous=None):
 
             "investor": investor,
 
-            "code": str(code).zfill(6),
+            "code": normalize_stock_code(code),
 
             "name": name,
 
@@ -644,15 +681,16 @@ def analyze(records, previous=None):
                     )
 
             previous_df["code"] = (
-                previous_df["code"]
-                .astype(str)
-                .str.zfill(6)
+                previous_df["code"].apply(
+                    normalize_stock_code
+                )
             )
 
             previous_df["market"] = (
                 previous_df["market"]
                 .astype(str)
                 .str.upper()
+                .str.strip()
             )
 
             previous_df["investor"] = (
@@ -697,7 +735,7 @@ def analyze(records, previous=None):
             )
 
     # =================================
-    # 신규 / 기존 최종 검증
+    # 신규 / 기존 최종 판정
     # =================================
 
     result["is_new_entry"] = (
@@ -716,3 +754,17 @@ if __name__ == "__main__":
     print(
         "analyzer.py 모듈 준비 완료"
     )
+
+    # 종목코드 검증 테스트
+    test_codes = [
+        "005930",
+        "000660",
+        "0126Z0",
+        "0068Y0"
+    ]
+
+    for code in test_codes:
+
+        print(
+            f"{code} -> {normalize_stock_code(code)}"
+        )
