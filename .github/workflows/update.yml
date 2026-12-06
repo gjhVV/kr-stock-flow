@@ -1,8 +1,13 @@
-
 name: Korean Stock Investor Flow
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_limit:
+        description: '투자자 데이터 검증 종목 수 (0 = 전체)'
+        required: true
+        default: '30'
+        type: string
 
   schedule:
     # 한국시간 평일 오후 4시 10분
@@ -139,7 +144,30 @@ jobs:
             "
           fi
 
-      # 12. GitHub 저장
+      # 12. 투자자 데이터 정확성 검증
+      - name: Verify investor data
+        run: |
+          VERIFY_LIMIT="${{ github.event.inputs.verify_limit || '30' }}"
+
+          echo "검증 대상 설정: ${VERIFY_LIMIT}"
+
+          if [ "$VERIFY_LIMIT" = "0" ]; then
+            python verify_investor_data.py --all
+          else
+            python verify_investor_data.py --limit "$VERIFY_LIMIT"
+          fi
+
+      # 13. 검증 결과 업로드
+      - name: Upload verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: investor-verification-results
+          path: data/verification/
+          if-no-files-found: warn
+          retention-days: 30
+
+      # 14. GitHub 저장
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
@@ -147,45 +175,22 @@ jobs:
 
           git add -f data/
 
-          # 변경사항이 없으면 커밋 생략
           if git diff --cached --quiet; then
-            echo "저장할 변경사항이 없습니다."
+            echo "변경된 데이터 없음"
             exit 0
           fi
 
-          # 커밋 생성
-          git commit -m "Update stock investor ranking and price history"
+          git commit -m "Update stock investor ranking and verification data"
 
-          # 원격 변경사항 반영 및 Push
-          for attempt in 1 2 3; do
-            echo "Push 시도: $attempt/3"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
-            git fetch origin main
-
-            if git rebase origin/main; then
-
-              if git push origin HEAD:main; then
-                echo "GitHub 저장 성공"
-                exit 0
-              fi
-
-            else
-              echo "Rebase 충돌 발생"
-              git rebase --abort
-              exit 1
-            fi
-
-            sleep 3
-          done
-
-          echo "Push 최종 실패"
-          exit 1
-
-      # 13. 완료
+      # 15. 완료
       - name: Complete
         run: |
           echo "================================"
           echo "국내 투자자 순매수 분석 완료"
           echo "주가 이력 수집 완료"
+          echo "투자자 데이터 검증 완료"
           echo "GitHub 저장 완료"
           echo "================================"
