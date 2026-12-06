@@ -147,10 +147,39 @@ jobs:
 
           git add -f data/
 
-          git diff --cached --quiet || \
-            git commit -m "Update stock investor ranking and price history"
+          # 변경사항이 없으면 커밋 생략
+          if git diff --cached --quiet; then
+            echo "저장할 변경사항이 없습니다."
+            exit 0
+          fi
 
-          git push
+          # 커밋 생성
+          git commit -m "Update stock investor ranking and price history"
+
+          # 원격 변경사항 반영 및 Push
+          for attempt in 1 2 3; do
+            echo "Push 시도: $attempt/3"
+
+            git fetch origin main
+
+            if git rebase origin/main; then
+
+              if git push origin HEAD:main; then
+                echo "GitHub 저장 성공"
+                exit 0
+              fi
+
+            else
+              echo "Rebase 충돌 발생"
+              git rebase --abort
+              exit 1
+            fi
+
+            sleep 3
+          done
+
+          echo "Push 최종 실패"
+          exit 1
 
       # 13. 완료
       - name: Complete
