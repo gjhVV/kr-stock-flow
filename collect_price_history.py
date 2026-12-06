@@ -4,9 +4,15 @@ import os
 import sys
 import time
 import math
+import re
 
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
+
+from concurrent.futures import (
+    ThreadPoolExecutor,
+    as_completed
+)
 
 from naver_client import get_monthly_price_data
 
@@ -19,16 +25,21 @@ RANKING_FILE = "data/ranking.json"
 PRICE_FILE = "data/prices.json"
 FAILURE_FILE = "data/price_failures.json"
 
+
 # ==========================================
-# API 설정
+# 수집 설정
 # ==========================================
 
-REQUEST_INTERVAL = 0.35
+MAX_WORKERS = 5
 
 REQUEST_TIMEOUT = 15
-REQUEST_RETRIES = 3
+REQUEST_RETRIES = 2
 
 MAX_HISTORY = 23
+
+CHECKPOINT_INTERVAL = 20
+
+MIN_HISTORY = 2
 
 
 # ==========================================
@@ -39,7 +50,14 @@ def now_korea():
 
     return datetime.now(
         ZoneInfo("Asia/Seoul")
-    ).isoformat(timespec="seconds")
+    )
+
+
+def now_korea_string():
+
+    return now_korea().isoformat(
+        timespec="seconds"
+    )
 
 
 # ==========================================
@@ -136,9 +154,15 @@ def safe_number(value):
 
 def normalize_code(code):
 
-    code = str(code or "").strip().zfill(6)
+    code = str(code or "").strip().upper()
 
-    if not code.isdigit() or code == "000000":
+    if not re.fullmatch(r"[0-9A-Z]{6}", code):
+
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    if code == "000000":
 
         raise ValueError(
             f"잘못된 종목 코드: {code}"
@@ -153,9 +177,12 @@ def normalize_code(code):
 
 def storage_key(market, code):
 
-    market = str(market).strip().upper()
+    market = str(
+        market
+    ).strip().upper()
 
     if market not in ("KOSPI", "KOSDAQ"):
+
         raise ValueError(
             f"잘못된 시장: {market}"
         )
@@ -163,83 +190,6 @@ def storage_key(market, code):
     return (
         f"{market}_{normalize_code(code)}"
     )
-
-
-# ==========================================
-# 기존 주가 데이터 정규화
-# ==========================================
-
-def normalize_old_stocks(data):
-
-    if not isinstance(data, dict):
-        return {}
-
-    stocks = data.get("stocks", {})
-
-    if not isinstance(stocks, dict):
-        return {}
-
-    result = {}
-
-    for key, value in stocks.items():
-
-        if not isinstance(value, dict):
-            continue
-
-        market = str(
-            value.get("market", "")
-        ).upper()
-
-        code = value.get("code")
-
-        if code is None and "_" in str(key):
-
-            market, code = str(key).split("_", 1)
-
-        try:
-
-            normalized_key = storage_key(
-                market,
-                code
-            )
-
-        except ValueError:
-            continue
-
-        prices = value.get("prices", [])
-
-        try:
-
-            prices = validate_history(
-                prices,
-                minimum=1
-            )
-
-        except ValueError:
-
-            prices = []
-
-        result[normalized_key] = {
-
-            "market": market,
-
-            "code": normalize_code(code),
-
-            "name": str(
-                value.get("name") or code
-            ),
-
-            "close": (
-                prices[-1]["close"]
-                if prices
-                else safe_number(value.get("close"))
-            ),
-
-            "prices": prices[-MAX_HISTORY:]
-
-        }
-
-    return result
 
 
 # ==========================================
@@ -307,6 +257,125 @@ def validate_history(history, minimum=2):
 
 
 # ==========================================
+# 기존 주가 데이터 정규화
+# ==========================================
+
+def normalize_old_stocks(data):
+
+    if not isinstance(data, dict):
+        return {}
+
+    stocks = data.get("stocks", {})
+
+    if not isinstance(stocks, dict):
+        return {}
+
+    result = {}
+
+    for key, value in stocks.items():
+
+        if not isinstance(value, dict):
+            continue
+
+        market = str(
+            value.get("market", "")
+        ).upper()
+
+        code = value.get("code")
+
+        if code is None and "_" in str(key):
+
+            market, code = str(key).split(
+                "_", 1
+            )
+
+        try:
+
+            normalized_code = normalize_code(code)
+
+            normalized_key = storage_key(
+                market,
+                normalized_code
+            )
+
+        except ValueError:
+            continue
+
+        try:
+
+            prices = validate_history(
+                value.get("prices", []),
+                minimum=1
+            )
+
+        except ValueError:
+
+            prices = []
+
+        result[normalized_key] = {
+
+            "market": market,
+
+            "code": normalized_code,
+
+            "name": str(
+                value.get("name") or normalized_code
+            ),
+
+            "close": (
+                prices[-1]["close"]
+                if prices
+                else safe_number(value.get("close"))
+            ),
+
+            "prices": prices
+
+        }
+
+    return result
+
+
+# ==========================================
+# 최신 거래일 예상
+# ==========================================
+
+def expected_latest_weekday():
+
+    today = now_korea().date()
+
+    while today.weekday() >= 5:
+
+        today -= timedelta(days=1)
+
+    return today
+
+
+# ==========================================
+# 기존 데이터 최신 여부
+# ==========================================
+
+def is_cache_fresh(stock):
+
+    prices = stock.get("prices", [])
+
+    if len(prices) < MIN_HISTORY:
+        return False
+
+    try:
+
+        latest_date = date.fromisoformat(
+            prices[-1]["date"]
+        )
+
+    except (ValueError, KeyError, TypeError):
+        return False
+
+    expected_date = expected_latest_weekday()
+
+    return latest_date >= expected_date
+
+
+# ==========================================
 # 랭킹 종목 추출
 # ==========================================
 
@@ -355,6 +424,104 @@ def extract_unique_stocks(ranking):
 
 
 # ==========================================
+# 기존 데이터와 신규 데이터 병합
+# ==========================================
+
+def merge_history(old_history, new_history):
+
+    merged = {}
+
+    for item in old_history + new_history:
+
+        merged[item["date"]] = item
+
+    result = sorted(
+        merged.values(),
+        key=lambda x: x["date"]
+    )
+
+    return result[-MAX_HISTORY:]
+
+
+# ==========================================
+# 개별 종목 수집
+# ==========================================
+
+def collect_one(stock):
+
+    market = stock["market"]
+    code = stock["code"]
+    name = stock["name"]
+
+    history = get_monthly_price_data(
+        code,
+        timeout=REQUEST_TIMEOUT,
+        retries=REQUEST_RETRIES
+    )
+
+    history = validate_history(
+        history,
+        minimum=MIN_HISTORY
+    )
+
+    return {
+
+        "market": market,
+
+        "code": code,
+
+        "name": name,
+
+        "prices": history
+
+    }
+
+
+# ==========================================
+# 실패 내역 저장
+# ==========================================
+
+def save_failures(failures):
+
+    output = {
+
+        "updated_at": now_korea_string(),
+
+        "total_failures": len(failures),
+
+        "failures": failures
+
+    }
+
+    save_json(
+        FAILURE_FILE,
+        output
+    )
+
+
+# ==========================================
+# 주가 데이터 저장
+# ==========================================
+
+def save_prices(stocks, summary):
+
+    output = {
+
+        "updated_at": now_korea_string(),
+
+        "stocks": stocks,
+
+        "summary": summary
+
+    }
+
+    save_json(
+        PRICE_FILE,
+        output
+    )
+
+
+# ==========================================
 # ranking.json 차트 연결
 # ==========================================
 
@@ -400,13 +567,15 @@ def attach_price_history(ranking, stocks):
 
 def main():
 
+    started = time.monotonic()
+
     print("\n================================")
-    print("       1개월 주가 수집 시작")
+    print("      병렬 1개월 주가 수집 시작")
     print("================================\n")
 
     os.makedirs("data", exist_ok=True)
 
-    # 1. 랭킹 불러오기
+    # 1. 랭킹 데이터
 
     ranking = load_json(
         RANKING_FILE,
@@ -434,7 +603,7 @@ def main():
         f"기존 저장 종목: {len(old_stocks)}개"
     )
 
-    # 3. 수집 대상 추출
+    # 3. 수집 종목 추출
 
     unique_stocks = extract_unique_stocks(
         ranking
@@ -454,192 +623,227 @@ def main():
         f"고유 종목: {len(unique_stocks)}"
     )
 
-    # 4. 기존 데이터 보존
+    # 4. 결과 초기화
 
     result = dict(old_stocks)
 
+    failures = []
+
     success = 0
-    failures = 0
     preserved = 0
+    skipped = 0
 
-    failure_details = []
+    pending = {}
 
-    # 5. 종목별 수집
+    # 5. 최신 데이터 재사용 및 수집 대상 구분
 
-    for index, (key, stock) in enumerate(
-        unique_stocks.items(),
-        1
-    ):
+    for key, stock in unique_stocks.items():
 
-        market = stock["market"]
-        code = stock["code"]
-        name = stock["name"]
+        old_stock = old_stocks.get(key)
 
-        print(
-            f"\n[{index}/{len(unique_stocks)}] "
-            f"{name} ({market}, {code})",
-            flush=True
-        )
+        if old_stock and is_cache_fresh(old_stock):
 
-        try:
+            result[key] = old_stock
 
-            history = get_monthly_price_data(
-                code,
-                timeout=REQUEST_TIMEOUT,
-                retries=REQUEST_RETRIES
-            )
+            skipped += 1
 
-            history = validate_history(
-                history
-            )
+        else:
 
-            # 기존 데이터와 신규 데이터 병합
-            old_history = result.get(
-                key,
-                {}
-            ).get("prices", [])
+            pending[key] = stock
 
-            merged = {}
+    print(
+        f"최신 데이터 재사용: {skipped}개"
+    )
 
-            for item in old_history + history:
+    print(
+        f"신규 수집 대상: {len(pending)}개"
+    )
 
-                merged[item["date"]] = item
+    print(
+        f"동시 수집 작업: {MAX_WORKERS}개"
+    )
 
-            final_history = sorted(
-                merged.values(),
-                key=lambda x: x["date"]
-            )[-MAX_HISTORY:]
+    # 6. 병렬 수집
 
-            result[key] = {
+    completed = 0
+    total = len(pending)
 
-                "market": market,
+    if pending:
 
-                "code": code,
+        with ThreadPoolExecutor(
+            max_workers=MAX_WORKERS
+        ) as executor:
 
-                "name": name,
+            future_map = {
 
-                "close": final_history[-1]["close"],
+                executor.submit(
+                    collect_one,
+                    stock
+                ): (key, stock)
 
-                "prices": final_history
+                for key, stock in pending.items()
 
             }
 
-            success += 1
+            for future in as_completed(future_map):
 
-            print(
-                f"[성공] {len(final_history)}일 확보 "
-                f"| 종가 "
-                f"{final_history[-1]['close']:,.0f}원",
-                flush=True
-            )
+                key, stock = future_map[future]
 
-        except Exception as e:
+                completed += 1
 
-            failures += 1
+                try:
 
-            failure_details.append({
+                    new_stock = future.result()
 
-                "market": market,
+                    old_history = result.get(
+                        key,
+                        {}
+                    ).get("prices", [])
 
-                "code": code,
+                    final_history = merge_history(
+                        old_history,
+                        new_stock["prices"]
+                    )
 
-                "name": name,
+                    result[key] = {
 
-                "error": str(e)
+                        "market": stock["market"],
 
-            })
+                        "code": stock["code"],
 
-            if key in old_stocks:
+                        "name": stock["name"],
 
-                result[key] = old_stocks[key]
+                        "close": final_history[-1]["close"],
 
-                preserved += 1
+                        "prices": final_history
 
-                print(
-                    "[보존] 기존 주가 데이터 사용",
-                    flush=True
-                )
+                    }
 
-            else:
+                    success += 1
 
-                print(
-                    f"[실패] {e}",
-                    flush=True
-                )
+                    print(
+                        f"[성공] {completed}/{total} "
+                        f"{stock['name']} "
+                        f"({stock['code']}) "
+                        f"| {len(final_history)}일",
+                        flush=True
+                    )
 
-        if index < len(unique_stocks):
+                except Exception as e:
 
-            time.sleep(
-                REQUEST_INTERVAL
-            )
+                    failures.append({
 
-    # 6. 전체 결과
+                        "market": stock["market"],
+
+                        "code": stock["code"],
+
+                        "name": stock["name"],
+
+                        "error": str(e)
+
+                    })
+
+                    if key in old_stocks:
+
+                        result[key] = old_stocks[key]
+
+                        preserved += 1
+
+                        print(
+                            f"[보존] {stock['name']} "
+                            f"({stock['code']}) "
+                            f"| 기존 데이터 사용 "
+                            f"| {e}",
+                            flush=True
+                        )
+
+                    else:
+
+                        print(
+                            f"[실패] {stock['name']} "
+                            f"({stock['code']}) "
+                            f"| {e}",
+                            flush=True
+                        )
+
+                # 7. 중간 저장
+
+                if completed % CHECKPOINT_INTERVAL == 0:
+
+                    save_prices(
+                        result,
+                        {
+                            "requested": len(unique_stocks),
+                            "success": success,
+                            "failures": len(failures),
+                            "preserved": preserved,
+                            "skipped": skipped,
+                            "total_saved": len(result)
+                        }
+                    )
+
+                    save_failures(failures)
+
+                    print(
+                        f"[중간 저장] "
+                        f"{completed}/{total} 완료",
+                        flush=True
+                    )
+
+    # 8. 최종 결과
+
+    elapsed = int(
+        time.monotonic() - started
+    )
+
+    summary = {
+
+        "requested": len(unique_stocks),
+
+        "success": success,
+
+        "failures": len(failures),
+
+        "preserved": preserved,
+
+        "skipped": skipped,
+
+        "total_saved": len(result),
+
+        "elapsed_seconds": elapsed
+
+    }
 
     print("\n================================")
     print("           수집 결과")
     print("================================")
 
-    print(f"요청 종목: {len(unique_stocks)}")
-    print(f"수집 성공: {success}")
-    print(f"수집 실패: {failures}")
+    print(f"전체 대상: {len(unique_stocks)}")
+    print(f"신규 수집 성공: {success}")
+    print(f"기존 데이터 재사용: {skipped}")
+    print(f"수집 실패: {len(failures)}")
     print(f"기존 데이터 보존: {preserved}")
     print(f"전체 저장 종목: {len(result)}")
+    print(f"소요 시간: {elapsed}초")
 
-    # 7. prices.json 저장
+    # 9. 최종 저장
 
-    output = {
-
-        "updated_at": now_korea(),
-
-        "stocks": result,
-
-        "summary": {
-
-            "requested": len(unique_stocks),
-
-            "success": success,
-
-            "failures": failures,
-
-            "preserved": preserved,
-
-            "total_saved": len(result)
-
-        }
-
-    }
-
-    save_json(
-        PRICE_FILE,
-        output
+    save_prices(
+        result,
+        summary
     )
 
     print(
         f"\n[저장 완료] {PRICE_FILE}"
     )
 
-    # 8. 실패 내역 저장
-
-    failure_output = {
-
-        "updated_at": now_korea(),
-
-        "total_failures": len(failure_details),
-
-        "failures": failure_details
-
-    }
-
-    save_json(
-        FAILURE_FILE,
-        failure_output
-    )
+    save_failures(failures)
 
     print(
         f"[저장 완료] {FAILURE_FILE}"
     )
 
-    # 9. ranking.json 연결
+    # 10. 랭킹 차트 연결
 
     linked = attach_price_history(
         ranking,
@@ -655,7 +859,7 @@ def main():
         f"[저장 완료] {RANKING_FILE}"
     )
 
-    # 10. 최종 검증
+    # 11. 최종 검증
 
     saved_prices = load_json(
         PRICE_FILE,
@@ -683,11 +887,12 @@ def main():
         )
 
     print("\n================================")
-    print("          작업 완료")
+    print("           작업 완료")
     print("================================")
 
     print(
-        f"주가 저장 종목: {len(saved_prices['stocks'])}"
+        f"주가 저장 종목: "
+        f"{len(saved_prices['stocks'])}"
     )
 
     print(
@@ -695,17 +900,13 @@ def main():
     )
 
     print(
-        f"실패 종목: {len(failure_details)}"
+        f"실패 종목: {len(failures)}"
     )
 
-    if success == 0:
+    if success == 0 and skipped == 0:
 
         print(
             "\n[주의] 신규 수집 성공 종목이 없습니다."
-        )
-
-        print(
-            "price_failures.json을 확인하세요."
         )
 
     print("\n주가 수집 작업 종료")
