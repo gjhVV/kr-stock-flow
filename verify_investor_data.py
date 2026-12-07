@@ -1,12 +1,15 @@
 
 import os
+import re
 import json
 import csv
+import math
 import argparse
+import time
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from collections import defaultdict
+from collections import defaultdict, Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from naver_client import get_investor_data
@@ -20,11 +23,170 @@ from analyzer import normalize_rows, INVESTOR_ALIASES
 RAW_DIR = "data/raw"
 OUTPUT_DIR = "data/verification"
 
-MAX_WORKERS = 3
+DEFAULT_WORKERS = 3
 
 QUANTITY_TOLERANCE = 0.0001
 AMOUNT_TOLERANCE = 1.0
 PRICE_TOLERANCE = 0.01
+
+KST = ZoneInfo("Asia/Seoul")
+
+
+# ==========================================
+# 시간
+# ==========================================
+
+def now_korea():
+    return datetime.now(KST)
+
+
+# ==========================================
+# 숫자 변환
+# ==========================================
+
+def number(value):
+
+    if value is None:
+        return None
+
+    try:
+        result = float(
+            str(value).replace(",", "").strip()
+        )
+
+        if not math.isfinite(result):
+            return None
+
+        return result
+
+    except (ValueError, TypeError):
+        return None
+
+
+# ==========================================
+# 종목코드 정규화
+# ==========================================
+
+def normalize_code(value):
+
+    if value is None:
+        return None
+
+    code = str(value).strip().upper()
+
+    if re.fullmatch(r"\d+\.0", code):
+        code = code[:-2]
+
+    if re.fullmatch(r"\d{1,6}", code):
+        return code.zfill(6)
+
+    if re.fullmatch(r"[A-Z0-9]{6}", code):
+        return code
+
+    return None
+
+
+# ==========================================
+# 날짜 정규화
+# ==========================================
+
+def normalize_date(value):
+
+    if not value:
+        return None
+
+    value = str(value).strip()
+
+    try:
+        return datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        ).date().isoformat()
+
+    except ValueError:
+
+        if re.fullmatch(r"\d{8}", value):
+
+            return (
+                f"{value[:4]}-{value[4:6]}-{value[6:]}"
+            )
+
+        return None
+
+
+# ==========================================
+# 투자자명 정규화
+# ==========================================
+
+def investor_alias_map():
+
+    aliases = {}
+
+    for canonical, names in INVESTOR_ALIASES.items():
+
+        aliases[str(canonical).strip()] = str(canonical).strip()
+
+        if isinstance(names, (list, tuple, set)):
+
+            for name in names:
+
+                aliases[str(name).strip()] = str(canonical).strip()
+
+        elif isinstance(names, str):
+
+            aliases[names.strip()] = str(canonical).strip()
+
+    return aliases
+
+
+INVESTOR_MAP = investor_alias_map()
+
+
+def normalize_investor(value):
+
+    if value is None:
+        return None
+
+    name = str(value).strip()
+
+    return INVESTOR_MAP.get(name, name)
+
+
+# ==========================================
+# 공통 데이터 키
+# ==========================================
+
+def make_key(row):
+
+    market = str(
+        row.get("market", "")
+    ).strip().upper()
+
+    code = normalize_code(
+        row.get("code")
+    )
+
+    investor = normalize_investor(
+        row.get("investor")
+    )
+
+    traded_date = normalize_date(
+        row.get("date")
+    )
+
+    if not all([
+        market,
+        code,
+        investor,
+        traded_date
+    ]):
+        return None
+
+    return (
+        market,
+        code,
+        investor,
+        traded_date
+    )
 
 
 # ==========================================
@@ -34,56 +196,83 @@ PRICE_TOLERANCE = 0.01
 def load_raw_data():
 
     records = []
+    file_stats = {}
+    errors = []
 
     for market in ("kospi", "kosdaq"):
 
         for shard in range(9):
 
+            filename = f"{market}_{shard}.json"
+
             path = os.path.join(
                 RAW_DIR,
-                f"{market}_{shard}.json"
+                filename
             )
 
             if not os.path.exists(path):
 
-                print(f"[경고] 파일 없음: {path}")
-                continue
-
-            with open(
-                path,
-                "r",
-                encoding="utf-8"
-            ) as f:
-
-                data = json.load(f)
-
-            if not isinstance(data, list):
-
-                raise ValueError(
-                    f"JSON 형식 오류: {path}"
+                errors.append(
+                    f"파일 없음: {path}"
                 )
 
-            records.extend(data)
+                print(
+                    f"[경고] 파일 없음: {path}"
+                )
 
-            print(
-                f"[로드] {path} | {len(data)}행"
-            )
+                continue
 
-    return records
+            try:
 
+                with open(
+                    path,
+                    "r",
+                    encoding="utf-8"
+                ) as f:
 
-# ==========================================
-# 데이터 키 생성
-# ==========================================
+                    data = json.load(f)
 
-def make_key(row):
+                if not isinstance(data, list):
 
-    return (
-        str(row.get("market", "")).upper(),
-        str(row.get("code", "")).strip().upper(),
-        str(row.get("investor", "")).strip(),
-        str(row.get("date", ""))[:10]
-    )
+                    raise ValueError(
+                        "JSON 최상위 구조가 리스트가 아닙니다."
+                    )
+
+                valid_rows = [
+                    row for row in data
+                    if isinstance(row, dict)
+                ]
+
+                invalid_count = (
+                    len(data) - len(valid_rows)
+                )
+
+                if invalid_count:
+
+                    errors.append(
+                        f"{filename}: 객체가 아닌 항목 "
+                        f"{invalid_count}개"
+                    )
+
+                records.extend(valid_rows)
+
+                file_stats[filename] = {
+                    "rows": len(valid_rows),
+                    "invalid_rows": invalid_count
+                }
+
+                print(
+                    f"[로드] {filename}: "
+                    f"{len(valid_rows):,}행"
+                )
+
+            except Exception as e:
+
+                errors.append(
+                    f"{path}: {str(e)}"
+                )
+
+    return records, file_stats, errors
 
 
 # ==========================================
@@ -93,43 +282,39 @@ def make_key(row):
 def load_stock_groups(records):
 
     groups = defaultdict(list)
+    invalid = []
 
-    for row in records:
+    for index, row in enumerate(records):
 
-        if not isinstance(row, dict):
+        key = make_key(row)
+
+        if key is None:
+
+            invalid.append({
+                "index": index,
+                "record": row,
+                "reason": "필수 필드 정규화 실패"
+            })
+
             continue
 
-        if not all(
-            row.get(key) is not None
-            for key in (
-                "market",
-                "code",
-                "investor",
-                "date"
-            )
-        ):
-            continue
+        market, code, investor, traded_date = key
 
-        key = (
-            str(row["market"]).upper(),
-            str(row["code"]).strip().upper()
-        )
+        groups[(market, code)].append(row)
 
-        groups[key].append(row)
-
-    return groups
+    return groups, invalid
 
 
 # ==========================================
-# 네이버 API 재조회
+# API 조회
 # ==========================================
 
-def fetch_fresh_data(stock_key, rows):
+def fetch_fresh_data(stock_key, old_rows):
 
     market, code = stock_key
 
     name = str(
-        rows[0].get("name", code)
+        old_rows[0].get("name", code)
     )
 
     payload = get_investor_data(
@@ -145,34 +330,14 @@ def fetch_fresh_data(stock_key, rows):
         market
     )
 
+    if not isinstance(fresh_rows, list):
+        raise ValueError("API 정규화 결과가 리스트가 아닙니다.")
+
     return fresh_rows
 
 
 # ==========================================
-# 숫자 변환
-# ==========================================
-
-def number(value):
-
-    try:
-
-        result = float(value)
-
-        if not (
-            result == result
-            and abs(result) != float("inf")
-        ):
-            return None
-
-        return result
-
-    except (TypeError, ValueError):
-
-        return None
-
-
-# ==========================================
-# 값 비교
+# 숫자 비교
 # ==========================================
 
 def compare_value(old, new, tolerance):
@@ -181,7 +346,7 @@ def compare_value(old, new, tolerance):
     new_value = number(new)
 
     if old_value is None or new_value is None:
-        return False
+        return None
 
     return (
         abs(old_value - new_value)
@@ -190,7 +355,60 @@ def compare_value(old, new, tolerance):
 
 
 # ==========================================
-# 종목별 정확성 검증
+# 데이터 인덱스 생성
+# ==========================================
+
+def build_index(rows):
+
+    indexed = defaultdict(list)
+    invalid = []
+
+    for index, row in enumerate(rows):
+
+        key = make_key(row)
+
+        if key is None:
+
+            invalid.append({
+                "index": index,
+                "record": row,
+                "reason": "키 생성 실패"
+            })
+
+            continue
+
+        indexed[key].append(row)
+
+    return indexed, invalid
+
+
+# ==========================================
+# 중복 데이터 비교
+# ==========================================
+
+def find_duplicates(indexed):
+
+    duplicates = []
+
+    for key, rows in indexed.items():
+
+        if len(rows) > 1:
+
+            duplicates.append({
+
+                "key": list(key),
+
+                "count": len(rows),
+
+                "records": rows
+
+            })
+
+    return duplicates
+
+
+# ==========================================
+# 종목별 검증
 # ==========================================
 
 def verify_stock(stock_key, old_rows):
@@ -207,220 +425,52 @@ def verify_stock(stock_key, old_rows):
     except Exception as e:
 
         return {
+
             "code": code,
             "market": market,
             "error": str(e),
-            "duplicate_count": 0,
-            "details": []
+            "details": [],
+            "old_duplicates": [],
+            "fresh_duplicates": [],
+            "invalid": []
+
         }
 
-    # 기존 데이터 인덱스
+    old_map, old_invalid = build_index(
+        old_rows
+    )
 
-    old_map = {}
-    duplicate_count = 0
+    fresh_map, fresh_invalid = build_index(
+        fresh_rows
+    )
 
-    for row in old_rows:
+    old_duplicates = find_duplicates(
+        old_map
+    )
 
-        key = make_key(row)
-
-        if key in old_map:
-            duplicate_count += 1
-
-        old_map[key] = row
-
-    # 신규 API 데이터 인덱스
-
-    fresh_map = {}
-
-    for row in fresh_rows:
-
-        key = make_key(row)
-
-        if key in fresh_map:
-            continue
-
-        fresh_map[key] = row
-
-    # ======================================
-    # 핵심 수정 부분
-    # 기존 날짜 + API 날짜 합집합
-    # ======================================
-
-    old_dates = {
-        str(row["date"])[:10]
-        for row in old_rows
-        if row.get("date")
-    }
-
-    fresh_dates = {
-        str(row["date"])[:10]
-        for row in fresh_rows
-        if row.get("date")
-    }
-
-    dates = old_dates | fresh_dates
-
-    # ======================================
-    # 투자자별 비교
-    # ======================================
-
-    investors = set(
-        INVESTOR_ALIASES.keys()
+    fresh_duplicates = find_duplicates(
+        fresh_map
     )
 
     details = []
 
-    for traded_date in sorted(dates):
+    all_keys = sorted(
+        set(old_map) | set(fresh_map)
+    )
 
-        for investor in sorted(investors):
+    for key in all_keys:
 
-            key = (
-                market,
-                code,
-                investor,
-                traded_date
-            )
+        _, _, investor, traded_date = key
 
-            old = old_map.get(key)
-            fresh = fresh_map.get(key)
+        old_list = old_map.get(key, [])
+        fresh_list = fresh_map.get(key, [])
 
-            if old is None and fresh is None:
-                continue
+        old = old_list[0] if old_list else None
+        fresh = fresh_list[0] if fresh_list else None
 
-            # 기존 데이터 없음
+        # 기존 데이터 없음
 
-            if old is None:
-
-                details.append({
-
-                    "market": market,
-                    "code": code,
-                    "investor": investor,
-                    "date": traded_date,
-
-                    "status": "RAW_MISSING",
-
-                    "old_quantity": None,
-                    "new_quantity": fresh.get(
-                        "net_quantity"
-                    ),
-
-                    "old_amount": None,
-                    "new_amount": fresh.get(
-                        "net_amount"
-                    )
-
-                })
-
-                continue
-
-            # API 데이터 없음
-
-            if fresh is None:
-
-                details.append({
-
-                    "market": market,
-                    "code": code,
-                    "investor": investor,
-                    "date": traded_date,
-
-                    "status": "API_MISSING",
-
-                    "old_quantity": old.get(
-                        "net_quantity"
-                    ),
-
-                    "new_quantity": None,
-
-                    "old_amount": old.get(
-                        "net_amount"
-                    ),
-
-                    "new_amount": None
-
-                })
-
-                continue
-
-            # ==================================
-            # 수량 비교
-            # ==================================
-
-            quantity_ok = compare_value(
-                old.get("net_quantity"),
-                fresh.get("net_quantity"),
-                QUANTITY_TOLERANCE
-            )
-
-            # ==================================
-            # 종가 비교
-            # ==================================
-
-            price_ok = compare_value(
-                old.get("close"),
-                fresh.get("close"),
-                PRICE_TOLERANCE
-            )
-
-            # ==================================
-            # 금액 비교
-            # ==================================
-
-            amount_ok = compare_value(
-                old.get("net_amount"),
-                fresh.get("net_amount"),
-                AMOUNT_TOLERANCE
-            )
-
-            # ==================================
-            # 기존 금액 산식 검증
-            # ==================================
-
-            old_quantity = number(
-                old.get("net_quantity")
-            )
-
-            old_close = number(
-                old.get("close")
-            )
-
-            old_amount = number(
-                old.get("net_amount")
-            )
-
-            formula_ok = None
-
-            if (
-                old_quantity is not None
-                and old_close is not None
-                and old_amount is not None
-            ):
-
-                formula_ok = (
-                    abs(
-                        old_amount
-                        - old_quantity * old_close
-                    )
-                    <= AMOUNT_TOLERANCE
-                )
-
-            # ==================================
-            # 최종 판정
-            # ==================================
-
-            if (
-                quantity_ok
-                and price_ok
-                and amount_ok
-                and formula_ok is True
-            ):
-
-                status = "MATCH"
-
-            else:
-
-                status = "MISMATCH"
+        if old is None:
 
             details.append({
 
@@ -429,45 +479,245 @@ def verify_stock(stock_key, old_rows):
                 "investor": investor,
                 "date": traded_date,
 
-                "status": status,
+                "status": "RAW_MISSING",
 
-                "quantity_ok": quantity_ok,
-                "price_ok": price_ok,
-                "amount_ok": amount_ok,
-                "formula_ok": formula_ok,
+                "old_quantity": None,
+                "new_quantity": fresh.get("net_quantity"),
 
-                "old_quantity": old.get(
-                    "net_quantity"
-                ),
-
-                "new_quantity": fresh.get(
-                    "net_quantity"
-                ),
-
-                "old_close": old.get("close"),
+                "old_close": None,
                 "new_close": fresh.get("close"),
 
-                "old_amount": old.get(
-                    "net_amount"
-                ),
-
-                "new_amount": fresh.get(
-                    "net_amount"
-                )
+                "old_amount": None,
+                "new_amount": fresh.get("net_amount")
 
             })
+
+            continue
+
+        # API 데이터 없음
+
+        if fresh is None:
+
+            details.append({
+
+                "market": market,
+                "code": code,
+                "investor": investor,
+                "date": traded_date,
+
+                "status": "API_MISSING",
+
+                "old_quantity": old.get("net_quantity"),
+                "new_quantity": None,
+
+                "old_close": old.get("close"),
+                "new_close": None,
+
+                "old_amount": old.get("net_amount"),
+                "new_amount": None
+
+            })
+
+            continue
+
+        # 수량 비교
+
+        quantity_ok = compare_value(
+            old.get("net_quantity"),
+            fresh.get("net_quantity"),
+            QUANTITY_TOLERANCE
+        )
+
+        # 종가 비교
+
+        price_ok = compare_value(
+            old.get("close"),
+            fresh.get("close"),
+            PRICE_TOLERANCE
+        )
+
+        # 금액 비교
+
+        amount_ok = compare_value(
+            old.get("net_amount"),
+            fresh.get("net_amount"),
+            AMOUNT_TOLERANCE
+        )
+
+        # 기존 금액 산식
+
+        old_quantity = number(
+            old.get("net_quantity")
+        )
+
+        old_close = number(
+            old.get("close")
+        )
+
+        old_amount = number(
+            old.get("net_amount")
+        )
+
+        formula_ok = None
+
+        if all(
+            value is not None
+            for value in (
+                old_quantity,
+                old_close,
+                old_amount
+            )
+        ):
+
+            formula_ok = (
+                abs(
+                    old_amount
+                    - old_quantity * old_close
+                )
+                <= AMOUNT_TOLERANCE
+            )
+
+        # 모든 비교 필드가 존재하는지 검사
+
+        comparable = all(
+            value is not None
+            for value in (
+                quantity_ok,
+                price_ok,
+                amount_ok
+            )
+        )
+
+        if not comparable:
+
+            status = "INVALID_VALUE"
+
+        elif (
+            quantity_ok
+            and price_ok
+            and amount_ok
+        ):
+
+            status = "MATCH"
+
+        else:
+
+            status = "MISMATCH"
+
+        details.append({
+
+            "market": market,
+            "code": code,
+            "investor": investor,
+            "date": traded_date,
+
+            "status": status,
+
+            "quantity_ok": quantity_ok,
+            "price_ok": price_ok,
+            "amount_ok": amount_ok,
+
+            "old_quantity": old.get("net_quantity"),
+            "new_quantity": fresh.get("net_quantity"),
+
+            "old_close": old.get("close"),
+            "new_close": fresh.get("close"),
+
+            "old_amount": old.get("net_amount"),
+            "new_amount": fresh.get("net_amount"),
+
+            "old_formula_ok": formula_ok,
+
+            "old_duplicate_count": len(old_list),
+            "api_duplicate_count": len(fresh_list)
+
+        })
 
     return {
 
         "code": code,
         "market": market,
+
         "error": None,
 
-        "duplicate_count": duplicate_count,
+        "details": details,
 
-        "details": details
+        "old_duplicates": old_duplicates,
+
+        "fresh_duplicates": fresh_duplicates,
+
+        "invalid": old_invalid + fresh_invalid
 
     }
+
+
+# ==========================================
+# JSON 저장
+# ==========================================
+
+def save_json(path, data):
+
+    os.makedirs(
+        os.path.dirname(path),
+        exist_ok=True
+    )
+
+    temp_path = path + ".tmp"
+
+    with open(
+        temp_path,
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        json.dump(
+            data,
+            f,
+            ensure_ascii=False,
+            indent=2,
+            default=str
+        )
+
+    os.replace(
+        temp_path,
+        path
+    )
+
+
+# ==========================================
+# CSV 저장
+# ==========================================
+
+def save_csv(path, rows):
+
+    if not rows:
+        return False
+
+    fields = sorted({
+
+        key
+        for row in rows
+        for key in row
+
+    })
+
+    with open(
+        path,
+        "w",
+        encoding="utf-8-sig",
+        newline=""
+    ) as f:
+
+        writer = csv.DictWriter(
+            f,
+            fieldnames=fields,
+            extrasaction="ignore"
+        )
+
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return True
 
 
 # ==========================================
@@ -477,7 +727,7 @@ def verify_stock(stock_key, old_rows):
 def main():
 
     parser = argparse.ArgumentParser(
-        description="투자자 순매수 데이터 정확성 검증"
+        description="투자자 데이터 정확성 검증"
     )
 
     parser.add_argument(
@@ -493,26 +743,38 @@ def main():
         help="전체 종목 검증"
     )
 
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help="동시 API 요청 수"
+    )
+
     args = parser.parse_args()
+
+    if args.workers < 1 or args.workers > 10:
+        parser.error("--workers는 1~10 사이여야 합니다.")
 
     os.makedirs(
         OUTPUT_DIR,
         exist_ok=True
     )
 
-    started = datetime.now(
-        ZoneInfo("Asia/Seoul")
-    )
+    started = now_korea()
 
-    print("=" * 50)
+    start_timer = time.perf_counter()
+
+    print("=" * 55)
     print("투자자 데이터 정확성 검증")
-    print("=" * 50)
+    print("=" * 55)
 
-    # ======================================
-    # 기존 데이터 로드
-    # ======================================
+    # 1. 기존 데이터
 
-    records = load_raw_data()
+    print("\n[1] 기존 원본 데이터 로드")
+
+    records, file_stats, file_errors = (
+        load_raw_data()
+    )
 
     if not records:
 
@@ -520,7 +782,13 @@ def main():
             "검증할 원본 데이터가 없습니다."
         )
 
-    groups = load_stock_groups(records)
+    # 2. 종목 그룹화
+
+    print("\n[2] 종목별 그룹화")
+
+    groups, invalid_records = load_stock_groups(
+        records
+    )
 
     stocks = sorted(
         groups.keys()
@@ -532,19 +800,19 @@ def main():
             :max(1, args.limit)
         ]
 
-    print()
-    print(f"기존 데이터 행: {len(records):,}")
-    print(f"검증 대상 종목: {len(stocks):,}")
-    print(f"동시 API 요청: {MAX_WORKERS}")
+    print("원본 데이터:", f"{len(records):,}")
+    print("전체 종목:", f"{len(groups):,}")
+    print("검증 대상:", f"{len(stocks):,}")
+    print("동시 요청:", args.workers)
 
-    # ======================================
-    # 병렬 검증
-    # ======================================
+    # 3. API 검증
+
+    print("\n[3] 네이버 API 재조회 및 비교")
 
     results = []
 
     with ThreadPoolExecutor(
-        max_workers=MAX_WORKERS
+        max_workers=args.workers
     ) as executor:
 
         futures = {
@@ -577,8 +845,10 @@ def main():
                     "code": stock_key[1],
                     "market": stock_key[0],
                     "error": str(e),
-                    "duplicate_count": 0,
-                    "details": []
+                    "details": [],
+                    "old_duplicates": [],
+                    "fresh_duplicates": [],
+                    "invalid": []
 
                 }
 
@@ -589,44 +859,66 @@ def main():
                 or index == len(stocks)
             ):
 
-                print(
-
-                    f"진행 {index}/{len(stocks)} "
-                    f"| 종목 {stock_key[1]}",
-
-                    flush=True
-
+                elapsed = (
+                    time.perf_counter() - start_timer
                 )
 
-    # ======================================
-    # 결과 집계
-    # ======================================
+                speed = (
+                    index / elapsed
+                    if elapsed > 0 else 0
+                )
+
+                print(
+                    f"[진행 {index}/{len(stocks)}] "
+                    f"속도 {speed:.1f}종목/초",
+                    flush=True
+                )
+
+    # 4. 결과 집계
+
+    print("\n[4] 결과 집계")
 
     all_details = []
 
     api_errors = []
-    duplicates = 0
+    old_duplicates = []
+    fresh_duplicates = []
+    invalid_rows = []
 
     for result in results:
 
         if result.get("error"):
 
-            api_errors.append(result)
-            continue
+            api_errors.append({
 
-        duplicates += result.get(
-            "duplicate_count", 0
-        )
+                "market": result["market"],
+                "code": result["code"],
+                "error": result["error"]
+
+            })
+
+            continue
 
         all_details.extend(
             result.get("details", [])
         )
 
-    counts = defaultdict(int)
+        old_duplicates.extend(
+            result.get("old_duplicates", [])
+        )
 
-    for row in all_details:
+        fresh_duplicates.extend(
+            result.get("fresh_duplicates", [])
+        )
 
-        counts[row["status"]] += 1
+        invalid_rows.extend(
+            result.get("invalid", [])
+        )
+
+    counts = Counter(
+        row["status"]
+        for row in all_details
+    )
 
     matched = counts["MATCH"]
     mismatched = counts["MISMATCH"]
@@ -634,29 +926,26 @@ def main():
     raw_missing = counts["RAW_MISSING"]
     api_missing = counts["API_MISSING"]
 
+    invalid_values = counts["INVALID_VALUE"]
+
     completed_stocks = (
         len(stocks) - len(api_errors)
     )
 
-    finished = datetime.now(
-        ZoneInfo("Asia/Seoul")
+    elapsed = round(
+        time.perf_counter() - start_timer,
+        2
     )
+
+    finished = now_korea()
 
     timestamp = finished.strftime(
         "%Y%m%d_%H%M%S"
     )
 
-    # ======================================
-    # 불일치 CSV 저장
-    # ======================================
+    # 5. CSV 저장
 
-    csv_path = os.path.join(
-
-        OUTPUT_DIR,
-
-        f"investor_mismatches_{timestamp}.csv"
-
-    )
+    print("\n[5] 결과 파일 저장")
 
     mismatch_rows = [
 
@@ -666,47 +955,45 @@ def main():
 
     ]
 
-    if mismatch_rows:
+    csv_path = os.path.join(
+        OUTPUT_DIR,
+        f"investor_mismatches_{timestamp}.csv"
+    )
 
-        fields = sorted({
+    csv_saved = save_csv(
+        csv_path,
+        mismatch_rows
+    )
 
-            key
+    # API 오류 CSV
 
-            for row in mismatch_rows
+    error_csv = os.path.join(
+        OUTPUT_DIR,
+        f"investor_api_errors_{timestamp}.csv"
+    )
 
-            for key in row
+    save_csv(
+        error_csv,
+        api_errors
+    )
 
-        })
+    # 6. 전체 요약
 
-        with open(
-
-            csv_path,
-            "w",
-            encoding="utf-8-sig",
-            newline=""
-
-        ) as f:
-
-            writer = csv.DictWriter(
-
-                f,
-                fieldnames=fields
-
-            )
-
-            writer.writeheader()
-            writer.writerows(mismatch_rows)
-
-    # ======================================
-    # 전체 요약 JSON
-    # ======================================
+    compared = (
+        matched + mismatched
+    )
 
     summary = {
 
         "started_at": started.isoformat(),
+
         "finished_at": finished.isoformat(),
 
+        "elapsed_seconds": elapsed,
+
         "total_raw_rows": len(records),
+
+        "total_stocks": len(groups),
 
         "target_stocks": len(stocks),
 
@@ -724,81 +1011,148 @@ def main():
 
         "api_missing": api_missing,
 
-        "duplicate_raw_rows": duplicates,
+        "invalid_values": invalid_values,
 
-        "match_rate": (
-
-            round(
-                matched / len(all_details) * 100,
-                2
-            )
-
-            if all_details else 0
-
+        "duplicate_raw_rows": sum(
+            max(0, item["count"] - 1)
+            for item in old_duplicates
         ),
 
-        "errors": api_errors
+        "duplicate_api_rows": sum(
+            max(0, item["count"] - 1)
+            for item in fresh_duplicates
+        ),
+
+        "invalid_raw_rows": len(invalid_records),
+
+        "invalid_comparison_rows": len(invalid_rows),
+
+        "file_errors": len(file_errors),
+
+        "match_rate": round(
+            matched / compared * 100,
+            2
+        ) if compared else 0,
+
+        "files": file_stats,
+
+        "file_error_details": file_errors,
+
+        "api_error_details": api_errors,
+
+        "result": (
+            "PASS"
+            if (
+                not api_errors
+                and not file_errors
+                and not invalid_records
+                and not invalid_rows
+                and not old_duplicates
+                and not fresh_duplicates
+                and not mismatched
+                and not raw_missing
+                and not invalid_values
+            )
+            else "CHECK_REQUIRED"
+        )
 
     }
 
+    # 7. JSON 상세 저장
+
     json_path = os.path.join(
-
         OUTPUT_DIR,
-
         f"investor_verification_{timestamp}.json"
-
     )
 
-    with open(
-
+    save_json(
         json_path,
-        "w",
-        encoding="utf-8"
+        {
 
-    ) as f:
+            "summary": summary,
 
-        json.dump(
+            "details": all_details,
 
-            summary,
-            f,
-            ensure_ascii=False,
-            indent=2
+            "old_duplicates": old_duplicates,
 
-        )
+            "api_duplicates": fresh_duplicates,
 
-    # ======================================
-    # 최종 출력
-    # ======================================
+            "invalid_raw_records": invalid_records,
 
-    print("\n========== 검증 결과 ==========")
+            "invalid_api_records": invalid_rows,
 
-    print(f"대상 종목: {len(stocks)}")
-    print(f"조회 성공: {completed_stocks}")
-    print(f"API 실패: {len(api_errors)}")
+            "api_errors": api_errors
 
-    print(f"비교 행: {len(all_details)}")
-
-    print(f"일치: {matched}")
-    print(f"불일치: {mismatched}")
-
-    print(f"기존 데이터 누락: {raw_missing}")
-    print(f"API 데이터 누락: {api_missing}")
-
-    print(f"기존 중복 행: {duplicates}")
-
-    print(
-        f"일치율: {summary['match_rate']}%"
+        }
     )
 
-    print("\n결과 저장:")
-    print(json_path)
+    # 최신 결과도 별도 저장
 
-    if mismatch_rows:
+    latest_path = os.path.join(
+        OUTPUT_DIR,
+        "latest_verification.json"
+    )
+
+    save_json(
+        latest_path,
+        {
+
+            "summary": summary,
+
+            "details": all_details,
+
+            "old_duplicates": old_duplicates,
+
+            "api_duplicates": fresh_duplicates,
+
+            "invalid_raw_records": invalid_records,
+
+            "invalid_api_records": invalid_rows,
+
+            "api_errors": api_errors
+
+        }
+    )
+
+    # 8. 최종 결과
+
+    print("\n" + "=" * 55)
+    print("투자자 데이터 검증 완료")
+    print("=" * 55)
+
+    print("대상 종목:", len(stocks))
+    print("조회 성공:", completed_stocks)
+    print("API 실패:", len(api_errors))
+
+    print("비교 데이터:", len(all_details))
+
+    print("일치:", matched)
+    print("불일치:", mismatched)
+
+    print("기존 데이터 누락:", raw_missing)
+    print("API 데이터 누락:", api_missing)
+
+    print("잘못된 값:", invalid_values)
+
+    print("기존 중복:", summary["duplicate_raw_rows"])
+    print("API 중복:", summary["duplicate_api_rows"])
+
+    print("일치율:", f"{summary['match_rate']}%")
+
+    print("소요 시간:", f"{elapsed}초")
+
+    print("\n최종 판정:", summary["result"])
+
+    print("\n저장 파일:")
+    print(json_path)
+    print(latest_path)
+
+    if csv_saved:
         print(csv_path)
 
-    print("\n검증 완료")
+    if api_errors:
+        print(error_csv)
 
 
 if __name__ == "__main__":
-
     main()
