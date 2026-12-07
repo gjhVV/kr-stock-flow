@@ -634,6 +634,41 @@ def main():
 # 실행
 # ==========================================
 
+
+def test_new_batch_api():
+
+    import requests
+
+    url = (
+        "https://polling.finance.naver.com"
+        "/api/polling/domestic/stock"
+    )
+
+    params = {
+        "itemCodes": "005930,000660,035420"
+    }
+
+    response = requests.get(
+        url,
+        params=params,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 Chrome/120.0.0.0 "
+                "Safari/537.36"
+            ),
+            "Referer": "https://m.stock.naver.com/"
+        },
+        timeout=15
+    )
+
+    print("HTTP 상태:", response.status_code)
+    print("응답 URL:", response.url)
+    print("응답 내용:")
+    print(response.text[:10000])
+
+
 if __name__ == "__main__":
 
-    main()
+    test_new_batch_api()
+
