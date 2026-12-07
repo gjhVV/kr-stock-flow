@@ -1,193 +1,197 @@
+
 name: Realtime Price Collection
 
 on:
-workflow_dispatch:
-inputs:
-workers:
-description: "동시 요청 수 (최대 8)"
-required: true
-default: "8"
-type: choice
-options:
-- "3"
-- "5"
-- "6"
-- "8"
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "동시 요청 수 (최대 8)"
+        required: true
+        default: "8"
+        type: choice
+        options:
+          - "3"
+          - "5"
+          - "6"
+          - "8"
 
-schedule:
-# 한국 시간 평일 오후 3시 35분 (UTC 06:35)
-- cron: "35 6 * * 1-5"
+  schedule:
+    # 한국 시간 평일 오후 3시 35분 (UTC 06:35)
+    - cron: "35 6 * * 1-5"
 
 permissions:
-contents: write
+  contents: write
 
 concurrency:
-group: realtime-price-collection
-cancel-in-progress: false
+  group: realtime-price-collection
+  cancel-in-progress: false
 
 jobs:
-collect:
-name: Collect Realtime Stock Prices
-runs-on: ubuntu-latest
-timeout-minutes: 30
+  collect:
+    name: Collect Realtime Stock Prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-    with:
-      fetch-depth: 0
+    steps:
+      # 1. 저장소 가져오기
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-  - name: Setup Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: "3.11"
-      cache: pip
-      cache-dependency-path: requirements.txt
+      # 2. Python 설정
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-  - name: Install dependencies
-    run: |
-      python -m pip install --upgrade pip
-      pip install -r requirements.txt
+      # 3. 라이브러리 설치
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-  - name: Check input files
-    run: |
-      test -f data/ranking.json
+      # 4. 기존 파일 확인
+      - name: Check input files
+        run: |
+          test -f data/ranking.json
 
-      python - <<'PY'
-      import json
+          python - <<'PY'
+          import json
 
-      with open("data/ranking.json", encoding="utf-8") as f:
-          data = json.load(f)
+          with open("data/ranking.json", encoding="utf-8") as f:
+              data = json.load(f)
 
-      if not isinstance(data, list) or not data:
-          raise SystemExit("ranking.json 데이터가 비어 있거나 형식이 잘못되었습니다.")
+          if not isinstance(data, list) or not data:
+              raise SystemExit("ranking.json 데이터 오류")
 
-      print("ranking.json 종목 수:", len(data))
-      PY
+          print("ranking.json 종목 수:", len(data))
+          PY
 
-  # 기존 파일이 있을 때만 백업
-  - name: Backup previous realtime prices
-    run: |
-      mkdir -p data
+      # 5. 기존 데이터 백업
+      - name: Backup previous realtime prices
+        run: |
+          mkdir -p data
 
-      if [ -f data/realtime_prices.json ]; then
-        cp data/realtime_prices.json data/realtime_prices_backup.json
-        echo "기존 데이터 백업 완료"
-      else
-        echo "최초 실행: 기존 데이터 없음"
-      fi
+          if [ -f data/realtime_prices.json ]; then
+            cp data/realtime_prices.json \
+               data/realtime_prices_backup.json
+            echo "기존 데이터 백업 완료"
+          else
+            echo "최초 실행: 기존 데이터 없음"
+          fi
 
-  - name: Run realtime price collection
-    env:
-      WORKERS: ${{ github.event.inputs.workers || '8' }}
-    run: |
-      python realtime_price.py \
-        --all \
-        --workers "${WORKERS}"
+      # 6. 실시간 주가 수집
+      - name: Run realtime price collection
+        env:
+          WORKERS: ${{ github.event.inputs.workers || '8' }}
+        run: |
+          python realtime_price.py \
+            --all \
+            --workers "${WORKERS}"
 
-  # 수집 결과 기본 검증
-  - name: Verify collection results
-    run: |
-      python - <<'PY'
-      import json
-      from pathlib import Path
+      # 7. 결과 검증
+      - name: Verify collection results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
 
-      path = Path("data/realtime_prices.json")
+          path = Path("data/realtime_prices.json")
 
-      if not path.exists():
-          raise SystemExit("주가 결과 파일이 없습니다.")
+          if not path.exists():
+              raise SystemExit("주가 결과 파일이 없습니다.")
 
-      with path.open(encoding="utf-8") as f:
-          data = json.load(f)
+          with path.open(encoding="utf-8") as f:
+              data = json.load(f)
 
-      stocks = data.get("stocks", [])
-      total = data.get("total", 0)
-      success = data.get("success", 0)
-      failed = data.get("failed", 0)
+          stocks = data.get("stocks", [])
+          total = data.get("total", 0)
+          success = data.get("success", 0)
+          failed = data.get("failed", 0)
 
-      print("==================================")
-      print("실시간 주가 수집 결과")
-      print("==================================")
-      print("전체:", total)
-      print("성공:", success)
-      print("실패:", failed)
-      print("저장 종목:", len(stocks))
-      print("소요 시간:", data.get("elapsed_seconds"))
+          print("전체:", total)
+          print("성공:", success)
+          print("실패:", failed)
+          print("저장 종목:", len(stocks))
+          print("소요 시간:", data.get("elapsed_seconds"))
 
-      if not isinstance(stocks, list) or not stocks:
-          raise SystemExit("수집 데이터가 비어 있습니다.")
+          if not isinstance(stocks, list) or not stocks:
+              raise SystemExit("수집 데이터가 비어 있습니다.")
 
-      if success != len(stocks):
-          raise SystemExit("성공 수와 저장 종목 수가 다릅니다.")
+          if success != len(stocks):
+              raise SystemExit("성공 수와 저장 종목 수 불일치")
 
-      if total != success + failed:
-          raise SystemExit("전체 수와 성공·실패 합계가 다릅니다.")
+          if total != success + failed:
+              raise SystemExit("전체 수와 성공·실패 합계 불일치")
 
-      print("기본 결과 검증 완료")
+          print("기본 결과 검증 완료")
+          PY
 
-      if failed > 0:
-          print("주의: 일부 종목 수집 실패")
-      PY
+      # 8. 실패 데이터 확인
+      - name: Check failure records
+        if: always()
+        run: |
+          if [ -f data/realtime_price_failures.json ]; then
+            python - <<'PY'
+          import json
 
-  # 실패 종목 확인
-  - name: Check failure records
-    if: always()
-    run: |
-      if [ -f data/realtime_price_failures.json ]; then
-        python - <<'PY'
-      import json
+          with open(
+              "data/realtime_price_failures.json",
+              encoding="utf-8"
+          ) as f:
+              data = json.load(f)
 
-      with open("data/realtime_price_failures.json", encoding="utf-8") as f:
-          data = json.load(f)
+          failures = data.get("failures", [])
 
-      failures = data.get("failures", [])
+          print("최종 실패 종목:", len(failures))
 
-      print("최종 실패 종목:", len(failures))
+          for item in failures[:20]:
+              print(item.get("code"), item.get("error"))
+          PY
+          fi
 
-      for item in failures[:20]:
-          print(item.get("code"), item.get("error"))
-      PY
-      fi
+      # 9. GitHub 저장
+      - name: Commit realtime price data
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
-  # GitHub 저장
-  - name: Commit realtime price data
-    if: success()
-    run: |
-      git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/realtime_prices.json
+          git add data/realtime_price_failures.json
 
-      git add data/realtime_prices.json
-      git add data/realtime_price_failures.json
+          if [ -f data/realtime_prices_backup.json ]; then
+            git add data/realtime_prices_backup.json
+          fi
 
-      if [ -f data/realtime_prices_backup.json ]; then
-        git add data/realtime_prices_backup.json
-      fi
+          if git diff --cached --quiet; then
+            echo "변경된 데이터가 없습니다."
+          else
+            git commit -m "Update realtime stock prices"
+            git push
+          fi
 
-      if git diff --cached --quiet; then
-        echo "변경된 데이터가 없습니다."
-      else
-        git commit -m "Update realtime stock prices"
-        git push
-      fi
+      # 10. 결과 아티팩트 업로드
+      - name: Upload realtime price results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realtime-price-results
+          path: |
+            data/realtime_prices.json
+            data/realtime_prices_backup.json
+            data/realtime_price_failures.json
+          if-no-files-found: warn
+          retention-days: 30
 
-  # 결과 파일 업로드
-  - name: Upload realtime price results
-    if: always()
-    uses: actions/upload-artifact@v4
-    with:
-      name: realtime-price-results
-      path: |
-        data/realtime_prices.json
-        data/realtime_prices_backup.json
-        data/realtime_price_failures.json
-      if-no-files-found: warn
-      retention-days: 30
-
-  - name: Complete
-    if: always()
-    run: |
-      echo "=================================="
-      echo "실시간 주가 수집 작업 종료"
-      echo "=================================="
-      echo "Workflow: ${{ github.workflow }}"
-      echo "Run ID: ${{ github.run_id }}"
+      # 11. 작업 종료
+      - name: Complete
+        if: always()
+        run: |
+          echo "실시간 주가 수집 작업 종료"
+          echo "Workflow: ${{ github.workflow }}"
+          echo "Run ID: ${{ github.run_id }}"
