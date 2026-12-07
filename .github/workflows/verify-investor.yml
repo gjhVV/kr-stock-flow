@@ -38,17 +38,27 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Check raw data
+      - name: Check required files
         run: |
+          test -f validate_investor_data.py
           test -d data/raw
-          ls -lh data/raw/
+          test -f data/existing_entries.json
+          test -f data/new_entries.json
+          echo "필수 파일 확인 완료"
 
       - name: Run investor verification
         run: |
-          if [ "${{ inputs.limit }}" = "0" ]; then
+          LIMIT="${{ inputs.limit }}"
+
+          if ! [[ "$LIMIT" =~ ^[0-9]+$ ]]; then
+            echo "잘못된 limit 값: $LIMIT"
+            exit 1
+          fi
+
+          if [ "$LIMIT" = "0" ]; then
             python validate_investor_data.py --all
           else
-            python validate_investor_data.py --limit "${{ inputs.limit }}"
+            python validate_investor_data.py --limit "$LIMIT"
           fi
 
       - name: Upload verification results
