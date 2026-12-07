@@ -6,10 +6,15 @@ workflow_dispatch:
 permissions:
 contents: read
 
+concurrency:
+group: realtime-price-validation
+cancel-in-progress: false
+
 jobs:
 validate:
+name: Validate Realtime Stock Prices
 runs-on: ubuntu-latest
-timeout-minutes: 10
+timeout-minutes: 15
 
 steps:
   - name: Checkout repository
@@ -19,6 +24,8 @@ steps:
     uses: actions/setup-python@v5
     with:
       python-version: "3.11"
+      cache: pip
+      cache-dependency-path: requirements.txt
 
   - name: Install dependencies
     run: |
@@ -27,6 +34,7 @@ steps:
 
   - name: Check required files
     run: |
+      test -f data/ranking.json
       test -f data/realtime_prices.json
       test -f validate_realtime_prices.py
 
@@ -39,6 +47,13 @@ steps:
     uses: actions/upload-artifact@v4
     with:
       name: realtime-price-validation
-      path: data/validation/
-      if-no-files-found: ignore
+      path: |
+        data/realtime_validation/
+        data/realtime_price_failures.json
+      if-no-files-found: warn
       retention-days: 30
+
+  - name: Complete
+    if: always()
+    run: |
+      echo "실시간 주가 검증 작업 종료"
