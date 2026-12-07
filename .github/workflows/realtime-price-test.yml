@@ -1,16 +1,22 @@
 
-name: Realtime Price API Test
+name: Realtime Price Collection
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  test:
+  realtime-price:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -22,7 +28,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
 
-      - name: Test Naver realtime price
+      - name: Collect realtime prices
         run: |
-          python realtime_price.py
+          python realtime_price.py --all
 
+      - name: Check output files
+        run: |
+          ls -lh data/realtime_prices.json
+          ls -lh data/realtime_price_failures.json
+          python -c "import json; d=json.load(open('data/realtime_prices.json')); print('전체:', d['total'], '성공:', d['success'], '실패:', d['failed'])"
+
+      - name: Commit realtime price data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/realtime_prices.json
+          git add data/realtime_price_failures.json
+
+          git commit -m "Update realtime stock prices" || echo "No changes to commit"
+          git push
