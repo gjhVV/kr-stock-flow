@@ -1,361 +1,309 @@
-국내 주식 투자자 데이터 및 실시간 주가 수집 프로젝트 히스토리
-
-- 프로젝트: Korean Stock Flow
-- 최종 정리일: 2026-12-07
-- 개발 환경: Python 3.11 / GitHub Actions
-- 데이터 출처: 네이버 금융 API
-
----
+국내 투자자 분석 및 실시간 주가 수집 프로젝트 히스토리
 
 1. 프로젝트 개요
 
-국내 주식 종목의 투자자별 매매 데이터와 실시간 주가 데이터를 수집하고 분석하는 프로젝트.
+국내 주식시장의 투자자별 순매수 데이터를 분석하고, 종목별 주가 및 최근 가격 흐름을 한 화면에서 확인할 수 있는 웹사이트 구축 프로젝트.
 
-주요 목표:
+주요 기능
 
-1. KOSPI 및 KOSDAQ 종목 데이터 수집
-2. 투자자별 순매수 수량 및 금액 확보
-3. 실시간 주가 수집
-4. 기존 데이터와 신규 데이터 비교
-5. 병합 데이터 관리
-6. GitHub Actions를 이용한 자동 수집 및 저장
+- 외국인·기관·개인 투자자별 순매수 분석
+- 3일 연속 순매수 종목 분석
+- KOSPI / KOSDAQ 구분
+- 투자자별 필터링
+- 2개 이상 및 3개 투자자 동시 순매수 종목 검색
+- 종목별 최근 1개월 주가 차트
+- 실시간 주가 데이터 연동
+- GitHub Actions 자동 데이터 수집
+- 데이터 검증 및 백업
 
 ---
 
-2. 기존 데이터 구조
+2. 데이터 파일 구성
 
-주요 데이터 파일:
+현재 프로젝트에서 사용하는 주요 파일.
 
 파일| 용도
-ranking.json| 수집 대상 종목 목록
-existing_entries.json| 기존 투자자 데이터
-new_entries.json| 신규 투자자 데이터
-merged.json| 통합 투자자 데이터
-previous_ranking.json| 이전 순위 데이터
-prices.json| 기존 주가 데이터
-realtime_prices.json| 실시간 주가 데이터
-realtime_price_failures.json| 실시간 주가 수집 실패 기록
+data/ranking.json| 투자자별 순매수 랭킹 데이터
+data/realtime_prices.json| 실시간 주가 수집 결과
+data/realtime_prices_backup.json| 이전 실시간 주가 백업
+data/realtime_price_failures.json| 주가 수집 실패 기록
+realtime_validation_report.json| 데이터 검증 결과 보고서
 
-원본 투자자 데이터는 다음과 같은 필드를 사용한다.
+실시간 주가 JSON 구조
 
-- date
-- code
-- name
-- market
-- investor
-- net_quantity
-- close
-- change
-- change_rate
-- net_amount
+"data/realtime_prices.json"
 
-실시간 주가 데이터는 별도 JSON으로 관리한다.
+주요 필드:
 
----
+- updated_at: 수집 데이터 생성 시각
+- total: 전체 수집 대상 종목
+- success: 수집 성공 종목
+- failed: 수집 실패 종목
+- success_rate: 성공률
+- elapsed_seconds: 수집 소요 시간
+- stocks: 종목별 주가 데이터
 
-3. 투자자 데이터 검증 작업
+종목별 주요 항목:
 
-3-1. validate_data.py 개발
-
-기존 데이터와 신규 데이터를 비교하기 위해 검증 프로그램을 개발했다.
-
-주요 기능:
-
-- 기존 데이터 로드
-- 신규 데이터 로드
-- 종목코드 정규화
-- 거래일 정규화
-- 투자자별 데이터 인덱싱
-- 중복 데이터 검사
-- 순매수 수량 비교
-- 순매수 금액 비교
-- 병합 데이터 누락 검사
-- JSON 검증 보고서 저장
-
-3-2. 발생한 문제
-
-기존 검증 프로그램은 다음 폴더 구조를 전제로 했다.
-
-"data/raw_backup/"
-
-"data/raw/"
-
-그러나 실제 데이터는 다음 파일로 관리되고 있었다.
-
-- existing_entries.json
-- new_entries.json
-- merged.json
-
-이로 인해 파일 경로 및 데이터 구조가 일치하지 않는 문제가 발생했다.
-
-실행 결과:
-
-- 기존 데이터 118행
-- 신규 데이터 318행
-- 기존 유효 데이터 0행
-- 신규 유효 데이터 0행
-- 기존 형식 오류 118건
-- 신규 형식 오류 318건
-- 병합 데이터 40,110행
-
-이 문제로 투자자 데이터 검증 작업은 중단했다.
-
-3-3. 검증 작업의 교훈
-
-향후 검증 프로그램을 다시 개발할 때는 다음을 우선해야 한다.
-
-1. 실제 JSON 파일 구조 확인
-2. 실제 필드명 확인
-3. 투자자 이름 정규화
-4. 기존 데이터와 신규 데이터의 구조 통일
-5. 병합 데이터의 중복 및 누락 검사
-
-검증이 완료되지 않은 데이터는 정상 데이터로 판정하지 않는다.
+- code: 종목코드
+- name: 종목명
+- price: 현재 수집 가격
+- previous_close: 전일 종가
+- change: 전일 대비 변동 금액
+- change_rate: 등락률
+- market_status: 시장 상태
+- accumulated_volume: 누적 거래량
+- polling_interval: 조회 간격
+- fetched_at: 개별 종목 수집 시각
 
 ---
 
-4. 실시간 주가 수집 작업
+3. GitHub Actions 자동화
 
-투자자 데이터 검증 작업을 잠시 중단하고 실시간 주가 수집 기능부터 안정화하기로 결정했다.
+실시간 주가 수집 Workflow
 
-4-1. realtime_price.py 개발
+파일:
+".github/workflows/collect.yml"
 
-네이버 실시간 주가 API를 사용한다.
+기존 collect.yml을 삭제한 후 제공된 Workflow 설정으로 재구성하는 작업을 진행했다.
 
-API 주소:
+Workflow 이름
 
-"https://polling.finance.naver.com/api/realtime"
+Realtime Price Collection
 
-조회 방식:
+실행 방식
 
-"SERVICE_ITEM:{종목코드}"
+- 수동 실행: workflow_dispatch
+- 자동 실행: 평일 한국 시간 오후 3시 35분
+- Cron: "35 6 * * 1-5"
+- 동시 요청 수: 3, 5, 6, 8 선택 가능
+- 기본 동시 요청 수: 8
+- 최대 동시 요청 수: 8
 
-수집 필드:
+주요 실행 단계
 
-필드| 설명
-code| 종목코드
-name| 종목명
-price| 현재가
-previous_close| 전일 종가
-change| 전일 대비
-change_rate| 등락률
-market_status| 시장 상태
-accumulated_volume| 누적 거래량
-polling_interval| API 폴링 간격
-fetched_at| 수집 시간
+1. GitHub 저장소 Checkout
+2. Python 3.11 설치
+3. requirements.txt 의존성 설치
+4. ranking.json 파일 확인
+5. 이전 실시간 주가 데이터 백업
+6. realtime_price.py 실행
+7. 수집 결과 검증
+8. 실패 종목 확인
+9. 결과 JSON 파일 GitHub 저장
+10. 실행 결과 Artifact 업로드
 
-4-2. 종목코드 자동 추출
+수집 실행 결과
 
-"data/ranking.json"에서 종목코드를 자동으로 추출한다.
-
-지원 필드:
-
-- code
-- stockCode
-- itemCode
-- item_code
-
-중복 종목코드는 자동 제거한다.
-
-종목 수를 997개로 고정하지 않고 ranking.json에 포함된 전체 종목을 대상으로 한다.
-
-4-3. 병렬 수집 최적화
-
-초기 수집 과정에서 배치 요청 및 누락 종목 재조회 방식의 속도 저하가 발생했다.
-
-이후 종목별 병렬 요청 방식으로 개선했다.
-
-최종 확인된 실행 결과:
+2026년 12월 7일 실행 결과:
 
 항목| 결과
-대상 종목| 997
-동시 요청| 8
-성공| 997
-실패| 0
+전체 종목| 997
+수집 성공| 997
+수집 실패| 0
+저장 종목| 997
 성공률| 100%
-소요 시간| 26.45초
-평균 속도| 37.7종목/초
+수집 소요 시간| 25.89초
 
-위 결과는 실제 실행 로그를 기준으로 한다.
+GitHub Actions의 모든 단계가 초록색으로 완료되었다.
 
----
+GitHub 저장소에 다음 파일이 생성 또는 갱신된 것을 확인했다.
 
-5. realtime_price.py 최종 개선 방향
-
-현재 채택한 수집 코드의 주요 기능:
-
-1. ranking.json 자동 분석
-2. 전체 종목코드 추출
-3. 중복 종목 제거
-4. 최대 8개 스레드 병렬 수집
-5. HTTP Session 재사용
-6. 네이버 API 재시도
-7. 실패 종목 개별 재조회
-8. 기존 주가 데이터 백업
-9. JSON 원자적 저장
-10. 성공 및 실패 내역 분리 저장
-
-실행 명령:
-
-"python realtime_price.py --all"
-
-동시 요청 수 지정:
-
-"python realtime_price.py --all --workers 8"
-
-동시 요청 수는 최대 8개로 제한한다.
-
-생성 파일
-
-파일| 설명
-data/realtime_prices.json| 최신 실시간 주가
-data/realtime_price_failures.json| 수집 실패 종목
-data/realtime_prices_backup.json| 이전 실행 데이터 백업
-
-주의: 실패 종목의 과거 가격을 이번 실행의 최신 가격으로 간주하지 않는다.
+- realtime_prices.json
+- realtime_price_failures.json
+- realtime_prices_backup.json
 
 ---
 
-6. GitHub Actions 자동화
+4. 데이터 검증 Workflow
 
-6-1. Workflow 파일
+검증 Workflow:
+".github/workflows/validate-realtime.yml"
 
-".github/workflows/realtime-price.yml"
+검증 실행 결과는 Artifact로 업로드되었다.
 
-6-2. 주요 기능
+Artifact 이름:
+"realtime-price-validation"
 
-- 수동 실행 지원
-- 평일 자동 실행
-- Python 3.11 설정
-- requirements.txt 설치
-- ranking.json 존재 여부 확인
-- 실시간 주가 수집
-- 결과 파일 검증
-- 실패 종목 확인
-- Git 변경사항 자동 커밋
-- 결과 아티팩트 업로드
+검증 보고서 결과:
 
-6-3. 실행 일정
+{
+  "result": "PASS",
+  "summary": {
+    "ranking_total": 997,
+    "price_total": 997,
+    "valid_rows": 997,
+    "invalid_rows": 0,
+    "duplicate_codes": 0,
+    "missing_codes": 0,
+    "extra_codes": 0,
+    "failure_records": 0,
+    "coverage_rate": 100.0
+  }
+}
 
-Cron:
+검증 결과
 
-"35 6 * * 1-5"
+- 랭킹 종목 수와 주가 종목 수 일치
+- 잘못된 데이터 없음
+- 중복 종목코드 없음
+- 누락 종목 없음
+- 추가 종목 없음
+- 실패 기록 없음
+- 데이터 커버리지 100%
 
-UTC 기준 평일 06:35
+검증 결과 PASS 확인 완료.
 
-한국 시간 기준 평일 15:35.
-
-6-4. 수동 실행 옵션
-
-동시 요청 수:
-
-- 3
-- 5
-- 6
-- 8
-
-기본값은 8이다.
-
-6-5. GitHub 권한
-
-저장소 설정에서 다음 권한이 필요하다.
-
-Settings → Actions → General → Workflow permissions
-
-Read and write permissions 활성화.
-
-자동 커밋을 위해 필요한 설정이다.
+참고로 검증 보고서는 Artifact로 업로드되는 것과 GitHub 저장소에 파일로 저장되는 것은 별개다.
 
 ---
 
-7. 현재 프로젝트 상태
+5. HTML 웹사이트 수정 작업
 
-영역| 상태
-ranking.json 종목코드 추출| 구현
-실시간 주가 수집| 구현
-8개 스레드 병렬 처리| 구현
-실패 종목 재조회| 구현
-JSON 백업| 구현
-GitHub Actions 수동 실행| 구현
-GitHub Actions 예약 실행| 설정
-자동 커밋| 설정
-투자자 데이터 검증| 보류
-merged.json 검증| 보류
+기존 HTML을 수정하여 실시간 주가 데이터 연결 기능을 추가했다.
 
----
+기존 기능
 
-8. 향후 개발 순서
+- 종목 검색
+- 외국인·기관·개인 선택
+- 전체 종목 보기
+- 2개 이상 순매수 종목
+- 3개 모두 순매수 종목
+- KOSPI / KOSDAQ 탭
+- 투자자별 순매수 수량 및 금액
+- 최근 1개월 미니 차트
+- 네이버 증권 종목 상세 페이지 연결
 
-1단계: 실시간 주가 수집 안정화
+추가한 실시간 주가 기능
 
-- [ ] realtime_price.yml 실행 테스트
-- [ ] 997개 이상 종목 수집 확인
-- [ ] 실패 종목 발생 시 재조회 확인
-- [ ] JSON 백업 정상 작동 확인
-- [ ] GitHub 자동 커밋 확인
+1. "data/realtime_prices.json" 연결
+2. 실시간 가격을 기존 종가보다 우선 표시
+3. 전일 대비 상승·하락 금액 표시
+4. 등락률 표시
+5. 실시간 또는 기존 종가 구분
+6. 주가 데이터 수집 시각 표시
+7. 수동 새로고침 버튼
+8. 60초 간격 자동 데이터 갱신
+9. 실시간 데이터가 없을 때 기존 종가 표시
 
-2단계: 실시간 주가 데이터 품질 개선
+HTML 데이터 연결 경로
 
-- [ ] 종목코드 누락 확인
-- [ ] 현재가 0 또는 비정상 가격 검사
-- [ ] 중복 종목 검사
-- [ ] 시장 상태 확인
-- [ ] 수집 시간 확인
-- [ ] 장중 및 장 마감 데이터 구분
+fetch(
+    "./data/realtime_prices.json?t=" + Date.now(),
+    { cache: "no-store" }
+);
 
-3단계: 투자자 데이터 검증 재개
+가격 적용 로직:
 
-- [ ] existing_entries.json 실제 구조 분석
-- [ ] new_entries.json 실제 구조 분석
-- [ ] merged.json 구조 분석
-- [ ] 투자자 이름 정규화
-- [ ] 중복 및 누락 검사
-- [ ] 수량 및 금액 비교
-
-4단계: 주가와 투자자 데이터 연결
-
-- [ ] 종목코드 기준 연결
-- [ ] 거래일 기준 연결
-- [ ] 투자자별 순매수와 주가 변동 분석
-- [ ] 투자자 수급 변화 분석
-- [ ] 분석 결과 저장
-
-5단계: 전체 자동화
-
-- [ ] 데이터 수집 자동화
-- [ ] 데이터 검증 자동화
-- [ ] 주가 데이터 자동 업데이트
-- [ ] 분석 데이터 자동 생성
-- [ ] 오류 발생 시 별도 기록
+close: realtime?.price ?? stock.close,
+change: realtime?.change ?? stock.change,
+change_rate: realtime?.change_rate ?? stock.change_rate
 
 ---
 
-9. 개발 시 반드시 지킬 원칙
+6. 현재 확인된 문제
 
-1. 정상 작동하는 기존 수집 코드를 무리하게 변경하지 않는다.
-2. 기존 데이터 파일을 임의로 삭제하지 않는다.
-3. 신규 기능은 기존 기능과 분리해서 개발한다.
-4. 데이터 구조를 먼저 확인한 후 검증 코드를 작성한다.
-5. 종목 수를 특정 숫자로 고정하지 않는다.
-6. API 실패와 실제 데이터 누락을 구분한다.
-7. 실시간 주가와 과거 종가를 혼동하지 않는다.
-8. 검증되지 않은 데이터는 PASS 처리하지 않는다.
-9. GitHub Actions 실행 로그를 기준으로 정상 작동 여부를 판단한다.
+실시간 주가 표시가 아직 정상적으로 확인되지 않았다.
+
+현재 웹사이트에서는 기존 주가가 표시되지만 실시간 주가로 표시되지 않는 문제가 남아 있다.
+
+HTML 코드에는 실시간 가격 우선 적용 로직이 구현되어 있다.
+
+따라서 다음 항목을 추가 확인해야 한다.
+
+1. GitHub Pages에서 "data/realtime_prices.json"에 정상 접근하는지
+2. 브라우저 Network에서 HTTP 200 응답이 발생하는지
+3. JSON의 stocks 배열이 정상적으로 로드되는지
+4. 실시간 주가 종목코드와 ranking.json 종목코드가 일치하는지
+5. 브라우저 Console에 JavaScript 오류가 발생하는지
+6. GitHub Pages에 최신 HTML이 실제 배포되었는지
+
+현재 가장 중요한 점
+
+GitHub Actions에서 주가 수집이 성공했다는 사실과 웹사이트에서 실시간 주가가 표시된다는 사실은 별개다.
+
+또한 HTML의 60초 자동 새로고침은 이미 저장된 JSON 파일을 다시 읽는 기능이다.
+
+60초마다 새로운 주가를 수집하는 기능은 아니다.
+
+현재 Workflow의 자동 수집은 평일 오후 3시 35분에 한 번 실행되는 구조다.
 
 ---
 
-10. 현재 작업 기준점
+7. 다음 작업 계획
 
-현재 프로젝트는 투자자 데이터 검증 작업을 잠시 중단하고 실시간 주가 수집 기능부터 다시 안정화하는 단계다.
+1단계: 실시간 주가 연결 문제 해결
 
-현재 기준 파일
+브라우저 F12 → Console에서 다음 코드 실행.
 
-- "realtime_price.py"
-- ".github/workflows/realtime-price.yml"
-- "data/ranking.json"
+fetch("./data/realtime_prices.json?t=" + Date.now())
+  .then(r => {
+    console.log("HTTP:", r.status);
+    return r.json();
+  })
+  .then(data => {
+    console.log("수집 종목:", data.stocks.length);
+    console.log("수집 시각:", data.updated_at);
+    console.log("첫 번째 종목:", data.stocks[0]);
+    console.log("실시간 가격:", data.stocks[0]?.price);
+  })
+  .catch(console.error);
 
-현재 목표
+결과를 확인하여 파일 접근 문제인지, 데이터 구조 문제인지, 종목코드 매칭 문제인지 구분한다.
 
-ranking.json에 등록된 국내 주식 종목을 자동으로 추출하여 네이버 실시간 주가를 빠르고 안정적으로 수집하고, 결과를 GitHub 저장소에 자동 반영하는 것.
+2단계: 실시간 주가 표시 정상화
 
-이 기능을 안정화한 다음 투자자 데이터 검증 및 merged.json 분석을 재개한다.
+- 실시간 가격 적용 여부 확인
+- 종목별 가격 매칭 확인
+- 실시간 표시 상태 개선
+- 데이터 수집 시각과 종목별 수집 시각 구분
+- 데이터 연결 실패 시 명확한 오류 표시
+
+3단계: 주가 자동 수집 주기 개선
+
+현재 수집 Workflow는 평일 오후 3시 35분 실행이다.
+
+장중 지속적인 가격 업데이트가 필요하다면 GitHub Actions 실행 주기를 별도로 설계해야 한다.
+
+4단계: 최종 사이트 검증
+
+- 997개 종목 가격 연결 확인
+- 실시간 가격 표시 확인
+- 상승·하락 색상 확인
+- 투자자별 필터 정상 작동 확인
+- 종목 검색 확인
+- 모바일 화면 확인
+- GitHub Pages 최신 배포 확인
+
+---
+
+8. 현재 프로젝트 진행 상태
+
+작업| 상태
+ranking.json 데이터 확보| 완료
+실시간 주가 수집 Python| 완료
+collect.yml 구성| 완료
+최대 동시 요청 8개 설정| 완료
+주가 997개 수집| 완료
+수집 성공률 100%| 완료
+이전 데이터 백업| 완료
+실패 기록 파일 생성| 완료
+검증 Workflow| 완료
+데이터 검증 PASS| 완료
+HTML 실시간 주가 연결 코드| 구현
+웹사이트 실시간 가격 표시| 확인 필요
+장중 자동 수집 주기 개선| 미완료
+
+---
+
+9. 다음 대화에서 이어서 진행할 작업
+
+최우선 작업: 웹사이트에 실시간 주가가 표시되지 않는 문제 해결.
+
+기존에 완성한 투자자 분석 기능과 데이터 수집 기능은 유지한다.
+
+불필요하게 전체 프로젝트를 다시 만들지 않는다.
+
+현재 HTML과 JSON 구조를 기준으로 문제를 찾아 수정한다.
+
+최종 목표는 투자자별 순매수 분석과 실시간 주가가 하나의 웹사이트에서 정상적으로 작동하는 것이다.
