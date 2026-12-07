@@ -1734,10 +1734,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 4928.0,
-    "close": 2595.0,
-    "change": -90.0,
-    "change_rate": -3.35195530726257,
-    "net_amount": 12788160.0
+    "close": 2600.0,
+    "change": -85.0,
+    "change_rate": -3.165735567970205,
+    "net_amount": 12812800.0
   },
   {
     "date": "2026-11-30",
@@ -2994,10 +2994,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 2190.0,
-    "close": 4965.0,
-    "change": -30.0,
-    "change_rate": -0.6006006006006006,
-    "net_amount": 10873350.0
+    "close": 4970.0,
+    "change": -25.0,
+    "change_rate": -0.5005005005005005,
+    "net_amount": 10884300.0
   },
   {
     "date": "2026-11-30",
@@ -4614,10 +4614,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 2058.0,
-    "close": 1039.0,
-    "change": -11.0,
-    "change_rate": -1.0476190476190477,
-    "net_amount": 2138262.0
+    "close": 1041.0,
+    "change": -9.0,
+    "change_rate": -0.8571428571428572,
+    "net_amount": 2142378.0
   },
   {
     "date": "2026-11-30",
@@ -5034,10 +5034,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -798.0,
-    "close": 997.0,
-    "change": 4.0,
-    "change_rate": 0.4028197381671702,
-    "net_amount": -795606.0
+    "close": 998.0,
+    "change": 5.0,
+    "change_rate": 0.5035246727089627,
+    "net_amount": -796404.0
   },
   {
     "date": "2026-11-30",
@@ -6054,10 +6054,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 1056.0,
-    "close": 1243.0,
-    "change": -67.0,
-    "change_rate": -5.114503816793893,
-    "net_amount": 1312608.0
+    "close": 1244.0,
+    "change": -66.0,
+    "change_rate": -5.038167938931298,
+    "net_amount": 1313664.0
   },
   {
     "date": "2026-11-30",
@@ -7854,10 +7854,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 745.0,
-    "close": 1138.0,
-    "change": -18.0,
-    "change_rate": -1.5570934256055362,
-    "net_amount": 847810.0
+    "close": 1150.0,
+    "change": -6.0,
+    "change_rate": -0.5190311418685121,
+    "net_amount": 856750.0
   },
   {
     "date": "2026-11-30",
@@ -9414,10 +9414,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 134855.0,
-    "close": 5650.0,
-    "change": 775.0,
-    "change_rate": 15.897435897435896,
-    "net_amount": 761930750.0
+    "close": 5640.0,
+    "change": 765.0,
+    "change_rate": 15.692307692307692,
+    "net_amount": 760582200.0
   },
   {
     "date": "2026-11-30",
@@ -11574,10 +11574,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -43.0,
-    "close": 5390.0,
-    "change": -70.0,
-    "change_rate": -1.282051282051282,
-    "net_amount": -231770.0
+    "close": 5400.0,
+    "change": -60.0,
+    "change_rate": -1.098901098901099,
+    "net_amount": -232200.0
   },
   {
     "date": "2026-11-30",
@@ -14934,10 +14934,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 2402.0,
-    "close": 11590.0,
-    "change": -160.0,
-    "change_rate": -1.3617021276595744,
-    "net_amount": 27839180.0
+    "close": 11600.0,
+    "change": -150.0,
+    "change_rate": -1.276595744680851,
+    "net_amount": 27863200.0
   },
   {
     "date": "2026-11-30",
@@ -15954,10 +15954,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 586.0,
-    "close": 1127.0,
-    "change": -6.0,
-    "change_rate": -0.529567519858782,
-    "net_amount": 660422.0
+    "close": 1128.0,
+    "change": -5.0,
+    "change_rate": -0.44130626654898497,
+    "net_amount": 661008.0
   },
   {
     "date": "2026-11-30",
@@ -19614,10 +19614,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 3057.0,
-    "close": 2945.0,
-    "change": 5.0,
-    "change_rate": 0.17006802721088435,
-    "net_amount": 9002865.0
+    "close": 2975.0,
+    "change": 35.0,
+    "change_rate": 1.1904761904761905,
+    "net_amount": 9094575.0
   },
   {
     "date": "2026-11-30",
@@ -25914,10 +25914,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 3221.0,
-    "close": 1529.0,
-    "change": -15.0,
-    "change_rate": -0.9715025906735751,
-    "net_amount": 4924909.0
+    "close": 1530.0,
+    "change": -14.0,
+    "change_rate": -0.9067357512953367,
+    "net_amount": 4928130.0
   },
   {
     "date": "2026-11-30",
@@ -26454,10 +26454,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 109751.0,
-    "close": 7810.0,
-    "change": 1040.0,
-    "change_rate": 15.36189069423929,
-    "net_amount": 857155310.0
+    "close": 7840.0,
+    "change": 1070.0,
+    "change_rate": 15.805022156573118,
+    "net_amount": 860447840.0
   },
   {
     "date": "2026-11-30",
@@ -34374,10 +34374,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -1500.0,
-    "close": 2855.0,
-    "change": -90.0,
-    "change_rate": -3.0560271646859083,
-    "net_amount": -4282500.0
+    "close": 2850.0,
+    "change": -95.0,
+    "change_rate": -3.225806451612903,
+    "net_amount": -4275000.0
   },
   {
     "date": "2026-11-30",
@@ -39834,10 +39834,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -16268.0,
-    "close": 5300.0,
-    "change": -330.0,
-    "change_rate": -5.86145648312611,
-    "net_amount": -86220400.0
+    "close": 5280.0,
+    "change": -350.0,
+    "change_rate": -6.216696269982238,
+    "net_amount": -85895040.0
   },
   {
     "date": "2026-11-30",
@@ -40134,10 +40134,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -8355.0,
-    "close": 1903.0,
-    "change": -152.0,
-    "change_rate": -7.3965936739659375,
-    "net_amount": -15899565.0
+    "close": 1902.0,
+    "change": -153.0,
+    "change_rate": -7.445255474452554,
+    "net_amount": -15891210.0
   },
   {
     "date": "2026-11-30",
@@ -40314,10 +40314,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 101758.0,
-    "close": 36200.0,
-    "change": -2500.0,
-    "change_rate": -6.459948320413436,
-    "net_amount": 3683639600.0
+    "close": 36250.0,
+    "change": -2450.0,
+    "change_rate": -6.330749354005167,
+    "net_amount": 3688727500.0
   },
   {
     "date": "2026-11-30",
@@ -41034,10 +41034,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 69.0,
-    "close": 3145.0,
-    "change": -50.0,
-    "change_rate": -1.5649452269170578,
-    "net_amount": 217005.0
+    "close": 3165.0,
+    "change": -30.0,
+    "change_rate": -0.9389671361502347,
+    "net_amount": 218385.0
   },
   {
     "date": "2026-11-30",
@@ -41934,10 +41934,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 5063.0,
-    "close": 2925.0,
-    "change": -90.0,
-    "change_rate": -2.9850746268656714,
-    "net_amount": 14809275.0
+    "close": 2930.0,
+    "change": -85.0,
+    "change_rate": -2.8192371475953566,
+    "net_amount": 14834590.0
   },
   {
     "date": "2026-11-30",
@@ -42234,10 +42234,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 215.0,
-    "close": 8050.0,
-    "change": 170.0,
-    "change_rate": 2.1573604060913705,
-    "net_amount": 1730750.0
+    "close": 8060.0,
+    "change": 180.0,
+    "change_rate": 2.284263959390863,
+    "net_amount": 1732900.0
   },
   {
     "date": "2026-11-30",
@@ -46434,10 +46434,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 838.0,
-    "close": 1306.0,
-    "change": -14.0,
-    "change_rate": -1.0606060606060608,
-    "net_amount": 1094428.0
+    "close": 1307.0,
+    "change": -13.0,
+    "change_rate": -0.9848484848484848,
+    "net_amount": 1095266.0
   },
   {
     "date": "2026-11-30",
@@ -46614,10 +46614,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -3154.0,
-    "close": 7570.0,
-    "change": -180.0,
-    "change_rate": -2.3225806451612905,
-    "net_amount": -23875780.0
+    "close": 7560.0,
+    "change": -190.0,
+    "change_rate": -2.4516129032258065,
+    "net_amount": -23844240.0
   },
   {
     "date": "2026-11-30",
@@ -47814,10 +47814,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -6131.0,
-    "close": 10050.0,
-    "change": -300.0,
-    "change_rate": -2.898550724637681,
-    "net_amount": -61616550.0
+    "close": 10070.0,
+    "change": -280.0,
+    "change_rate": -2.7053140096618358,
+    "net_amount": -61739170.0
   },
   {
     "date": "2026-11-30",
@@ -52074,10 +52074,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -12183.0,
-    "close": 961.0,
-    "change": -9.0,
-    "change_rate": -0.9278350515463918,
-    "net_amount": -11707863.0
+    "close": 960.0,
+    "change": -10.0,
+    "change_rate": -1.0309278350515463,
+    "net_amount": -11695680.0
   },
   {
     "date": "2026-11-30",
@@ -55974,10 +55974,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 1033.0,
-    "close": 1530.0,
-    "change": -132.0,
-    "change_rate": -7.9422382671480145,
-    "net_amount": 1580490.0
+    "close": 1526.0,
+    "change": -136.0,
+    "change_rate": -8.182912154031289,
+    "net_amount": 1576358.0
   },
   {
     "date": "2026-11-30",
@@ -61194,10 +61194,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -5178.0,
-    "close": 3015.0,
-    "change": -245.0,
-    "change_rate": -7.515337423312883,
-    "net_amount": -15611670.0
+    "close": 3005.0,
+    "change": -255.0,
+    "change_rate": -7.822085889570553,
+    "net_amount": -15559890.0
   },
   {
     "date": "2026-11-30",
@@ -62094,10 +62094,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 2918.0,
-    "close": 1585.0,
-    "change": 13.0,
-    "change_rate": 0.826972010178117,
-    "net_amount": 4625030.0
+    "close": 1586.0,
+    "change": 14.0,
+    "change_rate": 0.8905852417302799,
+    "net_amount": 4627948.0
   },
   {
     "date": "2026-11-30",
@@ -62154,10 +62154,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 53020.0,
-    "close": 16310.0,
-    "change": -1390.0,
-    "change_rate": -7.853107344632769,
-    "net_amount": 864756200.0
+    "close": 16320.0,
+    "change": -1380.0,
+    "change_rate": -7.796610169491526,
+    "net_amount": 865286400.0
   },
   {
     "date": "2026-11-30",
@@ -63354,10 +63354,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -73075.0,
-    "close": 10160.0,
-    "change": -400.0,
-    "change_rate": -3.787878787878788,
-    "net_amount": -742442000.0
+    "close": 10150.0,
+    "change": -410.0,
+    "change_rate": -3.882575757575758,
+    "net_amount": -741711250.0
   },
   {
     "date": "2026-11-30",
@@ -64794,10 +64794,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 5086.0,
-    "close": 6340.0,
-    "change": -60.0,
-    "change_rate": -0.9375,
-    "net_amount": 32245240.0
+    "close": 6350.0,
+    "change": -50.0,
+    "change_rate": -0.78125,
+    "net_amount": 32296100.0
   },
   {
     "date": "2026-11-30",
@@ -67554,10 +67554,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -1683.0,
-    "close": 6890.0,
-    "change": -160.0,
-    "change_rate": -2.269503546099291,
-    "net_amount": -11595870.0
+    "close": 6920.0,
+    "change": -130.0,
+    "change_rate": -1.8439716312056738,
+    "net_amount": -11646360.0
   },
   {
     "date": "2026-11-30",
@@ -70674,10 +70674,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 7454.0,
-    "close": 7610.0,
-    "change": -560.0,
-    "change_rate": -6.854345165238677,
-    "net_amount": 56724940.0
+    "close": 7600.0,
+    "change": -570.0,
+    "change_rate": -6.976744186046512,
+    "net_amount": 56650400.0
   },
   {
     "date": "2026-11-30",
@@ -71214,10 +71214,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -23.0,
-    "close": 3650.0,
-    "change": 25.0,
-    "change_rate": 0.6896551724137931,
-    "net_amount": -83950.0
+    "close": 3655.0,
+    "change": 30.0,
+    "change_rate": 0.8275862068965517,
+    "net_amount": -84065.0
   },
   {
     "date": "2026-11-30",
@@ -72114,10 +72114,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -6476.0,
-    "close": 2095.0,
-    "change": 30.0,
-    "change_rate": 1.4527845036319613,
-    "net_amount": -13567220.0
+    "close": 2100.0,
+    "change": 35.0,
+    "change_rate": 1.694915254237288,
+    "net_amount": -13599600.0
   },
   {
     "date": "2026-11-30",
@@ -72834,10 +72834,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 987.0,
-    "close": 6230.0,
-    "change": -70.0,
-    "change_rate": -1.1111111111111112,
-    "net_amount": 6149010.0
+    "close": 6240.0,
+    "change": -60.0,
+    "change_rate": -0.9523809523809524,
+    "net_amount": 6158880.0
   },
   {
     "date": "2026-11-30",
@@ -72954,10 +72954,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 459.0,
-    "close": 1627.0,
-    "change": 37.0,
-    "change_rate": 2.3270440251572326,
-    "net_amount": 746793.0
+    "close": 1628.0,
+    "change": 38.0,
+    "change_rate": 2.3899371069182394,
+    "net_amount": 747252.0
   },
   {
     "date": "2026-11-30",
@@ -74754,10 +74754,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -315.0,
-    "close": 5950.0,
-    "change": -30.0,
-    "change_rate": -0.5016722408026756,
-    "net_amount": -1874250.0
+    "close": 5910.0,
+    "change": -70.0,
+    "change_rate": -1.1705685618729096,
+    "net_amount": -1861650.0
   },
   {
     "date": "2026-11-30",
@@ -75774,10 +75774,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 12383.0,
-    "close": 2505.0,
-    "change": 35.0,
-    "change_rate": 1.417004048582996,
-    "net_amount": 31019415.0
+    "close": 2500.0,
+    "change": 30.0,
+    "change_rate": 1.214574898785425,
+    "net_amount": 30957500.0
   },
   {
     "date": "2026-11-30",
@@ -80574,10 +80574,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 261.0,
-    "close": 9330.0,
-    "change": -170.0,
-    "change_rate": -1.789473684210526,
-    "net_amount": 2435130.0
+    "close": 9340.0,
+    "change": -160.0,
+    "change_rate": -1.6842105263157894,
+    "net_amount": 2437740.0
   },
   {
     "date": "2026-11-30",
@@ -81654,10 +81654,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 10424.0,
-    "close": 3835.0,
-    "change": -185.0,
-    "change_rate": -4.601990049751244,
-    "net_amount": 39976040.0
+    "close": 3815.0,
+    "change": -205.0,
+    "change_rate": -5.099502487562189,
+    "net_amount": 39767560.0
   },
   {
     "date": "2026-11-30",
@@ -82074,10 +82074,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -26961.0,
-    "close": 15080.0,
-    "change": -120.0,
-    "change_rate": -0.7894736842105263,
-    "net_amount": -406571880.0
+    "close": 15070.0,
+    "change": -130.0,
+    "change_rate": -0.855263157894737,
+    "net_amount": -406302270.0
   },
   {
     "date": "2026-11-30",
@@ -84294,10 +84294,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -8375.0,
-    "close": 1729.0,
-    "change": -6.0,
-    "change_rate": -0.345821325648415,
-    "net_amount": -14480375.0
+    "close": 1736.0,
+    "change": 1.0,
+    "change_rate": 0.05763688760806917,
+    "net_amount": -14539000.0
   },
   {
     "date": "2026-11-30",
@@ -86874,10 +86874,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 4099.0,
-    "close": 7230.0,
-    "change": -530.0,
-    "change_rate": -6.829896907216495,
-    "net_amount": 29635770.0
+    "close": 7240.0,
+    "change": -520.0,
+    "change_rate": -6.701030927835052,
+    "net_amount": 29676760.0
   },
   {
     "date": "2026-11-30",
@@ -87594,10 +87594,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -11529.0,
-    "close": 1441.0,
-    "change": -9.0,
-    "change_rate": -0.6206896551724138,
-    "net_amount": -16613289.0
+    "close": 1459.0,
+    "change": 9.0,
+    "change_rate": 0.6206896551724138,
+    "net_amount": -16820811.0
   },
   {
     "date": "2026-11-30",
@@ -93654,10 +93654,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 62.0,
-    "close": 6270.0,
-    "change": 150.0,
-    "change_rate": 2.450980392156863,
-    "net_amount": 388740.0
+    "close": 6280.0,
+    "change": 160.0,
+    "change_rate": 2.6143790849673203,
+    "net_amount": 389360.0
   },
   {
     "date": "2026-11-30",
@@ -95034,10 +95034,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": -2269.0,
-    "close": 2190.0,
-    "change": -85.0,
-    "change_rate": -3.7362637362637363,
-    "net_amount": -4969110.0
+    "close": 2195.0,
+    "change": -80.0,
+    "change_rate": -3.5164835164835164,
+    "net_amount": -4980455.0
   },
   {
     "date": "2026-11-30",
@@ -97434,10 +97434,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 2593.0,
-    "close": 2150.0,
-    "change": -35.0,
-    "change_rate": -1.6018306636155606,
-    "net_amount": 5574950.0
+    "close": 2155.0,
+    "change": -30.0,
+    "change_rate": -1.3729977116704806,
+    "net_amount": 5587915.0
   },
   {
     "date": "2026-11-30",
@@ -98394,10 +98394,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 25443.0,
-    "close": 16990.0,
-    "change": -260.0,
-    "change_rate": -1.5072463768115942,
-    "net_amount": 432276570.0
+    "close": 17020.0,
+    "change": -230.0,
+    "change_rate": -1.3333333333333335,
+    "net_amount": 433039860.0
   },
   {
     "date": "2026-11-30",
@@ -103074,10 +103074,10 @@
     "market": "KOSDAQ",
     "investor": "개인",
     "net_quantity": 51805.0,
-    "close": 4950.0,
-    "change": -470.0,
-    "change_rate": -8.671586715867159,
-    "net_amount": 256434750.0
+    "close": 4955.0,
+    "change": -465.0,
+    "change_rate": -8.579335793357934,
+    "net_amount": 256693775.0
   },
   {
     "date": "2026-11-30",
@@ -107694,9 +107694,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2595.0,
-    "change": -90.0,
-    "change_rate": -3.35195530726257,
+    "close": 2600.0,
+    "change": -85.0,
+    "change_rate": -3.165735567970205,
     "net_amount": 0.0
   },
   {
@@ -108954,10 +108954,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 176.0,
-    "close": 4965.0,
-    "change": -30.0,
-    "change_rate": -0.6006006006006006,
-    "net_amount": 873840.0
+    "close": 4970.0,
+    "change": -25.0,
+    "change_rate": -0.5005005005005005,
+    "net_amount": 874720.0
   },
   {
     "date": "2026-11-30",
@@ -110574,9 +110574,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1039.0,
-    "change": -11.0,
-    "change_rate": -1.0476190476190477,
+    "close": 1041.0,
+    "change": -9.0,
+    "change_rate": -0.8571428571428572,
     "net_amount": 0.0
   },
   {
@@ -110994,9 +110994,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 997.0,
-    "change": 4.0,
-    "change_rate": 0.4028197381671702,
+    "close": 998.0,
+    "change": 5.0,
+    "change_rate": 0.5035246727089627,
     "net_amount": 0.0
   },
   {
@@ -112014,9 +112014,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1243.0,
-    "change": -67.0,
-    "change_rate": -5.114503816793893,
+    "close": 1244.0,
+    "change": -66.0,
+    "change_rate": -5.038167938931298,
     "net_amount": 0.0
   },
   {
@@ -113814,9 +113814,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1138.0,
-    "change": -18.0,
-    "change_rate": -1.5570934256055362,
+    "close": 1150.0,
+    "change": -6.0,
+    "change_rate": -0.5190311418685121,
     "net_amount": 0.0
   },
   {
@@ -115374,9 +115374,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 5650.0,
-    "change": 775.0,
-    "change_rate": 15.897435897435896,
+    "close": 5640.0,
+    "change": 765.0,
+    "change_rate": 15.692307692307692,
     "net_amount": 0.0
   },
   {
@@ -117534,9 +117534,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 5390.0,
-    "change": -70.0,
-    "change_rate": -1.282051282051282,
+    "close": 5400.0,
+    "change": -60.0,
+    "change_rate": -1.098901098901099,
     "net_amount": 0.0
   },
   {
@@ -120894,10 +120894,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 2.0,
-    "close": 11590.0,
-    "change": -160.0,
-    "change_rate": -1.3617021276595744,
-    "net_amount": 23180.0
+    "close": 11600.0,
+    "change": -150.0,
+    "change_rate": -1.276595744680851,
+    "net_amount": 23200.0
   },
   {
     "date": "2026-11-30",
@@ -121914,9 +121914,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1127.0,
-    "change": -6.0,
-    "change_rate": -0.529567519858782,
+    "close": 1128.0,
+    "change": -5.0,
+    "change_rate": -0.44130626654898497,
     "net_amount": 0.0
   },
   {
@@ -125574,9 +125574,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2945.0,
-    "change": 5.0,
-    "change_rate": 0.17006802721088435,
+    "close": 2975.0,
+    "change": 35.0,
+    "change_rate": 1.1904761904761905,
     "net_amount": 0.0
   },
   {
@@ -131874,9 +131874,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1529.0,
-    "change": -15.0,
-    "change_rate": -0.9715025906735751,
+    "close": 1530.0,
+    "change": -14.0,
+    "change_rate": -0.9067357512953367,
     "net_amount": 0.0
   },
   {
@@ -132414,10 +132414,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -11719.0,
-    "close": 7810.0,
-    "change": 1040.0,
-    "change_rate": 15.36189069423929,
-    "net_amount": -91525390.0
+    "close": 7840.0,
+    "change": 1070.0,
+    "change_rate": 15.805022156573118,
+    "net_amount": -91876960.0
   },
   {
     "date": "2026-11-30",
@@ -140334,9 +140334,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2855.0,
-    "change": -90.0,
-    "change_rate": -3.0560271646859083,
+    "close": 2850.0,
+    "change": -95.0,
+    "change_rate": -3.225806451612903,
     "net_amount": 0.0
   },
   {
@@ -145794,10 +145794,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -69.0,
-    "close": 5300.0,
-    "change": -330.0,
-    "change_rate": -5.86145648312611,
-    "net_amount": -365700.0
+    "close": 5280.0,
+    "change": -350.0,
+    "change_rate": -6.216696269982238,
+    "net_amount": -364320.0
   },
   {
     "date": "2026-11-30",
@@ -146094,9 +146094,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1903.0,
-    "change": -152.0,
-    "change_rate": -7.3965936739659375,
+    "close": 1902.0,
+    "change": -153.0,
+    "change_rate": -7.445255474452554,
     "net_amount": 0.0
   },
   {
@@ -146274,10 +146274,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -47046.0,
-    "close": 36200.0,
-    "change": -2500.0,
-    "change_rate": -6.459948320413436,
-    "net_amount": -1703065200.0
+    "close": 36250.0,
+    "change": -2450.0,
+    "change_rate": -6.330749354005167,
+    "net_amount": -1705417500.0
   },
   {
     "date": "2026-11-30",
@@ -146994,9 +146994,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 3145.0,
-    "change": -50.0,
-    "change_rate": -1.5649452269170578,
+    "close": 3165.0,
+    "change": -30.0,
+    "change_rate": -0.9389671361502347,
     "net_amount": 0.0
   },
   {
@@ -147894,9 +147894,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2925.0,
-    "change": -90.0,
-    "change_rate": -2.9850746268656714,
+    "close": 2930.0,
+    "change": -85.0,
+    "change_rate": -2.8192371475953566,
     "net_amount": 0.0
   },
   {
@@ -148194,10 +148194,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 802.0,
-    "close": 8050.0,
-    "change": 170.0,
-    "change_rate": 2.1573604060913705,
-    "net_amount": 6456100.0
+    "close": 8060.0,
+    "change": 180.0,
+    "change_rate": 2.284263959390863,
+    "net_amount": 6464120.0
   },
   {
     "date": "2026-11-30",
@@ -152394,9 +152394,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1306.0,
-    "change": -14.0,
-    "change_rate": -1.0606060606060608,
+    "close": 1307.0,
+    "change": -13.0,
+    "change_rate": -0.9848484848484848,
     "net_amount": 0.0
   },
   {
@@ -152574,10 +152574,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 4998.0,
-    "close": 7570.0,
-    "change": -180.0,
-    "change_rate": -2.3225806451612905,
-    "net_amount": 37834860.0
+    "close": 7560.0,
+    "change": -190.0,
+    "change_rate": -2.4516129032258065,
+    "net_amount": 37784880.0
   },
   {
     "date": "2026-11-30",
@@ -153774,9 +153774,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 10050.0,
-    "change": -300.0,
-    "change_rate": -2.898550724637681,
+    "close": 10070.0,
+    "change": -280.0,
+    "change_rate": -2.7053140096618358,
     "net_amount": 0.0
   },
   {
@@ -158034,10 +158034,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 1.0,
-    "close": 961.0,
-    "change": -9.0,
-    "change_rate": -0.9278350515463918,
-    "net_amount": 961.0
+    "close": 960.0,
+    "change": -10.0,
+    "change_rate": -1.0309278350515463,
+    "net_amount": 960.0
   },
   {
     "date": "2026-11-30",
@@ -161934,9 +161934,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1530.0,
-    "change": -132.0,
-    "change_rate": -7.9422382671480145,
+    "close": 1526.0,
+    "change": -136.0,
+    "change_rate": -8.182912154031289,
     "net_amount": 0.0
   },
   {
@@ -167154,9 +167154,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 3015.0,
-    "change": -245.0,
-    "change_rate": -7.515337423312883,
+    "close": 3005.0,
+    "change": -255.0,
+    "change_rate": -7.822085889570553,
     "net_amount": 0.0
   },
   {
@@ -168054,9 +168054,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1585.0,
-    "change": 13.0,
-    "change_rate": 0.826972010178117,
+    "close": 1586.0,
+    "change": 14.0,
+    "change_rate": 0.8905852417302799,
     "net_amount": 0.0
   },
   {
@@ -168114,10 +168114,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -24746.0,
-    "close": 16310.0,
-    "change": -1390.0,
-    "change_rate": -7.853107344632769,
-    "net_amount": -403607260.0
+    "close": 16320.0,
+    "change": -1380.0,
+    "change_rate": -7.796610169491526,
+    "net_amount": -403854720.0
   },
   {
     "date": "2026-11-30",
@@ -169314,10 +169314,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 43509.0,
-    "close": 10160.0,
-    "change": -400.0,
-    "change_rate": -3.787878787878788,
-    "net_amount": 442051440.0
+    "close": 10150.0,
+    "change": -410.0,
+    "change_rate": -3.882575757575758,
+    "net_amount": 441616350.0
   },
   {
     "date": "2026-11-30",
@@ -170754,10 +170754,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -6189.0,
-    "close": 6340.0,
-    "change": -60.0,
-    "change_rate": -0.9375,
-    "net_amount": -39238260.0
+    "close": 6350.0,
+    "change": -50.0,
+    "change_rate": -0.78125,
+    "net_amount": -39300150.0
   },
   {
     "date": "2026-11-30",
@@ -173514,10 +173514,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 31.0,
-    "close": 6890.0,
-    "change": -160.0,
-    "change_rate": -2.269503546099291,
-    "net_amount": 213590.0
+    "close": 6920.0,
+    "change": -130.0,
+    "change_rate": -1.8439716312056738,
+    "net_amount": 214520.0
   },
   {
     "date": "2026-11-30",
@@ -176634,10 +176634,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 3.0,
-    "close": 7610.0,
-    "change": -560.0,
-    "change_rate": -6.854345165238677,
-    "net_amount": 22830.0
+    "close": 7600.0,
+    "change": -570.0,
+    "change_rate": -6.976744186046512,
+    "net_amount": 22800.0
   },
   {
     "date": "2026-11-30",
@@ -177174,10 +177174,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 1.0,
-    "close": 3650.0,
-    "change": 25.0,
-    "change_rate": 0.6896551724137931,
-    "net_amount": 3650.0
+    "close": 3655.0,
+    "change": 30.0,
+    "change_rate": 0.8275862068965517,
+    "net_amount": 3655.0
   },
   {
     "date": "2026-11-30",
@@ -178074,9 +178074,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2095.0,
-    "change": 30.0,
-    "change_rate": 1.4527845036319613,
+    "close": 2100.0,
+    "change": 35.0,
+    "change_rate": 1.694915254237288,
     "net_amount": 0.0
   },
   {
@@ -178794,10 +178794,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 1.0,
-    "close": 6230.0,
-    "change": -70.0,
-    "change_rate": -1.1111111111111112,
-    "net_amount": 6230.0
+    "close": 6240.0,
+    "change": -60.0,
+    "change_rate": -0.9523809523809524,
+    "net_amount": 6240.0
   },
   {
     "date": "2026-11-30",
@@ -178914,9 +178914,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1627.0,
-    "change": 37.0,
-    "change_rate": 2.3270440251572326,
+    "close": 1628.0,
+    "change": 38.0,
+    "change_rate": 2.3899371069182394,
     "net_amount": 0.0
   },
   {
@@ -180714,9 +180714,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 5950.0,
-    "change": -30.0,
-    "change_rate": -0.5016722408026756,
+    "close": 5910.0,
+    "change": -70.0,
+    "change_rate": -1.1705685618729096,
     "net_amount": 0.0
   },
   {
@@ -181734,10 +181734,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -599.0,
-    "close": 2505.0,
-    "change": 35.0,
-    "change_rate": 1.417004048582996,
-    "net_amount": -1500495.0
+    "close": 2500.0,
+    "change": 30.0,
+    "change_rate": 1.214574898785425,
+    "net_amount": -1497500.0
   },
   {
     "date": "2026-11-30",
@@ -186534,10 +186534,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 936.0,
-    "close": 9330.0,
-    "change": -170.0,
-    "change_rate": -1.789473684210526,
-    "net_amount": 8732880.0
+    "close": 9340.0,
+    "change": -160.0,
+    "change_rate": -1.6842105263157894,
+    "net_amount": 8742240.0
   },
   {
     "date": "2026-11-30",
@@ -187614,10 +187614,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 5920.0,
-    "close": 3835.0,
-    "change": -185.0,
-    "change_rate": -4.601990049751244,
-    "net_amount": 22703200.0
+    "close": 3815.0,
+    "change": -205.0,
+    "change_rate": -5.099502487562189,
+    "net_amount": 22584800.0
   },
   {
     "date": "2026-11-30",
@@ -188034,10 +188034,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -14326.0,
-    "close": 15080.0,
-    "change": -120.0,
-    "change_rate": -0.7894736842105263,
-    "net_amount": -216036080.0
+    "close": 15070.0,
+    "change": -130.0,
+    "change_rate": -0.855263157894737,
+    "net_amount": -215892820.0
   },
   {
     "date": "2026-11-30",
@@ -190254,9 +190254,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 1729.0,
-    "change": -6.0,
-    "change_rate": -0.345821325648415,
+    "close": 1736.0,
+    "change": 1.0,
+    "change_rate": 0.05763688760806917,
     "net_amount": 0.0
   },
   {
@@ -192834,10 +192834,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 84.0,
-    "close": 7230.0,
-    "change": -530.0,
-    "change_rate": -6.829896907216495,
-    "net_amount": 607320.0
+    "close": 7240.0,
+    "change": -520.0,
+    "change_rate": -6.701030927835052,
+    "net_amount": 608160.0
   },
   {
     "date": "2026-11-30",
@@ -193554,10 +193554,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 6025.0,
-    "close": 1441.0,
-    "change": -9.0,
-    "change_rate": -0.6206896551724138,
-    "net_amount": 8682025.0
+    "close": 1459.0,
+    "change": 9.0,
+    "change_rate": 0.6206896551724138,
+    "net_amount": 8790475.0
   },
   {
     "date": "2026-11-30",
@@ -199614,10 +199614,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 3160.0,
-    "close": 6270.0,
-    "change": 150.0,
-    "change_rate": 2.450980392156863,
-    "net_amount": 19813200.0
+    "close": 6280.0,
+    "change": 160.0,
+    "change_rate": 2.6143790849673203,
+    "net_amount": 19844800.0
   },
   {
     "date": "2026-11-30",
@@ -200994,9 +200994,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2190.0,
-    "change": -85.0,
-    "change_rate": -3.7362637362637363,
+    "close": 2195.0,
+    "change": -80.0,
+    "change_rate": -3.5164835164835164,
     "net_amount": 0.0
   },
   {
@@ -203394,9 +203394,9 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": 0.0,
-    "close": 2150.0,
-    "change": -35.0,
-    "change_rate": -1.6018306636155606,
+    "close": 2155.0,
+    "change": -30.0,
+    "change_rate": -1.3729977116704806,
     "net_amount": 0.0
   },
   {
@@ -204354,10 +204354,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -22963.0,
-    "close": 16990.0,
-    "change": -260.0,
-    "change_rate": -1.5072463768115942,
-    "net_amount": -390141370.0
+    "close": 17020.0,
+    "change": -230.0,
+    "change_rate": -1.3333333333333335,
+    "net_amount": -390830260.0
   },
   {
     "date": "2026-11-30",
@@ -209034,10 +209034,10 @@
     "market": "KOSDAQ",
     "investor": "기관",
     "net_quantity": -394.0,
-    "close": 4950.0,
-    "change": -470.0,
-    "change_rate": -8.671586715867159,
-    "net_amount": -1950300.0
+    "close": 4955.0,
+    "change": -465.0,
+    "change_rate": -8.579335793357934,
+    "net_amount": -1952270.0
   },
   {
     "date": "2026-11-30",
@@ -213654,10 +213654,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -4928.0,
-    "close": 2595.0,
-    "change": -90.0,
-    "change_rate": -3.35195530726257,
-    "net_amount": -12788160.0
+    "close": 2600.0,
+    "change": -85.0,
+    "change_rate": -3.165735567970205,
+    "net_amount": -12812800.0
   },
   {
     "date": "2026-11-30",
@@ -214914,10 +214914,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2966.0,
-    "close": 4965.0,
-    "change": -30.0,
-    "change_rate": -0.6006006006006006,
-    "net_amount": -14726190.0
+    "close": 4970.0,
+    "change": -25.0,
+    "change_rate": -0.5005005005005005,
+    "net_amount": -14741020.0
   },
   {
     "date": "2026-11-30",
@@ -216534,10 +216534,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2058.0,
-    "close": 1039.0,
-    "change": -11.0,
-    "change_rate": -1.0476190476190477,
-    "net_amount": -2138262.0
+    "close": 1041.0,
+    "change": -9.0,
+    "change_rate": -0.8571428571428572,
+    "net_amount": -2142378.0
   },
   {
     "date": "2026-11-30",
@@ -216954,10 +216954,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2552.0,
-    "close": 997.0,
-    "change": 4.0,
-    "change_rate": 0.4028197381671702,
-    "net_amount": -2544344.0
+    "close": 998.0,
+    "change": 5.0,
+    "change_rate": 0.5035246727089627,
+    "net_amount": -2546896.0
   },
   {
     "date": "2026-11-30",
@@ -217974,10 +217974,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -1056.0,
-    "close": 1243.0,
-    "change": -67.0,
-    "change_rate": -5.114503816793893,
-    "net_amount": -1312608.0
+    "close": 1244.0,
+    "change": -66.0,
+    "change_rate": -5.038167938931298,
+    "net_amount": -1313664.0
   },
   {
     "date": "2026-11-30",
@@ -219774,10 +219774,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -745.0,
-    "close": 1138.0,
-    "change": -18.0,
-    "change_rate": -1.5570934256055362,
-    "net_amount": -847810.0
+    "close": 1150.0,
+    "change": -6.0,
+    "change_rate": -0.5190311418685121,
+    "net_amount": -856750.0
   },
   {
     "date": "2026-11-30",
@@ -221334,10 +221334,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -134855.0,
-    "close": 5650.0,
-    "change": 775.0,
-    "change_rate": 15.897435897435896,
-    "net_amount": -761930750.0
+    "close": 5640.0,
+    "change": 765.0,
+    "change_rate": 15.692307692307692,
+    "net_amount": -760582200.0
   },
   {
     "date": "2026-11-30",
@@ -223494,10 +223494,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 43.0,
-    "close": 5390.0,
-    "change": -70.0,
-    "change_rate": -1.282051282051282,
-    "net_amount": 231770.0
+    "close": 5400.0,
+    "change": -60.0,
+    "change_rate": -1.098901098901099,
+    "net_amount": 232200.0
   },
   {
     "date": "2026-11-30",
@@ -226854,10 +226854,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2404.0,
-    "close": 11590.0,
-    "change": -160.0,
-    "change_rate": -1.3617021276595744,
-    "net_amount": -27862360.0
+    "close": 11600.0,
+    "change": -150.0,
+    "change_rate": -1.276595744680851,
+    "net_amount": -27886400.0
   },
   {
     "date": "2026-11-30",
@@ -227874,10 +227874,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -617.0,
-    "close": 1127.0,
-    "change": -6.0,
-    "change_rate": -0.529567519858782,
-    "net_amount": -695359.0
+    "close": 1128.0,
+    "change": -5.0,
+    "change_rate": -0.44130626654898497,
+    "net_amount": -695976.0
   },
   {
     "date": "2026-11-30",
@@ -231534,10 +231534,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -3057.0,
-    "close": 2945.0,
-    "change": 5.0,
-    "change_rate": 0.17006802721088435,
-    "net_amount": -9002865.0
+    "close": 2975.0,
+    "change": 35.0,
+    "change_rate": 1.1904761904761905,
+    "net_amount": -9094575.0
   },
   {
     "date": "2026-11-30",
@@ -237834,10 +237834,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -3211.0,
-    "close": 1529.0,
-    "change": -15.0,
-    "change_rate": -0.9715025906735751,
-    "net_amount": -4909619.0
+    "close": 1530.0,
+    "change": -14.0,
+    "change_rate": -0.9067357512953367,
+    "net_amount": -4912830.0
   },
   {
     "date": "2026-11-30",
@@ -238374,10 +238374,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -52735.0,
-    "close": 7810.0,
-    "change": 1040.0,
-    "change_rate": 15.36189069423929,
-    "net_amount": -411860350.0
+    "close": 7840.0,
+    "change": 1070.0,
+    "change_rate": 15.805022156573118,
+    "net_amount": -413442400.0
   },
   {
     "date": "2026-11-30",
@@ -246294,10 +246294,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 1376.0,
-    "close": 2855.0,
-    "change": -90.0,
-    "change_rate": -3.0560271646859083,
-    "net_amount": 3928480.0
+    "close": 2850.0,
+    "change": -95.0,
+    "change_rate": -3.225806451612903,
+    "net_amount": 3921600.0
   },
   {
     "date": "2026-11-30",
@@ -251754,10 +251754,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 2205.0,
-    "close": 5300.0,
-    "change": -330.0,
-    "change_rate": -5.86145648312611,
-    "net_amount": 11686500.0
+    "close": 5280.0,
+    "change": -350.0,
+    "change_rate": -6.216696269982238,
+    "net_amount": 11642400.0
   },
   {
     "date": "2026-11-30",
@@ -252054,10 +252054,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 8355.0,
-    "close": 1903.0,
-    "change": -152.0,
-    "change_rate": -7.3965936739659375,
-    "net_amount": 15899565.0
+    "close": 1902.0,
+    "change": -153.0,
+    "change_rate": -7.445255474452554,
+    "net_amount": 15891210.0
   },
   {
     "date": "2026-11-30",
@@ -252234,10 +252234,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -55787.0,
-    "close": 36200.0,
-    "change": -2500.0,
-    "change_rate": -6.459948320413436,
-    "net_amount": -2019489400.0
+    "close": 36250.0,
+    "change": -2450.0,
+    "change_rate": -6.330749354005167,
+    "net_amount": -2022278750.0
   },
   {
     "date": "2026-11-30",
@@ -252954,10 +252954,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -164.0,
-    "close": 3145.0,
-    "change": -50.0,
-    "change_rate": -1.5649452269170578,
-    "net_amount": -515780.0
+    "close": 3165.0,
+    "change": -30.0,
+    "change_rate": -0.9389671361502347,
+    "net_amount": -519060.0
   },
   {
     "date": "2026-11-30",
@@ -253854,10 +253854,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -5063.0,
-    "close": 2925.0,
-    "change": -90.0,
-    "change_rate": -2.9850746268656714,
-    "net_amount": -14809275.0
+    "close": 2930.0,
+    "change": -85.0,
+    "change_rate": -2.8192371475953566,
+    "net_amount": -14834590.0
   },
   {
     "date": "2026-11-30",
@@ -254154,10 +254154,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -1017.0,
-    "close": 8050.0,
-    "change": 170.0,
-    "change_rate": 2.1573604060913705,
-    "net_amount": -8186850.0
+    "close": 8060.0,
+    "change": 180.0,
+    "change_rate": 2.284263959390863,
+    "net_amount": -8197020.0
   },
   {
     "date": "2026-11-30",
@@ -258354,10 +258354,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -839.0,
-    "close": 1306.0,
-    "change": -14.0,
-    "change_rate": -1.0606060606060608,
-    "net_amount": -1095734.0
+    "close": 1307.0,
+    "change": -13.0,
+    "change_rate": -0.9848484848484848,
+    "net_amount": -1096573.0
   },
   {
     "date": "2026-11-30",
@@ -258534,10 +258534,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -1869.0,
-    "close": 7570.0,
-    "change": -180.0,
-    "change_rate": -2.3225806451612905,
-    "net_amount": -14148330.0
+    "close": 7560.0,
+    "change": -190.0,
+    "change_rate": -2.4516129032258065,
+    "net_amount": -14129640.0
   },
   {
     "date": "2026-11-30",
@@ -259734,10 +259734,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 4431.0,
-    "close": 10050.0,
-    "change": -300.0,
-    "change_rate": -2.898550724637681,
-    "net_amount": 44531550.0
+    "close": 10070.0,
+    "change": -280.0,
+    "change_rate": -2.7053140096618358,
+    "net_amount": 44620170.0
   },
   {
     "date": "2026-11-30",
@@ -263994,10 +263994,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -17611.0,
-    "close": 961.0,
-    "change": -9.0,
-    "change_rate": -0.9278350515463918,
-    "net_amount": -16924171.0
+    "close": 960.0,
+    "change": -10.0,
+    "change_rate": -1.0309278350515463,
+    "net_amount": -16906560.0
   },
   {
     "date": "2026-11-30",
@@ -267894,10 +267894,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -1033.0,
-    "close": 1530.0,
-    "change": -132.0,
-    "change_rate": -7.9422382671480145,
-    "net_amount": -1580490.0
+    "close": 1526.0,
+    "change": -136.0,
+    "change_rate": -8.182912154031289,
+    "net_amount": -1576358.0
   },
   {
     "date": "2026-11-30",
@@ -273114,10 +273114,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 5178.0,
-    "close": 3015.0,
-    "change": -245.0,
-    "change_rate": -7.515337423312883,
-    "net_amount": 15611670.0
+    "close": 3005.0,
+    "change": -255.0,
+    "change_rate": -7.822085889570553,
+    "net_amount": 15559890.0
   },
   {
     "date": "2026-11-30",
@@ -274014,10 +274014,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2918.0,
-    "close": 1585.0,
-    "change": 13.0,
-    "change_rate": 0.826972010178117,
-    "net_amount": -4625030.0
+    "close": 1586.0,
+    "change": 14.0,
+    "change_rate": 0.8905852417302799,
+    "net_amount": -4627948.0
   },
   {
     "date": "2026-11-30",
@@ -274074,10 +274074,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -25859.0,
-    "close": 16310.0,
-    "change": -1390.0,
-    "change_rate": -7.853107344632769,
-    "net_amount": -421760290.0
+    "close": 16320.0,
+    "change": -1380.0,
+    "change_rate": -7.796610169491526,
+    "net_amount": -422018880.0
   },
   {
     "date": "2026-11-30",
@@ -275274,10 +275274,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 37373.0,
-    "close": 10160.0,
-    "change": -400.0,
-    "change_rate": -3.787878787878788,
-    "net_amount": 379709680.0
+    "close": 10150.0,
+    "change": -410.0,
+    "change_rate": -3.882575757575758,
+    "net_amount": 379335950.0
   },
   {
     "date": "2026-11-30",
@@ -276714,10 +276714,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 3995.0,
-    "close": 6340.0,
-    "change": -60.0,
-    "change_rate": -0.9375,
-    "net_amount": 25328300.0
+    "close": 6350.0,
+    "change": -50.0,
+    "change_rate": -0.78125,
+    "net_amount": 25368250.0
   },
   {
     "date": "2026-11-30",
@@ -279474,10 +279474,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 1652.0,
-    "close": 6890.0,
-    "change": -160.0,
-    "change_rate": -2.269503546099291,
-    "net_amount": 11382280.0
+    "close": 6920.0,
+    "change": -130.0,
+    "change_rate": -1.8439716312056738,
+    "net_amount": 11431840.0
   },
   {
     "date": "2026-11-30",
@@ -282594,10 +282594,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -7457.0,
-    "close": 7610.0,
-    "change": -560.0,
-    "change_rate": -6.854345165238677,
-    "net_amount": -56747770.0
+    "close": 7600.0,
+    "change": -570.0,
+    "change_rate": -6.976744186046512,
+    "net_amount": -56673200.0
   },
   {
     "date": "2026-11-30",
@@ -283134,10 +283134,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 54.0,
-    "close": 3650.0,
-    "change": 25.0,
-    "change_rate": 0.6896551724137931,
-    "net_amount": 197100.0
+    "close": 3655.0,
+    "change": 30.0,
+    "change_rate": 0.8275862068965517,
+    "net_amount": 197370.0
   },
   {
     "date": "2026-11-30",
@@ -284034,10 +284034,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -11524.0,
-    "close": 2095.0,
-    "change": 30.0,
-    "change_rate": 1.4527845036319613,
-    "net_amount": -24142780.0
+    "close": 2100.0,
+    "change": 35.0,
+    "change_rate": 1.694915254237288,
+    "net_amount": -24200400.0
   },
   {
     "date": "2026-11-30",
@@ -284754,10 +284754,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -988.0,
-    "close": 6230.0,
-    "change": -70.0,
-    "change_rate": -1.1111111111111112,
-    "net_amount": -6155240.0
+    "close": 6240.0,
+    "change": -60.0,
+    "change_rate": -0.9523809523809524,
+    "net_amount": -6165120.0
   },
   {
     "date": "2026-11-30",
@@ -284874,10 +284874,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -459.0,
-    "close": 1627.0,
-    "change": 37.0,
-    "change_rate": 2.3270440251572326,
-    "net_amount": -746793.0
+    "close": 1628.0,
+    "change": 38.0,
+    "change_rate": 2.3899371069182394,
+    "net_amount": -747252.0
   },
   {
     "date": "2026-11-30",
@@ -286674,10 +286674,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 315.0,
-    "close": 5950.0,
-    "change": -30.0,
-    "change_rate": -0.5016722408026756,
-    "net_amount": 1874250.0
+    "close": 5910.0,
+    "change": -70.0,
+    "change_rate": -1.1705685618729096,
+    "net_amount": 1861650.0
   },
   {
     "date": "2026-11-30",
@@ -287694,10 +287694,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -11784.0,
-    "close": 2505.0,
-    "change": 35.0,
-    "change_rate": 1.417004048582996,
-    "net_amount": -29518920.0
+    "close": 2500.0,
+    "change": 30.0,
+    "change_rate": 1.214574898785425,
+    "net_amount": -29460000.0
   },
   {
     "date": "2026-11-30",
@@ -292494,10 +292494,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -1197.0,
-    "close": 9330.0,
-    "change": -170.0,
-    "change_rate": -1.789473684210526,
-    "net_amount": -11168010.0
+    "close": 9340.0,
+    "change": -160.0,
+    "change_rate": -1.6842105263157894,
+    "net_amount": -11179980.0
   },
   {
     "date": "2026-11-30",
@@ -293574,10 +293574,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -18527.0,
-    "close": 3835.0,
-    "change": -185.0,
-    "change_rate": -4.601990049751244,
-    "net_amount": -71051045.0
+    "close": 3815.0,
+    "change": -205.0,
+    "change_rate": -5.099502487562189,
+    "net_amount": -70680505.0
   },
   {
     "date": "2026-11-30",
@@ -293994,10 +293994,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 38216.0,
-    "close": 15080.0,
-    "change": -120.0,
-    "change_rate": -0.7894736842105263,
-    "net_amount": 576297280.0
+    "close": 15070.0,
+    "change": -130.0,
+    "change_rate": -0.855263157894737,
+    "net_amount": 575915120.0
   },
   {
     "date": "2026-11-30",
@@ -296214,10 +296214,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 7975.0,
-    "close": 1729.0,
-    "change": -6.0,
-    "change_rate": -0.345821325648415,
-    "net_amount": 13788775.0
+    "close": 1736.0,
+    "change": 1.0,
+    "change_rate": 0.05763688760806917,
+    "net_amount": 13844600.0
   },
   {
     "date": "2026-11-30",
@@ -298794,10 +298794,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -4183.0,
-    "close": 7230.0,
-    "change": -530.0,
-    "change_rate": -6.829896907216495,
-    "net_amount": -30243090.0
+    "close": 7240.0,
+    "change": -520.0,
+    "change_rate": -6.701030927835052,
+    "net_amount": -30284920.0
   },
   {
     "date": "2026-11-30",
@@ -299514,10 +299514,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 5504.0,
-    "close": 1441.0,
-    "change": -9.0,
-    "change_rate": -0.6206896551724138,
-    "net_amount": 7931264.0
+    "close": 1459.0,
+    "change": 9.0,
+    "change_rate": 0.6206896551724138,
+    "net_amount": 8030336.0
   },
   {
     "date": "2026-11-30",
@@ -305574,10 +305574,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -3222.0,
-    "close": 6270.0,
-    "change": 150.0,
-    "change_rate": 2.450980392156863,
-    "net_amount": -20201940.0
+    "close": 6280.0,
+    "change": 160.0,
+    "change_rate": 2.6143790849673203,
+    "net_amount": -20234160.0
   },
   {
     "date": "2026-11-30",
@@ -306954,10 +306954,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 2269.0,
-    "close": 2190.0,
-    "change": -85.0,
-    "change_rate": -3.7362637362637363,
-    "net_amount": 4969110.0
+    "close": 2195.0,
+    "change": -80.0,
+    "change_rate": -3.5164835164835164,
+    "net_amount": 4980455.0
   },
   {
     "date": "2026-11-30",
@@ -309354,10 +309354,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -2607.0,
-    "close": 2150.0,
-    "change": -35.0,
-    "change_rate": -1.6018306636155606,
-    "net_amount": -5605050.0
+    "close": 2155.0,
+    "change": -30.0,
+    "change_rate": -1.3729977116704806,
+    "net_amount": -5618085.0
   },
   {
     "date": "2026-11-30",
@@ -310314,10 +310314,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": 2561.0,
-    "close": 16990.0,
-    "change": -260.0,
-    "change_rate": -1.5072463768115942,
-    "net_amount": 43511390.0
+    "close": 17020.0,
+    "change": -230.0,
+    "change_rate": -1.3333333333333335,
+    "net_amount": 43588220.0
   },
   {
     "date": "2026-11-30",
@@ -314994,10 +314994,10 @@
     "market": "KOSDAQ",
     "investor": "외국인",
     "net_quantity": -51834.0,
-    "close": 4950.0,
-    "change": -470.0,
-    "change_rate": -8.671586715867159,
-    "net_amount": -256578300.0
+    "close": 4955.0,
+    "change": -465.0,
+    "change_rate": -8.579335793357934,
+    "net_amount": -256837470.0
   },
   {
     "date": "2026-11-30",
@@ -318954,10 +318954,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 7465.0,
-    "close": 3795.0,
-    "change": -35.0,
-    "change_rate": -0.9138381201044387,
-    "net_amount": 28329675.0
+    "close": 3790.0,
+    "change": -40.0,
+    "change_rate": -1.0443864229765014,
+    "net_amount": 28292350.0
   },
   {
     "date": "2026-11-30",
@@ -321294,10 +321294,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 3447.0,
-    "close": 1804.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": 6218388.0
+    "close": 1801.0,
+    "change": -3.0,
+    "change_rate": -0.1662971175166297,
+    "net_amount": 6208047.0
   },
   {
     "date": "2026-11-30",
@@ -322674,10 +322674,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 20650.0,
-    "close": 35900.0,
-    "change": -1500.0,
-    "change_rate": -4.010695187165775,
-    "net_amount": 741335000.0
+    "close": 35950.0,
+    "change": -1450.0,
+    "change_rate": -3.8770053475935833,
+    "net_amount": 742367500.0
   },
   {
     "date": "2026-11-30",
@@ -323874,10 +323874,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -244.0,
-    "close": 128200.0,
-    "change": -4600.0,
-    "change_rate": -3.463855421686747,
-    "net_amount": -31280800.0
+    "close": 128300.0,
+    "change": -4500.0,
+    "change_rate": -3.38855421686747,
+    "net_amount": -31305200.0
   },
   {
     "date": "2026-11-30",
@@ -324654,10 +324654,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 10.0,
-    "close": 183400.0,
-    "change": -2100.0,
-    "change_rate": -1.1320754716981132,
-    "net_amount": 1834000.0
+    "close": 183100.0,
+    "change": -2400.0,
+    "change_rate": -1.293800539083558,
+    "net_amount": 1831000.0
   },
   {
     "date": "2026-11-30",
@@ -324834,10 +324834,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -1188.0,
-    "close": 1703.0,
-    "change": 2.0,
-    "change_rate": 0.11757789535567313,
-    "net_amount": -2023164.0
+    "close": 1705.0,
+    "change": 4.0,
+    "change_rate": 0.23515579071134626,
+    "net_amount": -2025540.0
   },
   {
     "date": "2026-11-30",
@@ -326754,10 +326754,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -2079.0,
-    "close": 948.0,
-    "change": -27.0,
-    "change_rate": -2.769230769230769,
-    "net_amount": -1970892.0
+    "close": 947.0,
+    "change": -28.0,
+    "change_rate": -2.871794871794872,
+    "net_amount": -1968813.0
   },
   {
     "date": "2026-11-30",
@@ -335514,10 +335514,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -6898.0,
-    "close": 8970.0,
-    "change": -250.0,
-    "change_rate": -2.711496746203905,
-    "net_amount": -61875060.0
+    "close": 8980.0,
+    "change": -240.0,
+    "change_rate": -2.6030368763557483,
+    "net_amount": -61944040.0
   },
   {
     "date": "2026-11-30",
@@ -339954,10 +339954,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -572.0,
-    "close": 64100.0,
-    "change": -1300.0,
-    "change_rate": -1.9877675840978593,
-    "net_amount": -36665200.0
+    "close": 64300.0,
+    "change": -1100.0,
+    "change_rate": -1.6819571865443423,
+    "net_amount": -36779600.0
   },
   {
     "date": "2026-11-30",
@@ -340794,10 +340794,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 12799.0,
-    "close": 3235.0,
-    "change": -35.0,
-    "change_rate": -1.0703363914373087,
-    "net_amount": 41404765.0
+    "close": 3250.0,
+    "change": -20.0,
+    "change_rate": -0.6116207951070336,
+    "net_amount": 41596750.0
   },
   {
     "date": "2026-11-30",
@@ -346194,10 +346194,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 2404.0,
-    "close": 6970.0,
-    "change": -30.0,
-    "change_rate": -0.4285714285714286,
-    "net_amount": 16755880.0
+    "close": 6980.0,
+    "change": -20.0,
+    "change_rate": -0.2857142857142857,
+    "net_amount": 16779920.0
   },
   {
     "date": "2026-11-30",
@@ -346254,10 +346254,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -43506.0,
-    "close": 4105.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": -178592130.0
+    "close": 4110.0,
+    "change": 5.0,
+    "change_rate": 0.12180267965895249,
+    "net_amount": -178809660.0
   },
   {
     "date": "2026-11-30",
@@ -350694,10 +350694,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -841.0,
-    "close": 17000.0,
-    "change": 60.0,
-    "change_rate": 0.3541912632821724,
-    "net_amount": -14297000.0
+    "close": 16950.0,
+    "change": 10.0,
+    "change_rate": 0.05903187721369539,
+    "net_amount": -14254950.0
   },
   {
     "date": "2026-11-30",
@@ -355854,10 +355854,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 2887.0,
-    "close": 4695.0,
-    "change": 10.0,
-    "change_rate": 0.21344717182497333,
-    "net_amount": 13554465.0
+    "close": 4700.0,
+    "change": 15.0,
+    "change_rate": 0.32017075773745995,
+    "net_amount": 13568900.0
   },
   {
     "date": "2026-11-30",
@@ -356094,10 +356094,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 1975.0,
-    "close": 114100.0,
-    "change": -2900.0,
-    "change_rate": -2.4786324786324787,
-    "net_amount": 225347500.0
+    "close": 113800.0,
+    "change": -3200.0,
+    "change_rate": -2.735042735042735,
+    "net_amount": 224755000.0
   },
   {
     "date": "2026-11-30",
@@ -356814,10 +356814,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -49825.0,
-    "close": 11270.0,
-    "change": -450.0,
-    "change_rate": -3.839590443686007,
-    "net_amount": -561527750.0
+    "close": 11300.0,
+    "change": -420.0,
+    "change_rate": -3.583617747440273,
+    "net_amount": -563022500.0
   },
   {
     "date": "2026-11-30",
@@ -360234,10 +360234,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 3988.0,
-    "close": 15870.0,
-    "change": -620.0,
-    "change_rate": -3.759854457246816,
-    "net_amount": 63289560.0
+    "close": 15860.0,
+    "change": -630.0,
+    "change_rate": -3.820497271073378,
+    "net_amount": 63249680.0
   },
   {
     "date": "2026-11-30",
@@ -360714,10 +360714,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 1088.0,
-    "close": 4510.0,
-    "change": -70.0,
-    "change_rate": -1.5283842794759825,
-    "net_amount": 4906880.0
+    "close": 4505.0,
+    "change": -75.0,
+    "change_rate": -1.6375545851528384,
+    "net_amount": 4901440.0
   },
   {
     "date": "2026-11-30",
@@ -361014,10 +361014,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": 3389.0,
-    "close": 11320.0,
-    "change": -20.0,
-    "change_rate": -0.1763668430335097,
-    "net_amount": 38363480.0
+    "close": 11260.0,
+    "change": -80.0,
+    "change_rate": -0.7054673721340388,
+    "net_amount": 38160140.0
   },
   {
     "date": "2026-11-30",
@@ -363534,10 +363534,10 @@
     "market": "KOSPI",
     "investor": "개인",
     "net_quantity": -14468.0,
-    "close": 853.0,
-    "change": 8.0,
-    "change_rate": 0.9467455621301776,
-    "net_amount": -12341204.0
+    "close": 854.0,
+    "change": 9.0,
+    "change_rate": 1.0650887573964496,
+    "net_amount": -12355672.0
   },
   {
     "date": "2026-11-30",
@@ -373434,10 +373434,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -15.0,
-    "close": 3795.0,
-    "change": -35.0,
-    "change_rate": -0.9138381201044387,
-    "net_amount": -56925.0
+    "close": 3790.0,
+    "change": -40.0,
+    "change_rate": -1.0443864229765014,
+    "net_amount": -56850.0
   },
   {
     "date": "2026-11-30",
@@ -375774,10 +375774,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -3428.0,
-    "close": 1804.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": -6184112.0
+    "close": 1801.0,
+    "change": -3.0,
+    "change_rate": -0.1662971175166297,
+    "net_amount": -6173828.0
   },
   {
     "date": "2026-11-30",
@@ -377154,10 +377154,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 51747.0,
-    "close": 35900.0,
-    "change": -1500.0,
-    "change_rate": -4.010695187165775,
-    "net_amount": 1857717300.0
+    "close": 35950.0,
+    "change": -1450.0,
+    "change_rate": -3.8770053475935833,
+    "net_amount": 1860304650.0
   },
   {
     "date": "2026-11-30",
@@ -378354,10 +378354,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -938.0,
-    "close": 128200.0,
-    "change": -4600.0,
-    "change_rate": -3.463855421686747,
-    "net_amount": -120251600.0
+    "close": 128300.0,
+    "change": -4500.0,
+    "change_rate": -3.38855421686747,
+    "net_amount": -120345400.0
   },
   {
     "date": "2026-11-30",
@@ -379134,10 +379134,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 337.0,
-    "close": 183400.0,
-    "change": -2100.0,
-    "change_rate": -1.1320754716981132,
-    "net_amount": 61805800.0
+    "close": 183100.0,
+    "change": -2400.0,
+    "change_rate": -1.293800539083558,
+    "net_amount": 61704700.0
   },
   {
     "date": "2026-11-30",
@@ -379314,10 +379314,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -18.0,
-    "close": 1703.0,
-    "change": 2.0,
-    "change_rate": 0.11757789535567313,
-    "net_amount": -30654.0
+    "close": 1705.0,
+    "change": 4.0,
+    "change_rate": 0.23515579071134626,
+    "net_amount": -30690.0
   },
   {
     "date": "2026-11-30",
@@ -381234,10 +381234,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -29.0,
-    "close": 948.0,
-    "change": -27.0,
-    "change_rate": -2.769230769230769,
-    "net_amount": -27492.0
+    "close": 947.0,
+    "change": -28.0,
+    "change_rate": -2.871794871794872,
+    "net_amount": -27463.0
   },
   {
     "date": "2026-11-30",
@@ -389994,10 +389994,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -88.0,
-    "close": 8970.0,
-    "change": -250.0,
-    "change_rate": -2.711496746203905,
-    "net_amount": -789360.0
+    "close": 8980.0,
+    "change": -240.0,
+    "change_rate": -2.6030368763557483,
+    "net_amount": -790240.0
   },
   {
     "date": "2026-11-30",
@@ -394434,10 +394434,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -4815.0,
-    "close": 64100.0,
-    "change": -1300.0,
-    "change_rate": -1.9877675840978593,
-    "net_amount": -308641500.0
+    "close": 64300.0,
+    "change": -1100.0,
+    "change_rate": -1.6819571865443423,
+    "net_amount": -309604500.0
   },
   {
     "date": "2026-11-30",
@@ -395274,10 +395274,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -126.0,
-    "close": 3235.0,
-    "change": -35.0,
-    "change_rate": -1.0703363914373087,
-    "net_amount": -407610.0
+    "close": 3250.0,
+    "change": -20.0,
+    "change_rate": -0.6116207951070336,
+    "net_amount": -409500.0
   },
   {
     "date": "2026-11-30",
@@ -400674,10 +400674,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 30.0,
-    "close": 6970.0,
-    "change": -30.0,
-    "change_rate": -0.4285714285714286,
-    "net_amount": 209100.0
+    "close": 6980.0,
+    "change": -20.0,
+    "change_rate": -0.2857142857142857,
+    "net_amount": 209400.0
   },
   {
     "date": "2026-11-30",
@@ -400734,10 +400734,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 27824.0,
-    "close": 4105.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": 114217520.0
+    "close": 4110.0,
+    "change": 5.0,
+    "change_rate": 0.12180267965895249,
+    "net_amount": 114356640.0
   },
   {
     "date": "2026-11-30",
@@ -405174,10 +405174,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 11039.0,
-    "close": 17000.0,
-    "change": 60.0,
-    "change_rate": 0.3541912632821724,
-    "net_amount": 187663000.0
+    "close": 16950.0,
+    "change": 10.0,
+    "change_rate": 0.05903187721369539,
+    "net_amount": 187111050.0
   },
   {
     "date": "2026-11-30",
@@ -410334,10 +410334,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -16.0,
-    "close": 4695.0,
-    "change": 10.0,
-    "change_rate": 0.21344717182497333,
-    "net_amount": -75120.0
+    "close": 4700.0,
+    "change": 15.0,
+    "change_rate": 0.32017075773745995,
+    "net_amount": -75200.0
   },
   {
     "date": "2026-11-30",
@@ -410574,10 +410574,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 29.0,
-    "close": 114100.0,
-    "change": -2900.0,
-    "change_rate": -2.4786324786324787,
-    "net_amount": 3308900.0
+    "close": 113800.0,
+    "change": -3200.0,
+    "change_rate": -2.735042735042735,
+    "net_amount": 3300200.0
   },
   {
     "date": "2026-11-30",
@@ -411294,10 +411294,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -26604.0,
-    "close": 11270.0,
-    "change": -450.0,
-    "change_rate": -3.839590443686007,
-    "net_amount": -299827080.0
+    "close": 11300.0,
+    "change": -420.0,
+    "change_rate": -3.583617747440273,
+    "net_amount": -300625200.0
   },
   {
     "date": "2026-11-30",
@@ -414714,10 +414714,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -4.0,
-    "close": 15870.0,
-    "change": -620.0,
-    "change_rate": -3.759854457246816,
-    "net_amount": -63480.0
+    "close": 15860.0,
+    "change": -630.0,
+    "change_rate": -3.820497271073378,
+    "net_amount": -63440.0
   },
   {
     "date": "2026-11-30",
@@ -415194,10 +415194,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 1272.0,
-    "close": 4510.0,
-    "change": -70.0,
-    "change_rate": -1.5283842794759825,
-    "net_amount": 5736720.0
+    "close": 4505.0,
+    "change": -75.0,
+    "change_rate": -1.6375545851528384,
+    "net_amount": 5730360.0
   },
   {
     "date": "2026-11-30",
@@ -415494,10 +415494,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": -9634.0,
-    "close": 11320.0,
-    "change": -20.0,
-    "change_rate": -0.1763668430335097,
-    "net_amount": -109056880.0
+    "close": 11260.0,
+    "change": -80.0,
+    "change_rate": -0.7054673721340388,
+    "net_amount": -108478840.0
   },
   {
     "date": "2026-11-30",
@@ -418014,10 +418014,10 @@
     "market": "KOSPI",
     "investor": "기관",
     "net_quantity": 3166.0,
-    "close": 853.0,
-    "change": 8.0,
-    "change_rate": 0.9467455621301776,
-    "net_amount": 2700598.0
+    "close": 854.0,
+    "change": 9.0,
+    "change_rate": 1.0650887573964496,
+    "net_amount": 2703764.0
   },
   {
     "date": "2026-11-30",
@@ -427914,10 +427914,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -7450.0,
-    "close": 3795.0,
-    "change": -35.0,
-    "change_rate": -0.9138381201044387,
-    "net_amount": -28272750.0
+    "close": 3790.0,
+    "change": -40.0,
+    "change_rate": -1.0443864229765014,
+    "net_amount": -28235500.0
   },
   {
     "date": "2026-11-30",
@@ -430254,10 +430254,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -19.0,
-    "close": 1804.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": -34276.0
+    "close": 1801.0,
+    "change": -3.0,
+    "change_rate": -0.1662971175166297,
+    "net_amount": -34219.0
   },
   {
     "date": "2026-11-30",
@@ -431634,10 +431634,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -74290.0,
-    "close": 35900.0,
-    "change": -1500.0,
-    "change_rate": -4.010695187165775,
-    "net_amount": -2667011000.0
+    "close": 35950.0,
+    "change": -1450.0,
+    "change_rate": -3.8770053475935833,
+    "net_amount": -2670725500.0
   },
   {
     "date": "2026-11-30",
@@ -432834,10 +432834,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 1183.0,
-    "close": 128200.0,
-    "change": -4600.0,
-    "change_rate": -3.463855421686747,
-    "net_amount": 151660600.0
+    "close": 128300.0,
+    "change": -4500.0,
+    "change_rate": -3.38855421686747,
+    "net_amount": 151778900.0
   },
   {
     "date": "2026-11-30",
@@ -433614,10 +433614,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -347.0,
-    "close": 183400.0,
-    "change": -2100.0,
-    "change_rate": -1.1320754716981132,
-    "net_amount": -63639800.0
+    "close": 183100.0,
+    "change": -2400.0,
+    "change_rate": -1.293800539083558,
+    "net_amount": -63535700.0
   },
   {
     "date": "2026-11-30",
@@ -433794,10 +433794,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 1206.0,
-    "close": 1703.0,
-    "change": 2.0,
-    "change_rate": 0.11757789535567313,
-    "net_amount": 2053818.0
+    "close": 1705.0,
+    "change": 4.0,
+    "change_rate": 0.23515579071134626,
+    "net_amount": 2056230.0
   },
   {
     "date": "2026-11-30",
@@ -435714,10 +435714,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 2108.0,
-    "close": 948.0,
-    "change": -27.0,
-    "change_rate": -2.769230769230769,
-    "net_amount": 1998384.0
+    "close": 947.0,
+    "change": -28.0,
+    "change_rate": -2.871794871794872,
+    "net_amount": 1996276.0
   },
   {
     "date": "2026-11-30",
@@ -444474,10 +444474,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -76959.0,
-    "close": 8970.0,
-    "change": -250.0,
-    "change_rate": -2.711496746203905,
-    "net_amount": -690322230.0
+    "close": 8980.0,
+    "change": -240.0,
+    "change_rate": -2.6030368763557483,
+    "net_amount": -691091820.0
   },
   {
     "date": "2026-11-30",
@@ -448914,10 +448914,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 5375.0,
-    "close": 64100.0,
-    "change": -1300.0,
-    "change_rate": -1.9877675840978593,
-    "net_amount": 344537500.0
+    "close": 64300.0,
+    "change": -1100.0,
+    "change_rate": -1.6819571865443423,
+    "net_amount": 345612500.0
   },
   {
     "date": "2026-11-30",
@@ -449754,10 +449754,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -11705.0,
-    "close": 3235.0,
-    "change": -35.0,
-    "change_rate": -1.0703363914373087,
-    "net_amount": -37865675.0
+    "close": 3250.0,
+    "change": -20.0,
+    "change_rate": -0.6116207951070336,
+    "net_amount": -38041250.0
   },
   {
     "date": "2026-11-30",
@@ -455154,10 +455154,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -2434.0,
-    "close": 6970.0,
-    "change": -30.0,
-    "change_rate": -0.4285714285714286,
-    "net_amount": -16964980.0
+    "close": 6980.0,
+    "change": -20.0,
+    "change_rate": -0.2857142857142857,
+    "net_amount": -16989320.0
   },
   {
     "date": "2026-11-30",
@@ -455214,10 +455214,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 15582.0,
-    "close": 4105.0,
-    "change": 0.0,
-    "change_rate": 0.0,
-    "net_amount": 63964110.0
+    "close": 4110.0,
+    "change": 5.0,
+    "change_rate": 0.12180267965895249,
+    "net_amount": 64042020.0
   },
   {
     "date": "2026-11-30",
@@ -459654,10 +459654,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -10304.0,
-    "close": 17000.0,
-    "change": 60.0,
-    "change_rate": 0.3541912632821724,
-    "net_amount": -175168000.0
+    "close": 16950.0,
+    "change": 10.0,
+    "change_rate": 0.05903187721369539,
+    "net_amount": -174652800.0
   },
   {
     "date": "2026-11-30",
@@ -464814,10 +464814,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -4371.0,
-    "close": 4695.0,
-    "change": 10.0,
-    "change_rate": 0.21344717182497333,
-    "net_amount": -20521845.0
+    "close": 4700.0,
+    "change": 15.0,
+    "change_rate": 0.32017075773745995,
+    "net_amount": -20543700.0
   },
   {
     "date": "2026-11-30",
@@ -465054,10 +465054,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -6623.0,
-    "close": 114100.0,
-    "change": -2900.0,
-    "change_rate": -2.4786324786324787,
-    "net_amount": -755684300.0
+    "close": 113800.0,
+    "change": -3200.0,
+    "change_rate": -2.735042735042735,
+    "net_amount": -753697400.0
   },
   {
     "date": "2026-11-30",
@@ -465774,10 +465774,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 77273.0,
-    "close": 11270.0,
-    "change": -450.0,
-    "change_rate": -3.839590443686007,
-    "net_amount": 870866710.0
+    "close": 11300.0,
+    "change": -420.0,
+    "change_rate": -3.583617747440273,
+    "net_amount": 873184900.0
   },
   {
     "date": "2026-11-30",
@@ -469194,10 +469194,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -4493.0,
-    "close": 15870.0,
-    "change": -620.0,
-    "change_rate": -3.759854457246816,
-    "net_amount": -71303910.0
+    "close": 15860.0,
+    "change": -630.0,
+    "change_rate": -3.820497271073378,
+    "net_amount": -71258980.0
   },
   {
     "date": "2026-11-30",
@@ -469674,10 +469674,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -2360.0,
-    "close": 4510.0,
-    "change": -70.0,
-    "change_rate": -1.5283842794759825,
-    "net_amount": -10643600.0
+    "close": 4505.0,
+    "change": -75.0,
+    "change_rate": -1.6375545851528384,
+    "net_amount": -10631800.0
   },
   {
     "date": "2026-11-30",
@@ -469974,10 +469974,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": 306.0,
-    "close": 11320.0,
-    "change": -20.0,
-    "change_rate": -0.1763668430335097,
-    "net_amount": 3463920.0
+    "close": 11260.0,
+    "change": -80.0,
+    "change_rate": -0.7054673721340388,
+    "net_amount": 3445560.0
   },
   {
     "date": "2026-11-30",
@@ -472494,10 +472494,10 @@
     "market": "KOSPI",
     "investor": "외국인",
     "net_quantity": -2488.0,
-    "close": 853.0,
-    "change": 8.0,
-    "change_rate": 0.9467455621301776,
-    "net_amount": -2122264.0
+    "close": 854.0,
+    "change": 9.0,
+    "change_rate": 1.0650887573964496,
+    "net_amount": -2124752.0
   },
   {
     "date": "2026-11-30",
