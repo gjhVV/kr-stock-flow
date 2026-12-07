@@ -17,9 +17,11 @@ runs-on: ubuntu-latest
 timeout-minutes: 15
 
 steps:
+  # 1. 저장소 가져오기
   - name: Checkout repository
     uses: actions/checkout@v4
 
+  # 2. Python 설정
   - name: Setup Python
     uses: actions/setup-python@v5
     with:
@@ -27,21 +29,27 @@ steps:
       cache: pip
       cache-dependency-path: requirements.txt
 
+  # 3. 라이브러리 설치
   - name: Install dependencies
     run: |
       python -m pip install --upgrade pip
       pip install -r requirements.txt
 
+  # 4. 필수 파일 확인
   - name: Check required files
     run: |
       test -f data/ranking.json
       test -f data/realtime_prices.json
       test -f validate_realtime_prices.py
 
+      echo "필수 파일 확인 완료"
+
+  # 5. 실시간 주가 검증
   - name: Run realtime price validation
     run: |
       python validate_realtime_prices.py
 
+  # 6. 검증 보고서 업로드
   - name: Upload validation report
     if: always()
     uses: actions/upload-artifact@v4
@@ -53,7 +61,10 @@ steps:
       if-no-files-found: warn
       retention-days: 30
 
+  # 7. 작업 종료
   - name: Complete
     if: always()
     run: |
       echo "실시간 주가 검증 작업 종료"
+      echo "Workflow: ${{ github.workflow }}"
+      echo "Run ID: ${{ github.run_id }}"
