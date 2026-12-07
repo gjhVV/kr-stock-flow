@@ -17,11 +17,22 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check input files
+        run: |
+          echo "Checking validation files..."
+
+          test -f data/existing_entries.json
+          test -f data/new_entries.json
+          test -f data/merged.json
+
+          echo "All input files found."
+
       - name: Run validation
         run: |
           python validate_data.py \
-            --old-dir data/raw_backup \
-            --new-dir data/raw
+            --old-file data/existing_entries.json \
+            --new-file data/new_entries.json \
+            --merged-file data/merged.json
 
       - name: Upload validation report
         if: always()
@@ -29,5 +40,4 @@ jobs:
         with:
           name: validation-report
           path: data/validation/
-          if-no-files-found: ignore
-
+          if-no-files-found: warn
