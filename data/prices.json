@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T05:46:56+09:00",
+  "updated_at": "2026-12-08T06:01:12+09:00",
   "stocks": {
     "KOSDAQ_030530": {
       "market": "KOSDAQ",
@@ -130473,6 +130473,6 @@
     "preserved": 0,
     "skipped": 0,
     "total_saved": 1305,
-    "elapsed_seconds": 50
+    "elapsed_seconds": 44
   }
 }
