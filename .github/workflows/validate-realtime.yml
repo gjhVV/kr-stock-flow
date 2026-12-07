@@ -1,70 +1,81 @@
+
 name: Realtime Price Validation
 
 on:
-workflow_dispatch:
+  workflow_dispatch:
 
 permissions:
-contents: read
-
-concurrency:
-group: realtime-price-validation
-cancel-in-progress: false
+  contents: write
 
 jobs:
-validate:
-name: Validate Realtime Stock Prices
-runs-on: ubuntu-latest
-timeout-minutes: 15
+  validate:
+    name: Validate Realtime Stock Prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
-steps:
-  # 1. 저장소 가져오기
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      # 1. 저장소 가져오기
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  # 2. Python 설정
-  - name: Setup Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: "3.11"
-      cache: pip
-      cache-dependency-path: requirements.txt
+      # 2. Python 설정
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-  # 3. 라이브러리 설치
-  - name: Install dependencies
-    run: |
-      python -m pip install --upgrade pip
-      pip install -r requirements.txt
+      # 3. 필수 파일 확인
+      - name: Check required files
+        run: |
+          echo "===== 파일 확인 ====="
 
-  # 4. 필수 파일 확인
-  - name: Check required files
-    run: |
-      test -f data/ranking.json
-      test -f data/realtime_prices.json
-      test -f validate_realtime_prices.py
+          test -f data/ranking.json
+          test -f data/realtime_prices.json
+          test -f validate_realtime_prices.py
 
-      echo "필수 파일 확인 완료"
+          echo "필수 파일 확인 완료"
 
-  # 5. 실시간 주가 검증
-  - name: Run realtime price validation
-    run: |
-      python validate_realtime_prices.py
+      # 4. Python 의존성 설치
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-  # 6. 검증 보고서 업로드
-  - name: Upload validation report
-    if: always()
-    uses: actions/upload-artifact@v4
-    with:
-      name: realtime-price-validation
-      path: |
-        data/realtime_validation/
-        data/realtime_price_failures.json
-      if-no-files-found: warn
-      retention-days: 30
+      # 5. 실시간 주가 데이터 검증
+      - name: Run realtime price validation
+        run: |
+          python validate_realtime_prices.py
 
-  # 7. 작업 종료
-  - name: Complete
-    if: always()
-    run: |
-      echo "실시간 주가 검증 작업 종료"
-      echo "Workflow: ${{ github.workflow }}"
-      echo "Run ID: ${{ github.run_id }}"
+      # 6. 검증 보고서 확인
+      - name: Check validation report
+        if: always()
+        run: |
+          if [ -f data/realtime_validation/realtime_validation_report.json ]; then
+            python - <<'PY'
+          import json
+
+          path = "data/realtime_validation/realtime_validation_report.json"
+
+          with open(path, encoding="utf-8") as f:
+              report = json.load(f)
+
+          print("검증 결과:", report.get("result"))
+          print("요약:", json.dumps(
+              report.get("summary", {}),
+              ensure_ascii=False,
+              indent=2
+          ))
+          PY
+          else
+            echo "검증 보고서가 생성되지 않았습니다."
+          fi
+
+      # 7. 검증 보고서 업로드
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realtime-price-validation
+          path: data/realtime_validation/
+          if-no-files-found: warn
+          retention-days: 30
