@@ -1,1 +1,214 @@
 
+name: Realtime Price Collection
+
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "동시 요청 수 (최대 8)"
+        required: true
+        default: "8"
+        type: choice
+        options:
+          - "3"
+          - "5"
+          - "6"
+          - "8"
+
+  schedule:
+    # 한국 시간 평일 오후 3시 35분 (UTC 06:35)
+    - cron: "35 6 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: realtime-price-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect Realtime Stock Prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # ====================================
+      # 1. 저장소 가져오기
+      # ====================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ====================================
+      # 2. Python 설정
+      # ====================================
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      # ====================================
+      # 3. 의존성 설치
+      # ====================================
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # ====================================
+      # 4. 기존 파일 확인
+      # ====================================
+
+      - name: Check input files
+        run: |
+          echo "=================================="
+          echo "실시간 주가 수집 준비"
+          echo "=================================="
+
+          test -f data/ranking.json
+
+          echo "ranking.json 확인 완료"
+
+          python -c "
+          import json
+          with open('data/ranking.json', encoding='utf-8') as f:
+              data = json.load(f)
+          print('ranking.json 최상위 데이터:', len(data))
+          "
+
+      # ====================================
+      # 5. 실시간 주가 수집
+      # ====================================
+
+      - name: Run realtime price collection
+        env:
+          WORKERS: ${{ github.event.inputs.workers || '8' }}
+        run: |
+          echo "동시 요청: ${WORKERS}"
+
+          python realtime_price.py \
+            --all \
+            --workers "${WORKERS}"
+
+      # ====================================
+      # 6. 결과 확인
+      # ====================================
+
+      - name: Verify collection results
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/realtime_prices.json")
+
+          if not path.exists():
+              print("주가 결과 파일이 없습니다.")
+              raise SystemExit(1)
+
+          with path.open(encoding="utf-8") as f:
+              data = json.load(f)
+
+          print("==================================")
+          print("실시간 주가 수집 결과")
+          print("==================================")
+          print("전체:", data.get("total", 0))
+          print("성공:", data.get("success", 0))
+          print("실패:", data.get("failed", 0))
+          print("성공률:", data.get("success_rate", 0), "%")
+          print("소요 시간:", data.get("elapsed_seconds"), "초")
+          print("저장 종목:", len(data.get("stocks", [])))
+
+          if data.get("success", 0) != len(data.get("stocks", [])):
+              print("경고: 저장 종목 수가 성공 수와 다릅니다.")
+              raise SystemExit(1)
+
+          PY
+
+      # ====================================
+      # 7. 실패 데이터 확인
+      # ====================================
+
+      - name: Check failure records
+        if: always()
+        run: |
+          if [ -f data/realtime_price_failures.json ]; then
+            python - <<'PY'
+          import json
+
+          with open(
+              "data/realtime_price_failures.json",
+              encoding="utf-8"
+          ) as f:
+              data = json.load(f)
+
+          failures = data.get("failures", [])
+
+          print("최종 실패 종목:", len(failures))
+
+          for item in failures[:20]:
+              print(item.get("code"), item.get("error"))
+          PY
+          fi
+
+      # ====================================
+      # 8. Git 변경사항 저장
+      # ====================================
+
+      - name: Commit realtime price data
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/realtime_prices.json
+          git add data/realtime_price_failures.json
+
+          if [ -f data/realtime_prices_backup.json ]; then
+            git add data/realtime_prices_backup.json
+          fi
+
+          if git diff --cached --quiet; then
+            echo "변경된 주가 데이터가 없습니다."
+          else
+            git commit -m "Update realtime stock prices"
+            git push
+          fi
+
+      # ====================================
+      # 9. 결과 아티팩트 업로드
+      # ====================================
+
+      - name: Upload realtime price results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: realtime-price-results
+          path: |
+            data/realtime_prices.json
+            data/realtime_price_failures.json
+            data/realtime_prices_backup.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      # ====================================
+      # 10. 작업 종료
+      # ====================================
+
+      - name: Complete
+        if: always()
+        run: |
+          echo "=================================="
+          echo "실시간 주가 수집 작업 종료"
+          echo "=================================="
+          echo "Workflow: ${{ github.workflow }}"
+          echo "Run ID: ${{ github.run_id }}"
+
