@@ -4,10 +4,6 @@ import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# ==========================================
-# 네이버 실시간 시세 API
-# ==========================================
-
 REALTIME_URL = (
     "https://polling.finance.naver.com/api/realtime"
 )
@@ -24,10 +20,6 @@ HEADERS = {
 KST = ZoneInfo("Asia/Seoul")
 
 
-# ==========================================
-# 다중 종목 조회 테스트
-# ==========================================
-
 def test_multiple_stocks():
 
     codes = [
@@ -37,132 +29,86 @@ def test_multiple_stocks():
     ]
 
     print("=" * 55)
-    print("네이버 실시간 주가 다중 종목 API 테스트")
+    print("네이버 실시간 주가 다중 종목 테스트")
     print("=" * 55)
 
-    print("대상 종목:", len(codes))
-    print("종목 코드:", ", ".join(codes))
-
-    # 다중 종목 조회 형식 테스트
-    query = ",".join(
+    # 핵심 수정: 쉼표 대신 | 사용
+    query = "|".join(
         f"SERVICE_ITEM:{code}"
         for code in codes
     )
-
-    params = {
-        "query": query
-    }
 
     try:
 
         response = requests.get(
             REALTIME_URL,
-            params=params,
+            params={"query": query},
             headers=HEADERS,
             timeout=20
         )
 
-        print("\nHTTP 상태:", response.status_code)
-        print("응답 URL:", response.url)
+        print("HTTP 상태:", response.status_code)
 
         response.raise_for_status()
 
         data = response.json()
 
-        print("\n응답 JSON:")
+        print("\nAPI 응답:")
         print(
             json.dumps(
                 data,
                 ensure_ascii=False,
                 indent=2
-            )[:15000]
+            )[:12000]
         )
 
         if data.get("resultCode") != "success":
-            print("\nAPI 응답 실패")
-            return
-
-        result = data.get("result", {})
-        areas = result.get("areas", [])
+            raise RuntimeError("API 응답 실패")
 
         found = {}
 
-        for area in areas:
+        for area in data.get("result", {}).get("areas", []):
 
             for item in area.get("datas", []):
 
                 code = item.get("cd")
 
                 if code in codes:
-
                     found[code] = item
 
-        print("\n" + "=" * 55)
-        print("종목별 조회 결과")
-        print("=" * 55)
+        print("\n종목별 결과")
+        print("-" * 55)
 
         for code in codes:
 
             item = found.get(code)
 
             if not item:
-
                 print(f"[실패] {code}")
                 continue
 
             price = item.get("nv")
             previous = item.get("pcv")
 
-            change = None
-            rate = None
+            if price is None or previous is None:
+                print(f"[가격 데이터 없음] {code}")
+                continue
 
-            if price is not None and previous:
-
-                change = int(price) - int(previous)
-
-                rate = (
-                    change / int(previous) * 100
-                )
-
-            print("\n종목:", item.get("nm"))
-            print("코드:", code)
-            print(
-                "현재가:",
-                f"{int(price):,}원" if price is not None else "-"
-            )
+            change = int(price) - int(previous)
+            rate = change / int(previous) * 100
 
             print(
-                "전일 기준 가격:",
-                f"{int(previous):,}원"
-                if previous is not None else "-"
+                f'{item.get("nm")} ({code})'
             )
 
-            if change is not None:
-
-                print(
-                    "전일 대비:",
-                    f"{change:+,}원"
-                )
-
-                print(
-                    "등락률:",
-                    f"{rate:+.2f}%"
-                )
-
-            print("장 상태:", item.get("ms"))
-
-        print("\n" + "=" * 55)
+            print(f"현재가: {int(price):,}원")
+            print(f"전일 대비: {change:+,}원")
+            print(f"등락률: {rate:+.2f}%")
+            print(f"장 상태: {item.get('ms')}")
+            print("-" * 55)
 
         print(
-            "조회 성공:",
-            len(found),
-            "/",
-            len(codes)
-        )
-
-        print(
-            "API pollingInterval:",
-            result.get("pollingInterval")
+            f"\n조회 성공: {len(found)}/{len(codes)}"
         )
 
         print(
@@ -172,31 +118,18 @@ def test_multiple_stocks():
             )
         )
 
-        if len(found) == len(codes):
-
-            print("\n다중 종목 조회 성공")
-
-        else:
-
-            print("\n다중 종목 조회 일부 실패")
-
-    except requests.RequestException as e:
-
-        print("\nHTTP 요청 실패:", e)
-
-    except ValueError as e:
-
-        print("\nJSON 변환 실패:", e)
+        print(
+            "권장 폴링 간격:",
+            data.get("result", {}).get(
+                "pollingInterval"
+            ),
+            "ms"
+        )
 
     except Exception as e:
 
-        print("\n테스트 오류:", e)
+        print("테스트 실패:", str(e))
 
-
-# ==========================================
-# 실행
-# ==========================================
 
 if __name__ == "__main__":
-
     test_multiple_stocks()
