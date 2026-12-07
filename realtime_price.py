@@ -1,5 +1,4 @@
 
-import argparse
 import json
 import time
 import threading
@@ -27,23 +26,28 @@ REALTIME_URL = "https://polling.finance.naver.com/api/realtime"
 
 KST = ZoneInfo("Asia/Seoul")
 
-# 한 요청에 포함할 종목 수
+# 한 번에 조회하는 종목 수
 BATCH_SIZE = 30
 
-# 동시 요청 수
+# 동시 요청 제한
 MAX_WORKERS = 3
 
 REQUEST_TIMEOUT = 15
 RETRIES = 1
 
-# 실패 종목 개별 재조회
-RETRY_FAILED_INDIVIDUALLY = True
-
 _thread_local = threading.local()
 
 
 # ==========================================
-# 세션
+# 한국 시간
+# ==========================================
+
+def now_korea():
+    return datetime.now(KST).isoformat(timespec="seconds")
+
+
+# ==========================================
+# Session
 # ==========================================
 
 def get_session():
@@ -55,8 +59,7 @@ def get_session():
         session.headers.update({
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 Chrome/120.0.0.0 "
-                "Safari/537.36"
+                "AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
             ),
             "Referer": "https://m.stock.naver.com/"
         })
@@ -67,30 +70,14 @@ def get_session():
 
 
 # ==========================================
-# 시간
-# ==========================================
-
-def now_korea():
-
-    return datetime.now(KST).isoformat(
-        timespec="seconds"
-    )
-
-
-# ==========================================
 # JSON 저장
 # ==========================================
 
 def save_json(path, data):
 
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    path.parent.mkdir(parents=True, exist_ok=True)
 
-    temp_path = path.with_suffix(
-        path.suffix + ".tmp"
-    )
+    temp_path = path.with_suffix(path.suffix + ".tmp")
 
     with open(temp_path, "w", encoding="utf-8") as f:
 
@@ -105,24 +92,22 @@ def save_json(path, data):
 
 
 # ==========================================
-# 종목코드 추출
+# ranking.json 종목코드 추출
 # ==========================================
 
 def extract_codes():
 
     if not RANKING_FILE.exists():
-        raise FileNotFoundError(RANKING_FILE)
 
-    with open(
-        RANKING_FILE,
-        "r",
-        encoding="utf-8"
-    ) as f:
+        raise FileNotFoundError(
+            f"ranking.json 파일 없음: {RANKING_FILE}"
+        )
 
+    with open(RANKING_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     if not isinstance(data, list):
-        raise ValueError("ranking.json 형식 오류")
+        raise ValueError("ranking.json 형식이 배열이 아닙니다.")
 
     codes = set()
 
@@ -142,12 +127,12 @@ def extract_codes():
                 "item_code"
             ):
 
-                if value.get(key):
+                raw_code = value.get(key)
+
+                if raw_code:
 
                     try:
-                        codes.add(
-                            normalize_code(value[key])
-                        )
+                        codes.add(normalize_code(raw_code))
                     except ValueError:
                         pass
 
@@ -161,16 +146,75 @@ def extract_codes():
     result = sorted(codes)
 
     if not result:
-        raise ValueError("종목코드가 없습니다.")
+        raise ValueError("ranking.json에서 종목 코드를 찾지 못했습니다.")
 
     return result
 
 
 # ==========================================
-# 시세 데이터 변환
+# 다중 종목 API 요청
 # ==========================================
 
-def parse_stock(item, polling_interval):
+def request_batch(codes):
+
+    query = ",".join(
+        f"SERVICE_ITEM:{code}" for code in codes
+    )
+
+    params = {"query": query}
+
+    last_error = None
+
+    for attempt in range(RETRIES + 1):
+
+        try:
+
+            response = get_session().get(
+                REALTIME_URL,
+                params=params,
+                timeout=(5, REQUEST_TIMEOUT)
+            )
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            if not isinstance(data, dict):
+                raise ValueError("API 응답 형식 오류")
+
+            if data.get("resultCode") != "success":
+                raise ValueError("네이버 API 응답 실패")
+
+            result = data.get("result", {})
+
+            stocks = {}
+
+            for area in result.get("areas", []):
+
+                for item in area.get("datas", []):
+
+                    code = item.get("cd")
+
+                    if code:
+                        stocks[code] = item
+
+            return stocks
+
+        except Exception as e:
+
+            last_error = e
+
+            if attempt < RETRIES:
+                time.sleep(1 + attempt)
+
+    raise RuntimeError(str(last_error))
+
+
+# ==========================================
+# 데이터 변환
+# ==========================================
+
+def normalize_stock(item, polling_interval):
 
     code = normalize_code(item.get("cd"))
 
@@ -178,17 +222,15 @@ def parse_stock(item, polling_interval):
     previous_close = item.get("pcv")
 
     if price is None or previous_close is None:
-        raise ValueError("가격 정보 없음")
+        raise ValueError(f"가격 데이터 없음: {code}")
 
     price = int(price)
     previous_close = int(previous_close)
 
     if price <= 0 or previous_close <= 0:
-        raise ValueError("잘못된 가격")
+        raise ValueError(f"잘못된 가격: {code}")
 
     change = price - previous_close
-
-    change_rate = change / previous_close * 100
 
     return {
         "code": code,
@@ -196,7 +238,10 @@ def parse_stock(item, polling_interval):
         "price": price,
         "previous_close": previous_close,
         "change": change,
-        "change_rate": round(change_rate, 2),
+        "change_rate": round(
+            change / previous_close * 100,
+            2
+        ),
         "market_status": item.get("ms"),
         "accumulated_volume": item.get("aq"),
         "polling_interval": polling_interval,
@@ -205,107 +250,31 @@ def parse_stock(item, polling_interval):
 
 
 # ==========================================
-# 다중 종목 API 조회
+# 단일 종목 재조회
 # ==========================================
 
-def get_realtime_batch(codes):
+def collect_one(code):
 
-    query = ",".join(
-        f"SERVICE_ITEM:{code}"
-        for code in codes
-    )
+    try:
 
-    session = get_session()
+        data = request_batch([code])
 
-    response = session.get(
-        REALTIME_URL,
-        params={"query": query},
-        timeout=(5, REQUEST_TIMEOUT)
-    )
+        item = data.get(code)
 
-    response.raise_for_status()
+        if not item:
+            raise ValueError("종목 데이터 없음")
 
-    data = response.json()
+        return normalize_stock(
+            item,
+            7000
+        )
 
-    if not isinstance(data, dict):
-        raise ValueError("API 응답 형식 오류")
+    except Exception as e:
 
-    if data.get("resultCode") != "success":
-        raise RuntimeError("네이버 API 응답 실패")
-
-    result = data.get("result", {})
-
-    polling_interval = result.get(
-        "pollingInterval", 7000
-    )
-
-    stock_map = {}
-
-    for area in result.get("areas", []):
-
-        for item in area.get("datas", []):
-
-            code = item.get("cd")
-
-            if code not in codes:
-                continue
-
-            try:
-
-                stock_map[code] = parse_stock(
-                    item,
-                    polling_interval
-                )
-
-            except Exception:
-                continue
-
-    return stock_map
-
-
-# ==========================================
-# 배치 수집
-# ==========================================
-
-def collect_batch(batch):
-
-    last_error = None
-
-    for attempt in range(RETRIES + 1):
-
-        try:
-
-            return {
-                "success": True,
-                "codes": batch,
-                "data": get_realtime_batch(batch),
-                "error": None
-            }
-
-        except Exception as e:
-
-            last_error = str(e)
-
-            if attempt < RETRIES:
-                time.sleep(attempt + 1)
-
-    return {
-        "success": False,
-        "codes": batch,
-        "data": {},
-        "error": last_error
-    }
-
-
-# ==========================================
-# 개별 종목 재조회
-# ==========================================
-
-def collect_single(code):
-
-    result = collect_batch([code])
-
-    return result
+        return {
+            "code": code,
+            "error": str(e)
+        }
 
 
 # ==========================================
@@ -316,139 +285,145 @@ def collect_all(codes):
 
     total = len(codes)
 
-    batches = [
-        codes[i:i + BATCH_SIZE]
-        for i in range(0, total, BATCH_SIZE)
-    ]
-
     success_data = {}
     failures = {}
 
     started = time.perf_counter()
 
+    batches = [
+        codes[i:i + BATCH_SIZE]
+        for i in range(0, total, BATCH_SIZE)
+    ]
+
     print("=" * 55)
-    print("네이버 실시간 주가 배치 수집")
+    print("네이버 실시간 주가 전체 종목 수집")
     print("=" * 55)
 
-    print("전체 종목:", total)
+    print("대상 종목:", total)
     print("배치 크기:", BATCH_SIZE)
-    print("전체 요청 예정:", len(batches))
+    print("전체 배치:", len(batches))
     print("동시 요청:", MAX_WORKERS)
 
-    completed = 0
-
-    # --------------------------------------
+    # ======================================
     # 1차 배치 조회
-    # --------------------------------------
+    # ======================================
+
+    def collect_batch(batch):
+
+        try:
+
+            raw = request_batch(batch)
+
+            result = {}
+
+            for code in batch:
+
+                item = raw.get(code)
+
+                if item:
+
+                    try:
+
+                        result[code] = normalize_stock(
+                            item,
+                            7000
+                        )
+
+                    except Exception:
+                        pass
+
+            return batch, result
+
+        except Exception as e:
+
+            print(
+                "[배치 오류]",
+                str(e),
+                flush=True
+            )
+
+            return batch, {}
+
+    with ThreadPoolExecutor(
+        max_workers=MAX_WORKERS
+    ) as executor:
+
+        futures = [
+            executor.submit(collect_batch, batch)
+            for batch in batches
+        ]
+
+        for index, future in enumerate(
+            as_completed(futures), 1
+        ):
+
+            batch, result = future.result()
+
+            success_data.update(result)
+
+            print(
+                f"[배치 {index}/{len(batches)}] "
+                f"성공 {len(result)}/{len(batch)} "
+                f"| 누적 성공 {len(success_data)}",
+                flush=True
+            )
+
+    # ======================================
+    # 2차 누락 종목 개별 재조회
+    # ======================================
+
+    missing = [
+        code for code in codes
+        if code not in success_data
+    ]
+
+    print("\n누락 종목 개별 재조회:", len(missing))
+
+    completed = 0
 
     with ThreadPoolExecutor(
         max_workers=MAX_WORKERS
     ) as executor:
 
         futures = {
-            executor.submit(
-                collect_batch,
-                batch
-            ): batch
-
-            for batch in batches
+            executor.submit(collect_one, code): code
+            for code in missing
         }
 
         for future in as_completed(futures):
 
             completed += 1
 
-            result = future.result()
+            code = futures[future]
 
-            if result["success"]:
+            try:
 
-                success_data.update(
-                    result["data"]
-                )
+                result = future.result()
 
-            else:
+                if "error" not in result:
 
-                for code in result["codes"]:
+                    success_data[code] = result
+
+                else:
+
                     failures[code] = result["error"]
 
-            print(
-                f"[배치 {completed}/{len(batches)}] "
-                f"성공 {len(result['data'])}/"
-                f"{len(result['codes'])} "
-                f"| 누적 성공 {len(success_data)} "
-                f"| 누적 실패 {total - len(success_data)}",
-                flush=True
-            )
+            except Exception as e:
 
-    # --------------------------------------
-    # 2차 누락 종목 개별 조회
-    # --------------------------------------
+                failures[code] = str(e)
 
-    missing_codes = [
-        code for code in codes
-        if code not in success_data
-    ]
+            if completed % 20 == 0 or completed == len(missing):
 
-    if RETRY_FAILED_INDIVIDUALLY and missing_codes:
+                print(
+                    f"[재조회 {completed}/{len(missing)}] "
+                    f"성공 {len(success_data)} "
+                    f"실패 {len(failures)}",
+                    flush=True
+                )
 
-        print()
-        print("누락 종목 개별 재조회:", len(missing_codes))
-
-        with ThreadPoolExecutor(
-            max_workers=MAX_WORKERS
-        ) as executor:
-
-            futures = {
-                executor.submit(
-                    collect_single,
-                    code
-                ): code
-
-                for code in missing_codes
-            }
-
-            retry_completed = 0
-
-            for future in as_completed(futures):
-
-                retry_completed += 1
-
-                code = futures[future]
-
-                try:
-
-                    result = future.result()
-
-                    if result["success"] and code in result["data"]:
-
-                        success_data[code] = result["data"][code]
-
-                        failures.pop(code, None)
-
-                    else:
-
-                        failures[code] = (
-                            result["error"]
-                            or "종목 데이터 없음"
-                        )
-
-                except Exception as e:
-
-                    failures[code] = str(e)
-
-                if retry_completed % 20 == 0 or retry_completed == len(missing_codes):
-
-                    print(
-                        f"[재조회 {retry_completed}/"
-                        f"{len(missing_codes)}] "
-                        f"성공 {len(success_data)} "
-                        f"실패 {total - len(success_data)}",
-                        flush=True
-                    )
-
-    # --------------------------------------
-    # 결과 정리
-    # --------------------------------------
+    # ======================================
+    # 정렬
+    # ======================================
 
     stocks = sorted(
         success_data.values(),
@@ -469,48 +444,35 @@ def collect_all(codes):
         2
     )
 
-    success_count = len(stocks)
-    failure_count = total - success_count
-
-    # --------------------------------------
-    # 성공 JSON 저장
-    # --------------------------------------
+    # ======================================
+    # 결과 저장
+    # ======================================
 
     output = {
         "updated_at": now_korea(),
         "total": total,
-        "success": success_count,
-        "failed": failure_count,
+        "success": len(stocks),
+        "failed": len(failure_list),
         "elapsed_seconds": elapsed,
         "stocks": stocks
     }
 
-    save_json(
-        OUTPUT_FILE,
-        output
-    )
-
-    # --------------------------------------
-    # 실패 JSON 저장
-    # --------------------------------------
+    save_json(OUTPUT_FILE, output)
 
     failure_output = {
         "updated_at": now_korea(),
-        "total_failures": failure_count,
+        "total_failures": len(failure_list),
         "failures": failure_list
     }
 
-    save_json(
-        FAILURE_FILE,
-        failure_output
-    )
+    save_json(FAILURE_FILE, failure_output)
 
-    # --------------------------------------
+    # ======================================
     # 최종 결과
-    # --------------------------------------
+    # ======================================
 
     success_rate = (
-        success_count / total * 100
+        len(stocks) / total * 100
         if total else 0
     )
 
@@ -519,13 +481,16 @@ def collect_all(codes):
     print("=" * 55)
 
     print("전체:", total)
-    print("성공:", success_count)
-    print("실패:", failure_count)
+    print("성공:", len(stocks))
+    print("실패:", len(failure_list))
     print(f"성공률: {success_rate:.2f}%")
     print(f"소요 시간: {elapsed}초")
 
     print("결과 파일:", OUTPUT_FILE)
     print("실패 파일:", FAILURE_FILE)
+
+    if failure_list:
+        print("\n실패 종목:", len(failure_list))
 
 
 # ==========================================
@@ -534,34 +499,17 @@ def collect_all(codes):
 
 def main():
 
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--limit",
-        type=int,
-        default=0,
-        help="테스트용 종목 수. 0이면 전체"
-    )
-
-    args = parser.parse_args()
+    print("\nranking.json 분석 중...")
 
     codes = extract_codes()
 
     print(
-        f"\nranking.json 종목코드 확보: {len(codes)}개"
+        f"ranking.json 종목코드 확보: {len(codes)}개"
     )
 
-    if args.limit > 0:
-
-        codes = codes[:args.limit]
-
-        print(
-            f"테스트 모드: {len(codes)}개"
-        )
-
+    # 매일 달라지는 종목 수 자동 반영
     collect_all(codes)
 
 
 if __name__ == "__main__":
-
     main()
