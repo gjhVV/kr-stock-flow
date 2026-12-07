@@ -74,17 +74,47 @@ jobs:
 
           test -f data/ranking.json
 
-          echo "ranking.json 확인 완료"
-
-          python -c "
+          python - <<'PY'
           import json
-          with open('data/ranking.json', encoding='utf-8') as f:
+
+          with open("data/ranking.json", encoding="utf-8") as f:
               data = json.load(f)
-          print('ranking.json 최상위 데이터:', len(data))
-          "
+
+          print("ranking.json 종목 수:", len(data))
+          PY
 
       # ====================================
-      # 5. 실시간 주가 수집
+      # 5. 기존 실시간 주가 백업
+      # ====================================
+
+      - name: Backup previous realtime prices
+        run: |
+          mkdir -p data
+
+          if [ -f data/realtime_prices.json ]; then
+            cp data/realtime_prices.json \
+               data/realtime_prices_backup.json
+
+            echo "기존 실시간 주가 백업 완료"
+
+            python - <<'PY'
+          import json
+
+          with open(
+              "data/realtime_prices_backup.json",
+              encoding="utf-8"
+          ) as f:
+              data = json.load(f)
+
+          print("백업 종목:", len(data.get("stocks", [])))
+          print("백업 시간:", data.get("updated_at"))
+          PY
+          else
+            echo "최초 실행: 기존 주가 파일 없음"
+          fi
+
+      # ====================================
+      # 6. 실시간 주가 수집
       # ====================================
 
       - name: Run realtime price collection
@@ -98,11 +128,11 @@ jobs:
             --workers "${WORKERS}"
 
       # ====================================
-      # 6. 결과 확인
+      # 7. 결과 확인
       # ====================================
 
       - name: Verify collection results
-        if: always()
+        if: success()
         run: |
           python - <<'PY'
           import json
@@ -111,11 +141,12 @@ jobs:
           path = Path("data/realtime_prices.json")
 
           if not path.exists():
-              print("주가 결과 파일이 없습니다.")
-              raise SystemExit(1)
+              raise SystemExit("주가 결과 파일이 없습니다.")
 
           with path.open(encoding="utf-8") as f:
               data = json.load(f)
+
+          stocks = data.get("stocks", [])
 
           print("==================================")
           print("실시간 주가 수집 결과")
@@ -123,18 +154,20 @@ jobs:
           print("전체:", data.get("total", 0))
           print("성공:", data.get("success", 0))
           print("실패:", data.get("failed", 0))
-          print("성공률:", data.get("success_rate", 0), "%")
+          print("저장 종목:", len(stocks))
           print("소요 시간:", data.get("elapsed_seconds"), "초")
-          print("저장 종목:", len(data.get("stocks", [])))
 
-          if data.get("success", 0) != len(data.get("stocks", [])):
-              print("경고: 저장 종목 수가 성공 수와 다릅니다.")
-              raise SystemExit(1)
+          if data.get("success", 0) != len(stocks):
+              raise SystemExit("저장 종목 수 불일치")
 
+          if not stocks:
+              raise SystemExit("수집된 주가 데이터가 없습니다.")
+
+          print("결과 검증 완료")
           PY
 
       # ====================================
-      # 7. 실패 데이터 확인
+      # 8. 실패 데이터 확인
       # ====================================
 
       - name: Check failure records
@@ -155,19 +188,23 @@ jobs:
           print("최종 실패 종목:", len(failures))
 
           for item in failures[:20]:
-              print(item.get("code"), item.get("error"))
+              print(
+                  item.get("code"),
+                  item.get("error")
+              )
           PY
           fi
 
       # ====================================
-      # 8. Git 변경사항 저장
+      # 9. Git 변경사항 저장
       # ====================================
 
       - name: Commit realtime price data
         if: success()
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add data/realtime_prices.json
           git add data/realtime_price_failures.json
@@ -184,7 +221,7 @@ jobs:
           fi
 
       # ====================================
-      # 9. 결과 아티팩트 업로드
+      # 10. 결과 아티팩트 업로드
       # ====================================
 
       - name: Upload realtime price results
@@ -194,13 +231,13 @@ jobs:
           name: realtime-price-results
           path: |
             data/realtime_prices.json
-            data/realtime_price_failures.json
             data/realtime_prices_backup.json
+            data/realtime_price_failures.json
           if-no-files-found: warn
           retention-days: 30
 
       # ====================================
-      # 10. 작업 종료
+      # 11. 작업 종료
       # ====================================
 
       - name: Complete
@@ -211,4 +248,3 @@ jobs:
           echo "=================================="
           echo "Workflow: ${{ github.workflow }}"
           echo "Run ID: ${{ github.run_id }}"
-
