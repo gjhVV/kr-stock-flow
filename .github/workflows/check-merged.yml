@@ -1,1 +1,82 @@
 
+name: Investor Data Validation
+
+on:
+  workflow_dispatch:
+
+  push:
+    paths:
+      - "data/merged.json"
+      - ".github/workflows/check-merged.yml"
+
+  workflow_run:
+    workflows:
+      - "Korean Stock Investor Flow"
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check merged investor data
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate merged.json
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/merged.json")
+
+          if not path.exists():
+              raise SystemExit("ERROR: data/merged.json 파일이 없습니다.")
+
+          with path.open(encoding="utf-8") as f:
+              data = json.load(f)
+
+          if not isinstance(data, list):
+              raise SystemExit("ERROR: merged.json은 배열이어야 합니다.")
+
+          print(f"검증 성공: {len(data)}개 레코드")
+
+          required = ["date", "code", "name", "investor"]
+
+          errors = []
+
+          for index, item in enumerate(data):
+              if not isinstance(item, dict):
+                  errors.append(f"{index}: 객체 형식 오류")
+                  continue
+
+              missing = [
+                  key for key in required
+                  if key not in item
+              ]
+
+              if missing:
+                  errors.append(
+                      f"{index}: 필수 필드 누락 {missing}"
+                  )
+
+          if errors:
+              for error in errors[:30]:
+                  print(error)
+
+              raise SystemExit(
+                  f"검증 실패: {len(errors)}건"
+              )
+
+          print("모든 레코드 검증 완료")
+          PY
