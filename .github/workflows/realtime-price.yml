@@ -72,6 +72,7 @@ jobs:
               raise SystemExit("ranking.json 데이터 오류")
 
           print("ranking.json 전체 행:", len(data))
+          print("입력 파일 확인 완료")
           PY
 
       # 5. 랭킹 데이터 정밀 검증
@@ -151,6 +152,11 @@ jobs:
           if failed != 0:
               raise SystemExit("실패 종목이 존재합니다.")
 
+          if total != 960:
+              raise SystemExit(
+                  f"예상 종목 수 960과 불일치: {total}"
+              )
+
           codes = set()
 
           for stock in stocks:
@@ -171,10 +177,10 @@ jobs:
               price = stock.get("price")
               previous_close = stock.get("previous_close")
 
-              if not isinstance(price, (int, float)) or price <= 0:
+              if not isinstance(price, (int, float)) or isinstance(price, bool) or price <= 0:
                   raise SystemExit(f"현재가 오류: {code}")
 
-              if not isinstance(previous_close, (int, float)) or previous_close <= 0:
+              if not isinstance(previous_close, (int, float)) or isinstance(previous_close, bool) or previous_close <= 0:
                   raise SystemExit(f"전일 종가 오류: {code}")
 
               fetched_at = stock.get("fetched_at")
@@ -182,7 +188,10 @@ jobs:
               if not fetched_at:
                   raise SystemExit(f"수집 시각 누락: {code}")
 
-              datetime.fromisoformat(fetched_at)
+              fetched_time = datetime.fromisoformat(fetched_at)
+
+              if fetched_time.tzinfo is None:
+                  raise SystemExit(f"수집 시간대 누락: {code}")
 
           updated_at = data.get("updated_at")
 
@@ -194,22 +203,137 @@ jobs:
           if updated_time.tzinfo is None:
               raise SystemExit("수집 시각 시간대 정보 누락")
 
-          if updated_time.astimezone(ZoneInfo("Asia/Seoul")).date() != datetime.now(ZoneInfo("Asia/Seoul")).date():
+          kst = ZoneInfo("Asia/Seoul")
+          today = datetime.now(kst).date()
+
+          if updated_time.astimezone(kst).date() != today:
               raise SystemExit("수집 날짜가 오늘 날짜와 다릅니다.")
 
           print("종목코드 중복: 0")
           print("가격 데이터 검증: PASS")
           print("수집 시각 검증: PASS")
+          print("종목 수 검증: PASS")
           print("실시간 주가 검증: PASS")
-
           PY
 
-      # 9. 투자자별 실제 순매수 검증
+      # 9. 투자자별 순매수 검증
       - name: Verify Investor Net Buying
         run: |
           python check_net_buying.py
 
-      # 10. 실패 데이터 확인
+      # 10. 거래일 및 집계 기준 검증
+      - name: Verify Trading Dates and Aggregation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import defaultdict
+          from datetime import datetime
+
+          path = Path("data/ranking.json")
+
+          with path.open(encoding="utf-8") as f:
+              data = json.load(f)
+
+          investors = ["외국인", "기관", "개인"]
+
+          stocks = defaultdict(dict)
+          all_dates = set()
+          missing_dates = []
+          invalid_dates = []
+
+          print("=" * 55)
+          print("거래일 및 집계 기준 검증")
+          print("=" * 55)
+
+          for index, row in enumerate(data, 1):
+
+              if not isinstance(row, dict):
+                  continue
+
+              investor = row.get("investor")
+              code = str(row.get("code", "")).strip()
+              market = str(row.get("market", "")).upper()
+
+              if investor not in investors:
+                  continue
+
+              if not code or market not in ("KOSPI", "KOSDAQ"):
+                  continue
+
+              key = (market, code)
+
+              dates = row.get("dates", [])
+
+              if not isinstance(dates, list):
+                  dates = []
+
+              if not dates:
+                  missing_dates.append((index, code, investor))
+                  continue
+
+              normalized_dates = []
+
+              for value in dates:
+
+                  try:
+                      date = datetime.strptime(
+                          str(value), "%Y-%m-%d"
+                      ).date()
+
+                      normalized_dates.append(date.isoformat())
+                      all_dates.add(date.isoformat())
+
+                  except ValueError:
+                      invalid_dates.append(
+                          (index, code, value)
+                      )
+
+              stocks[key][investor] = sorted(
+                  set(normalized_dates)
+              )
+
+          print("전체 랭킹 행:", len(data))
+          print("거래일 종류:", len(all_dates))
+          print("거래일 목록:")
+
+          for date in sorted(all_dates):
+              print(" -", date)
+
+          print("\n투자자별 거래일 현황")
+
+          for investor in investors:
+
+              rows = [
+                  dates
+                  for stock in stocks.values()
+                  for name, dates in stock.items()
+                  if name == investor
+              ]
+
+              print(
+                  investor,
+                  "종목:", len(rows),
+                  "거래일 보유:", sum(bool(x) for x in rows)
+              )
+
+          print("\n거래일 누락:", len(missing_dates))
+          print("잘못된 거래일:", len(invalid_dates))
+
+          for item in missing_dates[:10]:
+              print("누락:", item)
+
+          for item in invalid_dates[:10]:
+              print("오류:", item)
+
+          if invalid_dates:
+              raise SystemExit("잘못된 거래일이 존재합니다.")
+
+          print("\n거래일 데이터 구조 검증 완료")
+          print("주의: dates 필드만으로 실제 집계 산식을 확정할 수는 없습니다.")
+          PY
+
+      # 11. 실패 데이터 확인
       - name: Check failure records
         if: always()
         run: |
@@ -235,7 +359,7 @@ jobs:
           PY
           fi
 
-      # 11. GitHub 저장
+      # 12. GitHub 저장
       - name: Commit realtime price data
         if: success()
         run: |
@@ -257,7 +381,7 @@ jobs:
             git push
           fi
 
-      # 12. 결과 아티팩트 업로드
+      # 13. 결과 아티팩트 업로드
       - name: Upload realtime price results
         if: always()
         uses: actions/upload-artifact@v4
@@ -270,7 +394,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # 13. 작업 종료
+      # 14. 작업 종료
       - name: Complete
         if: always()
         run: |
