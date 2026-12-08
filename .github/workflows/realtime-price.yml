@@ -1,3 +1,4 @@
+
 name: Realtime Price Collection
 
 on:
@@ -56,6 +57,8 @@ jobs:
       - name: Check input files
         run: |
           test -f data/ranking.json
+          test -f check_ranking.py
+          test -f realtime_price.py
 
           python - <<'PY'
           import json
@@ -66,10 +69,15 @@ jobs:
           if not isinstance(data, list) or not data:
               raise SystemExit("ranking.json 데이터 오류")
 
-          print("ranking.json 종목 수:", len(data))
+          print("ranking.json 전체 행:", len(data))
           PY
 
-      # 5. 기존 데이터 백업
+      # 5. 랭킹 데이터 정밀 검증
+      - name: Verify ranking data
+        run: |
+          python check_ranking.py
+
+      # 6. 기존 데이터 백업
       - name: Backup previous realtime prices
         run: |
           mkdir -p data
@@ -82,7 +90,7 @@ jobs:
             echo "최초 실행: 기존 데이터 없음"
           fi
 
-      # 6. 실시간 주가 수집
+      # 7. 실시간 주가 수집
       - name: Run realtime price collection
         env:
           WORKERS: ${{ github.event.inputs.workers || '8' }}
@@ -91,7 +99,7 @@ jobs:
             --all \
             --workers "${WORKERS}"
 
-      # 7. 결과 검증
+      # 8. 결과 검증
       - name: Verify collection results
         run: |
           python - <<'PY'
@@ -111,6 +119,10 @@ jobs:
           success = data.get("success", 0)
           failed = data.get("failed", 0)
 
+          print("=" * 50)
+          print("실시간 주가 수집 검증")
+          print("=" * 50)
+
           print("전체:", total)
           print("성공:", success)
           print("실패:", failed)
@@ -127,10 +139,13 @@ jobs:
           if total != success + failed:
               raise SystemExit("전체 수와 성공·실패 합계 불일치")
 
+          if failed > 0:
+              print("주의: 일부 종목 수집 실패")
+
           print("기본 결과 검증 완료")
           PY
 
-      # 8. 실패 데이터 확인
+      # 9. 실패 데이터 확인
       - name: Check failure records
         if: always()
         run: |
@@ -153,7 +168,7 @@ jobs:
           PY
           fi
 
-      # 9. GitHub 저장
+      # 10. GitHub 저장
       - name: Commit realtime price data
         if: success()
         run: |
@@ -175,7 +190,7 @@ jobs:
             git push
           fi
 
-      # 10. 결과 아티팩트 업로드
+      # 11. 결과 아티팩트 업로드
       - name: Upload realtime price results
         if: always()
         uses: actions/upload-artifact@v4
@@ -188,7 +203,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # 11. 작업 종료
+      # 12. 작업 종료
       - name: Complete
         if: always()
         run: |
