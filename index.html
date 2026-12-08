@@ -11,7 +11,6 @@
 :root {
     --bg:#f3f6fa;
     --surface:#fff;
-    --surface2:#f7f9fc;
     --text:#202b3c;
     --muted:#8490a2;
     --line:#e5eaf0;
@@ -84,6 +83,8 @@ button:disabled {cursor:wait;opacity:.55}
     height:8px;
     background:var(--green);
     border-radius:50%;
+    display:inline-block;
+    flex-shrink:0;
 }
 
 .live-dot.warning {background:#e59b16}
@@ -114,6 +115,7 @@ button:disabled {cursor:wait;opacity:.55}
 .search-box {
     flex:1;
     position:relative;
+    min-width:0;
 }
 
 .search-box input {
@@ -147,6 +149,7 @@ button:disabled {cursor:wait;opacity:.55}
     color:#475467;
     border-radius:7px;
     font-weight:600;
+    white-space:nowrap;
 }
 
 .refresh-button:hover {
@@ -186,9 +189,7 @@ button:disabled {cursor:wait;opacity:.55}
     border-color:#c9dcfb;
 }
 
-.investor-option input {
-    accent-color:var(--blue);
-}
+.investor-option input {accent-color:var(--blue)}
 
 .summary {
     display:grid;
@@ -207,9 +208,7 @@ button:disabled {cursor:wait;opacity:.55}
     transition:.15s;
 }
 
-.summary-card:hover {
-    border-color:#b9d0f5;
-}
+.summary-card:hover {border-color:#b9d0f5}
 
 .summary-card.active {
     background:var(--blue-light);
@@ -272,8 +271,9 @@ button:disabled {cursor:wait;opacity:.55}
     border-color:var(--blue);
 }
 
-/* 유일한 정렬 영역 */
-#mainSortPanel {
+/* PC 정렬 */
+
+.desktop-sort {
     padding:12px 15px;
     display:flex;
     align-items:center;
@@ -282,20 +282,19 @@ button:disabled {cursor:wait;opacity:.55}
     flex-wrap:wrap;
 }
 
-#mainSortPanel .sort-left {
+.sort-left {
     display:flex;
     align-items:center;
     gap:8px;
     flex-wrap:wrap;
 }
 
-#mainSortPanel .sort-left label {
+.sort-left label {
     font-weight:700;
     margin-right:3px;
 }
 
-#sortSelect,
-#sortDirection {
+.sort-select,.sort-direction {
     height:38px;
     padding:0 11px;
     background:#fff;
@@ -304,14 +303,54 @@ button:disabled {cursor:wait;opacity:.55}
     color:var(--text);
 }
 
-#sortDirection {
-    font-weight:700;
-}
+.sort-direction {font-weight:700}
 
 .result-count {
     color:var(--muted);
     font-size:11px;
 }
+
+/* 모바일 정렬 */
+
+.mobile-sort {
+    display:none;
+    margin-bottom:12px;
+}
+
+.mobile-sort-panel {
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+}
+
+.mobile-sort-panel label {
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text);
+}
+
+.mobile-sort-panel .sort-select {
+    width:100%;
+    height:44px;
+    flex:none;
+    min-width:0;
+    font-size:13px;
+}
+
+.mobile-sort-panel .sort-direction {
+    width:100%;
+    height:44px;
+    flex:none;
+    background:#f5f8fd;
+    border-color:#dce6f5;
+    color:var(--blue);
+    font-weight:700;
+}
+
+/* PC 테이블 */
 
 .table-wrap {
     background:#fff;
@@ -321,7 +360,6 @@ button:disabled {cursor:wait;opacity:.55}
     max-height:calc(100vh - 260px);
     min-height:220px;
     scrollbar-width:thin;
-    scrollbar-color:#c9d2df #f6f8fb;
 }
 
 table {
@@ -478,7 +516,11 @@ tbody tr:last-child td {border-bottom:0}
     padding:40px 10px!important;
 }
 
-.mobile-stocks {display:none}
+/* 모바일 종목 카드 */
+
+.mobile-stocks {
+    display:none;
+}
 
 .stock-card {
     background:#fff;
@@ -486,6 +528,7 @@ tbody tr:last-child td {border-bottom:0}
     border-radius:9px;
     padding:14px;
     box-shadow:var(--shadow);
+    min-width:0;
 }
 
 .stock-card-top {
@@ -498,6 +541,7 @@ tbody tr:last-child td {border-bottom:0}
 .stock-card-name {
     font-size:15px;
     font-weight:800;
+    overflow-wrap:anywhere;
 }
 
 .stock-card-code {
@@ -537,6 +581,8 @@ tbody tr:last-child td {border-bottom:0}
     gap:15px 10px;
 }
 
+.info-item {min-width:0}
+
 .info-item small {
     display:block;
     color:var(--muted);
@@ -553,6 +599,7 @@ tbody tr:last-child td {border-bottom:0}
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:8px;
     border-top:1px solid var(--line);
     margin-top:13px;
     padding-top:11px;
@@ -564,6 +611,7 @@ tbody tr:last-child td {border-bottom:0}
     color:var(--blue);
     font-weight:700;
     text-decoration:none;
+    white-space:nowrap;
 }
 
 .footer-note {
@@ -576,8 +624,9 @@ tbody tr:last-child td {border-bottom:0}
 @media(min-width:1200px) {
     .filter-panel {padding:19px}
     .summary-card {padding:14px 17px}
-    table {font-size:12px}
 }
+
+/* 모바일 */
 
 @media(max-width:700px) {
     body {font-size:12px}
@@ -595,7 +644,10 @@ tbody tr:last-child td {border-bottom:0}
     .filter-panel {padding:12px}
 
     .search-row {gap:6px}
-    .search-box input {height:40px;font-size:12px}
+    .search-box input {
+        height:40px;
+        font-size:12px;
+    }
 
     .refresh-button {
         height:40px;
@@ -618,50 +670,49 @@ tbody tr:last-child td {border-bottom:0}
         font-size:11px;
     }
 
-    #mainSortPanel {
-        align-items:flex-start;
-        flex-direction:column;
+    /* PC 정렬 숨김 */
+    .desktop-sort {
+        display:none !important;
     }
 
-    #mainSortPanel .sort-left {
-        display:grid;
-        grid-template-columns:minmax(0,1fr) auto;
-        width:100%;
-        gap:8px;
+    /* 모바일 정렬 표시 */
+    .mobile-sort {
+        display:block !important;
     }
 
-    #mainSortPanel .sort-left label {
-        grid-column:1 / -1;
+    .mobile-sort-panel {
+        display:flex !important;
     }
 
-    #sortSelect {
-        width:100%;
-        min-width:0;
+    .table-wrap {
+        display:none !important;
     }
-
-    #sortDirection {
-        white-space:nowrap;
-    }
-
-    .result-count {width:100%}
-
-    .table-wrap {display:none}
 
     .mobile-stocks {
-        display:grid;
+        display:grid !important;
+        grid-template-columns:1fr;
         gap:9px;
+        width:100%;
     }
 
     .status {font-size:10px}
     .price-status {font-size:10px}
 }
 
-/* 모바일 중복 정렬 강제 차단 */
-@media screen and (max-width:700px) {
-    .mobile-sort,
-    #mobileSortSelect,
-    #mobileSortDirection,
-    .mobile-sort-panel {
+@media(min-width:701px) {
+    .desktop-sort {
+        display:flex;
+    }
+
+    .mobile-sort {
+        display:none !important;
+    }
+
+    .table-wrap {
+        display:block;
+    }
+
+    .mobile-stocks {
         display:none !important;
     }
 }
@@ -683,7 +734,6 @@ tbody tr:last-child td {border-bottom:0}
             <h1>📈 투자자별 순매수 랭킹</h1>
             <p>외국인 · 기관 · 개인 수급 분석 시스템</p>
         </div>
-
         <div class="header-right">
             <span class="live-indicator">
                 <span class="live-dot" id="headerLiveDot"></span>
@@ -705,8 +755,7 @@ tbody tr:last-child td {border-bottom:0}
                 placeholder="종목명 또는 종목코드 검색"
                 autocomplete="off">
         </div>
-
-        <button class="refresh-button" id="refreshButton">
+        <button class="refresh-button" id="refreshButton" type="button">
             ↻ 새로고침
         </button>
     </div>
@@ -718,12 +767,10 @@ tbody tr:last-child td {border-bottom:0}
             <input type="checkbox" class="investor"
                 value="외국인" checked> 외국인
         </label>
-
         <label class="investor-option">
             <input type="checkbox" class="investor"
                 value="기관" checked> 기관
         </label>
-
         <label class="investor-option">
             <input type="checkbox" class="investor"
                 value="개인" checked> 개인
@@ -762,17 +809,17 @@ tbody tr:last-child td {border-bottom:0}
 </section>
 
 <div class="market-tabs">
-    <button class="market-tab active" data-market="전체">전체</button>
-    <button class="market-tab" data-market="KOSPI">코스피</button>
-    <button class="market-tab" data-market="KOSDAQ">코스닥</button>
+    <button class="market-tab active" data-market="전체" type="button">전체</button>
+    <button class="market-tab" data-market="KOSPI" type="button">코스피</button>
+    <button class="market-tab" data-market="KOSDAQ" type="button">코스닥</button>
 </div>
 
-<!-- 정렬 UI는 이 영역 하나만 존재 -->
-<section class="panel" id="mainSortPanel">
+<!-- PC 정렬 -->
+<section class="panel desktop-sort">
     <div class="sort-left">
         <label for="sortSelect">정렬 기준</label>
 
-        <select id="sortSelect">
+        <select class="sort-select" id="sortSelect">
             <option value="net_amount">순매수 금액순</option>
             <option value="net_quantity">순매수 수량순</option>
             <option value="change_rate">등락률순</option>
@@ -784,7 +831,7 @@ tbody tr:last-child td {border-bottom:0}
             <option value="date">거래일순</option>
         </select>
 
-        <button id="sortDirection">
+        <button class="sort-direction" id="sortDirection" type="button">
             ↓ 내림차순
         </button>
     </div>
@@ -792,6 +839,35 @@ tbody tr:last-child td {border-bottom:0}
     <div class="result-count" id="resultCount">0개 종목</div>
 </section>
 
+<!-- 모바일 정렬: 이 영역 하나만 사용 -->
+<div class="mobile-sort">
+    <section class="panel mobile-sort-panel">
+        <label for="mobileSortSelect">정렬 기준</label>
+
+        <select class="sort-select" id="mobileSortSelect">
+            <option value="net_amount">순매수 금액순</option>
+            <option value="net_quantity">순매수 수량순</option>
+            <option value="change_rate">등락률순</option>
+            <option value="close">현재가순</option>
+            <option value="name">종목명순</option>
+            <option value="displayRank">원본 순위순</option>
+            <option value="matchedCount">순매수 투자자 수</option>
+            <option value="market">시장순</option>
+            <option value="date">거래일순</option>
+        </select>
+
+        <button class="sort-direction"
+            id="mobileSortDirection" type="button">
+            ↓ 내림차순
+        </button>
+
+        <div class="result-count" id="mobileResultCount">
+            0개 종목
+        </div>
+    </section>
+</div>
+
+<!-- PC 테이블 -->
 <div class="table-wrap" id="tableWrap">
 <table>
 <thead>
@@ -808,13 +884,13 @@ tbody tr:last-child td {border-bottom:0}
     <th data-sort="date">거래일</th>
 </tr>
 </thead>
-
 <tbody id="stockTable">
 <tr><td colspan="10" class="empty">데이터 불러오는 중...</td></tr>
 </tbody>
 </table>
 </div>
 
+<!-- 모바일 카드 -->
 <div class="mobile-stocks" id="mobileStocks">
     <div class="empty">데이터 불러오는 중...</div>
 </div>
@@ -1281,7 +1357,6 @@ function createMobileCard(stock,index) {
                         · ${escapeHtml(stock.market)}
                     </div>
                 </div>
-
                 <span class="badge">
                     ${stock.priceSource === "수집된 현재가"
                         ? "주가 수집" : "종가"}
@@ -1305,17 +1380,14 @@ function createMobileCard(stock,index) {
                     <small>순매수 투자자</small>
                     <strong>${badges || "-"}</strong>
                 </div>
-
                 <div class="info-item">
                     <small>순매수 수량</small>
                     <strong>${quantity(stock.net_quantity)}</strong>
                 </div>
-
                 <div class="info-item">
                     <small>순매수 금액</small>
                     <strong>${money(stock.net_amount)}</strong>
                 </div>
-
                 <div class="info-item">
                     <small>최근 거래일</small>
                     <strong>${escapeHtml(stock.lastDate || "-")}</strong>
@@ -1392,11 +1464,14 @@ function updateSortIndicators() {
 
 function syncSortControls() {
     $("sortSelect").value = sortKey;
+    $("mobileSortSelect").value = sortKey;
 
-    $("sortDirection").textContent =
-        sortDirection === -1
-            ? "↓ 내림차순"
-            : "↑ 오름차순";
+    const text = sortDirection === -1
+        ? "↓ 내림차순"
+        : "↑ 오름차순";
+
+    $("sortDirection").textContent = text;
+    $("mobileSortDirection").textContent = text;
 }
 
 /* 렌더링 */
@@ -1413,6 +1488,7 @@ function render() {
         $("doubleCount").textContent = "0";
         $("tripleCount").textContent = "0";
         $("resultCount").textContent = "0개 종목";
+        $("mobileResultCount").textContent = "0개 종목";
 
         tbody.innerHTML =
             `<tr><td colspan="10" class="empty">투자자를 선택하세요.</td></tr>`;
@@ -1483,11 +1559,14 @@ function render() {
     sortStocks(displayStocks);
     currentStocks = displayStocks;
 
+    const countText =
+        numberFormat.format(displayStocks.length) + "개 종목";
+
     $("totalCount").textContent =
         numberFormat.format(displayStocks.length);
 
-    $("resultCount").textContent =
-        numberFormat.format(displayStocks.length) + "개 종목";
+    $("resultCount").textContent = countText;
+    $("mobileResultCount").textContent = countText;
 
     updateSortIndicators();
 
@@ -1511,7 +1590,6 @@ function render() {
         return `
             <tr>
                 <td class="rank-cell">${index+1}</td>
-
                 <td>
                     <a href="${naverUrl(stock.code)}"
                         target="_blank"
@@ -1521,15 +1599,12 @@ function render() {
                     </a>
                     <span class="stock-code">${escapeHtml(stock.code)}</span>
                 </td>
-
                 <td>
                     <span class="badge market-badge">
                         ${escapeHtml(stock.market)}
                     </span>
                 </td>
-
                 <td>${createMiniChart(stock)}</td>
-
                 <td>
                     <span class="price">
                         ${stock.close > 0 ? money(stock.close) : "-"}
@@ -1541,13 +1616,11 @@ function render() {
                         ${stock.priceSource}
                     </span>
                 </td>
-
                 <td class="${changeClass}">
                     ${stock.change_rate === null
                         ? "-"
                         : formatRate(stock.change_rate)}
                 </td>
-
                 <td>${badges || "-"}</td>
                 <td class="positive">${quantity(stock.net_quantity)}</td>
                 <td class="positive">${money(stock.net_amount)}</td>
@@ -1606,12 +1679,14 @@ function setSort(key) {
 function changeSort(key) {
     sortKey = key;
     sortDirection = -1;
+
     syncSortControls();
     render();
 }
 
 function toggleSortDirection() {
     sortDirection *= -1;
+
     syncSortControls();
     render();
 }
@@ -1720,7 +1795,7 @@ async function refreshRealtimePrices() {
     }
 }
 
-/* 이벤트 연결 */
+/* 이벤트 */
 
 document.querySelectorAll(".market-tab").forEach(button => {
     button.addEventListener("click",() => {
@@ -1744,7 +1819,12 @@ $("sortSelect").addEventListener("change",event => {
     changeSort(event.target.value);
 });
 
+$("mobileSortSelect").addEventListener("change",event => {
+    changeSort(event.target.value);
+});
+
 $("sortDirection").addEventListener("click",toggleSortDirection);
+$("mobileSortDirection").addEventListener("click",toggleSortDirection);
 
 $("refreshButton").addEventListener(
     "click",refreshRealtimePrices
@@ -1759,17 +1839,6 @@ document.querySelectorAll("thead th[data-sort]").forEach(th => {
 
     th.title = "클릭하여 정렬 · 다시 클릭하면 정렬 방향 변경";
 });
-
-/* 중복 정렬 영역이 추가되지 않았는지 확인 */
-console.assert(
-    document.querySelectorAll("#mainSortPanel").length === 1,
-    "정렬 UI는 하나만 있어야 합니다."
-);
-
-console.assert(
-    document.querySelectorAll("#sortSelect").length === 1,
-    "정렬 선택 상자는 하나만 있어야 합니다."
-);
 
 /* 초기화 */
 
