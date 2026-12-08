@@ -1,20 +1,17 @@
 
 from naver_client import get_investor_data
-
-from analyzer import find_rows, get_date, DATE_FIELDS
-
+from analyzer import find_rows, get_date
 
 TEST_CODES = {
     "005930": "삼성전자",
     "001000": "신라섬유",
 }
 
-
 for code, name in TEST_CODES.items():
 
-    print("\n" + "=" * 50)
-    print(name, code)
-    print("=" * 50)
+    print("\n" + "=" * 55)
+    print(f"종목: {name} ({code})")
+    print("=" * 55)
 
     try:
         payload = get_investor_data(
@@ -31,15 +28,21 @@ for code, name in TEST_CODES.items():
             if get_date(row)
         })
 
-        print("API 내부 데이터 행:", len(rows))
-        print("확인된 거래일:", len(dates))
+        print("API 데이터 행:", len(rows))
+        print("거래일 수:", len(dates))
 
         for traded_date in dates:
-            print("-", traded_date)
+            print("거래일:", traded_date)
 
         if dates:
-            print("최신 데이터 날짜:", dates[-1])
+            print("최신 거래일:", dates[-1])
+
+            if "2026-12-08" in dates:
+                print("12월 8일 데이터: 확인")
+            else:
+                print("12월 8일 데이터: 없음")
 
     except Exception as e:
-        print("오류:", e)
+        print("API 오류:", repr(e))
 
+print("\n테스트 종료")
