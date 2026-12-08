@@ -2,6 +2,7 @@
 import json
 import os
 import math
+import re
 
 import pandas as pd
 import numpy as np
@@ -14,12 +15,30 @@ from analyzer import analyze
 # =====================================
 
 RAW_FILE = "data/merged.json"
-
 PRICE_FILE = "data/prices.json"
-
 PREVIOUS_FILE = "data/previous_ranking.json"
-
 OUTPUT_FILE = "data/ranking.json"
+
+
+# =====================================
+# 종목 코드 정규화
+# =====================================
+
+def normalize_code(code):
+
+    code = str(code or "").strip().upper()
+
+    if not re.fullmatch(r"[0-9A-Z]{6}", code):
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    if code == "000000":
+        raise ValueError(
+            f"잘못된 종목 코드: {code}"
+        )
+
+    return code
 
 
 # =====================================
@@ -41,9 +60,7 @@ def clean_values(data):
         return clean_values(data.tolist())
 
     if isinstance(data, pd.DataFrame):
-        return clean_values(
-            data.to_dict(orient="records")
-        )
+        return clean_values(data.to_dict(orient="records"))
 
     if isinstance(data, pd.Timestamp):
 
@@ -175,23 +192,6 @@ def save_json(path, data):
 
 
 # =====================================
-# 종목 코드 정규화
-# =====================================
-
-def normalize_code(code):
-
-    code = str(code or "").strip().zfill(6)
-
-    if not code.isdigit() or code == "000000":
-
-        raise ValueError(
-            f"잘못된 종목 코드: {code}"
-        )
-
-    return code
-
-
-# =====================================
 # 종목 저장 키
 # =====================================
 
@@ -211,6 +211,8 @@ def apply_previous_rank(current, previous):
 
     previous_map = {}
 
+    invalid_previous = 0
+
     for row in previous:
 
         if not isinstance(row, dict):
@@ -219,15 +221,24 @@ def apply_previous_rank(current, previous):
         try:
 
             key = (
-                str(row.get("market", "")).upper(),
-                str(row.get("investor", "")),
+                str(row.get("market", "")).strip().upper(),
+                str(row.get("investor", "")).strip(),
                 normalize_code(row.get("code"))
             )
 
         except ValueError:
+
+            invalid_previous += 1
             continue
 
         previous_map[key] = row
+
+    if invalid_previous:
+
+        print(
+            f"[알림] 이전 랭킹 잘못된 종목 코드 "
+            f"{invalid_previous}개 제외"
+        )
 
     results = []
 
@@ -235,10 +246,14 @@ def apply_previous_rank(current, previous):
 
         item = dict(row)
 
+        item["code"] = normalize_code(
+            item.get("code")
+        )
+
         key = (
-            str(item["market"]).upper(),
-            str(item["investor"]),
-            normalize_code(item["code"])
+            str(item["market"]).strip().upper(),
+            str(item["investor"]).strip(),
+            item["code"]
         )
 
         old = previous_map.get(key)
@@ -262,9 +277,6 @@ def apply_previous_rank(current, previous):
             except (ValueError, TypeError):
 
                 item["previous_rank"] = None
-
-        # 정확히 3일이면 신규
-        # 4일 이상이면 기존
 
         days = int(item.get("days", 0))
 
@@ -301,6 +313,8 @@ def attach_price_history(records):
 
     history_map = {}
 
+    invalid_stocks = 0
+
     for key, stock in stocks.items():
 
         if not isinstance(stock, dict):
@@ -310,7 +324,7 @@ def attach_price_history(records):
 
             market = str(
                 stock.get("market", "")
-            ).upper()
+            ).strip().upper()
 
             code = normalize_code(
                 stock.get("code")
@@ -322,6 +336,8 @@ def attach_price_history(records):
             )
 
         except ValueError:
+
+            invalid_stocks += 1
             continue
 
         prices = stock.get(
@@ -362,17 +378,21 @@ def attach_price_history(records):
                 continue
 
             normalized[date_string] = {
-
                 "date": date_string,
-
                 "close": close
-
             }
 
         history_map[storage] = sorted(
             normalized.values(),
             key=lambda x: x["date"]
         )[-23:]
+
+    if invalid_stocks:
+
+        print(
+            f"[알림] 주가 데이터 잘못된 종목 코드 "
+            f"{invalid_stocks}개 제외"
+        )
 
     linked = 0
 
@@ -455,9 +475,7 @@ def main():
         exist_ok=True
     )
 
-    # ---------------------------------
-    # 1. 원본 데이터 불러오기
-    # ---------------------------------
+    # 1. 원본 데이터
 
     records = load_json(
         RAW_FILE,
@@ -475,9 +493,7 @@ def main():
         f"원본 데이터: {len(records):,}행"
     )
 
-    # ---------------------------------
-    # 2. 이전 랭킹 불러오기
-    # ---------------------------------
+    # 2. 이전 랭킹
 
     previous = load_json(
         PREVIOUS_FILE,
@@ -488,9 +504,7 @@ def main():
         f"이전 랭킹: {len(previous):,}행"
     )
 
-    # ---------------------------------
     # 3. 투자자 분석
-    # ---------------------------------
 
     result = analyze(records)
 
@@ -508,18 +522,14 @@ def main():
         f"분석 결과: {len(current):,}행"
     )
 
-    # ---------------------------------
     # 4. 이전 순위 비교
-    # ---------------------------------
 
     current = apply_previous_rank(
         current,
         previous
     )
 
-    # ---------------------------------
     # 5. 신규 / 기존 판정
-    # ---------------------------------
 
     new_count = sum(
         1 for row in current
@@ -540,17 +550,11 @@ def main():
         f"기존 편입 (4일 이상): {existing_count:,}개"
     )
 
-    # ---------------------------------
     # 6. 편입 상태 검증
-    # ---------------------------------
 
-    validate_entry_status(
-        current
-    )
+    validate_entry_status(current)
 
-    # ---------------------------------
-    # 7. 주가 차트 데이터 연결
-    # ---------------------------------
+    # 7. 주가 차트 연결
 
     current, linked = attach_price_history(
         current
@@ -560,26 +564,20 @@ def main():
         f"\n주가 차트 연결: {linked}/{len(current)}"
     )
 
-    # ---------------------------------
-    # 8. JSON 데이터 정리
-    # ---------------------------------
+    # 8. 데이터 정리
 
     current = clean_values(
         current
     )
 
-    # ---------------------------------
-    # 9. ranking.json 저장
-    # ---------------------------------
+    # 9. 저장
 
     save_json(
         OUTPUT_FILE,
         current
     )
 
-    # ---------------------------------
-    # 10. 최종 저장 검증
-    # ---------------------------------
+    # 10. 저장 검증
 
     saved = load_json(
         OUTPUT_FILE,
@@ -596,9 +594,15 @@ def main():
         saved
     )
 
-    # ---------------------------------
-    # 11. 최종 결과
-    # ---------------------------------
+    # 11. 종목 코드 검증
+
+    for row in saved:
+
+        normalize_code(
+            row.get("code")
+        )
+
+    # 12. 최종 결과
 
     print("\n================================")
     print("           분석 완료")
@@ -624,6 +628,8 @@ def main():
         f"저장 파일: {OUTPUT_FILE}"
     )
 
+    print("종목 코드 검증: 성공")
+    print("JSON 저장 검증: 성공")
     print("\n시장 분석 작업 종료")
 
 
