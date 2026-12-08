@@ -55,27 +55,14 @@ DATE_FIELDS = [
 
 def normalize_stock_code(value):
 
-    """
-    숫자 및 영문 혼합 6자리 종목코드 지원.
-
-    예:
-    005930
-    000660
-    0126Z0
-
-    소문자는 대문자로 변환합니다.
-    """
-
     code = str(value or "").strip().upper()
 
     if not re.fullmatch(r"[0-9A-Z]{6}", code):
-
         raise ValueError(
             f"잘못된 종목 코드: {code}"
         )
 
     if code == "000000":
-
         raise ValueError(
             f"잘못된 종목 코드: {code}"
         )
@@ -100,9 +87,16 @@ def to_number(value):
             value
             .replace(",", "")
             .replace("+", "")
+            .replace("%", "")
         )
 
-        if value in ("", "-", "None", "null"):
+        if value.lower() in (
+            "",
+            "-",
+            "none",
+            "null",
+            "nan"
+        ):
             return None
 
         number = float(value)
@@ -142,6 +136,7 @@ def find_rows(obj):
 
     elif isinstance(obj, dict):
 
+        # dealTrendInfos를 포함한 모든 중첩 구조 탐색
         for value in obj.values():
 
             if isinstance(value, (dict, list)):
@@ -159,7 +154,8 @@ def get_date(row):
 
         value = row.get(key)
 
-        if value:
+        if value is not None and str(value).strip():
+
             return str(value).strip()
 
     return None
@@ -192,15 +188,28 @@ def normalize_date(value):
     if not value:
         return None
 
-    parsed_date = pd.to_datetime(
-        str(value),
-        errors="coerce"
-    )
+    value = str(value).strip()
 
-    if pd.isna(parsed_date):
+    # 네이버 API YYYYMMDD 형식
+    if re.fullmatch(r"\d{8}", value):
+
+        parsed = pd.to_datetime(
+            value,
+            format="%Y%m%d",
+            errors="coerce"
+        )
+
+    else:
+
+        parsed = pd.to_datetime(
+            value[:10],
+            errors="coerce"
+        )
+
+    if pd.isna(parsed):
         return None
 
-    return parsed_date.strftime("%Y-%m-%d")
+    return parsed.strftime("%Y-%m-%d")
 
 
 # =====================================
@@ -307,31 +316,85 @@ def normalize_rows(payload, code, name, market):
 
 def is_next_trading_day(previous_date, current_date):
 
-    """
-    주말을 고려한 거래일 간격 검증.
-
-    주의:
-    한국거래소의 임시 휴장일 및 공휴일은
-    별도 거래일 달력이 없으면 정확히 판별하지 못합니다.
-    """
-
     if current_date <= previous_date:
         return False
 
     expected = previous_date + timedelta(days=1)
 
     while expected.weekday() >= 5:
-
         expected += timedelta(days=1)
 
     return current_date == expected
 
 
 # =====================================
+# 거래일 목록 기반 연속성 검증
+# =====================================
+
+def is_consecutive_session(
+    previous_date,
+    current_date,
+    trading_calendar=None
+):
+
+    if current_date >= previous_date:
+        return False
+
+    if trading_calendar is None:
+
+        return is_next_trading_day(
+            current_date,
+            previous_date
+        )
+
+    calendar = sorted(
+        set(trading_calendar)
+    )
+
+    try:
+
+        previous_index = calendar.index(
+            previous_date
+        )
+
+        current_index = calendar.index(
+            current_date
+        )
+
+        return (
+            previous_index - current_index == 1
+        )
+
+    except ValueError:
+
+        return False
+
+
+# =====================================
 # 연속 순매수 일수 계산
 # =====================================
 
-def calculate_consecutive_days(group):
+def calculate_consecutive_days(
+    group,
+    trading_calendar=None
+):
+
+    consecutive = get_consecutive_records(
+        group,
+        trading_calendar
+    )
+
+    return len(consecutive)
+
+
+# =====================================
+# 최근 연속 순매수 데이터 추출
+# =====================================
+
+def get_consecutive_records(
+    group,
+    trading_calendar=None
+):
 
     group = group.sort_values(
         "date",
@@ -339,50 +402,16 @@ def calculate_consecutive_days(group):
     )
 
     if group.empty:
-        return 0
-
-    consecutive = 0
-    previous_date = None
-
-    for _, row in group.iterrows():
-
-        current_date = row["date"]
-        quantity = row["net_quantity"]
-
-        if pd.isna(quantity) or quantity <= 0:
-            break
-
-        if previous_date is not None:
-
-            if not is_next_trading_day(
-                current_date,
-                previous_date
-            ):
-                break
-
-        consecutive += 1
-        previous_date = current_date
-
-    return consecutive
-
-
-# =====================================
-# 최근 연속 순매수 데이터 추출
-# =====================================
-
-def get_consecutive_records(group):
-
-    group = group.sort_values(
-        "date",
-        ascending=False
-    )
+        return pd.DataFrame()
 
     records = []
+
     previous_date = None
 
     for _, row in group.iterrows():
 
         current_date = row["date"]
+
         quantity = row["net_quantity"]
 
         if pd.isna(quantity) or quantity <= 0:
@@ -390,13 +419,15 @@ def get_consecutive_records(group):
 
         if previous_date is not None:
 
-            if not is_next_trading_day(
+            if not is_consecutive_session(
+                previous_date,
                 current_date,
-                previous_date
+                trading_calendar
             ):
                 break
 
         records.append(row)
+
         previous_date = current_date
 
     return pd.DataFrame(records)
@@ -443,7 +474,7 @@ def analyze(records, previous=None):
     # =================================
 
     df["date"] = pd.to_datetime(
-        df["date"],
+        df["date"].astype(str),
         errors="coerce"
     ).dt.normalize()
 
@@ -505,6 +536,14 @@ def analyze(records, previous=None):
     )
 
     # =================================
+    # 거래일 달력
+    # =================================
+
+    trading_calendar = sorted(
+        df["date"].dropna().unique()
+    )
+
+    # =================================
     # 중복 거래일 제거
     # =================================
 
@@ -542,7 +581,8 @@ def analyze(records, previous=None):
         )
 
         consecutive = get_consecutive_records(
-            group
+            group,
+            trading_calendar
         )
 
         consecutive_days = len(consecutive)
@@ -550,15 +590,12 @@ def analyze(records, previous=None):
         if consecutive_days < 3:
             continue
 
+        # 최근 3거래일
         recent = consecutive.head(3)
 
         market, investor, code, name = key
 
         latest = recent.iloc[0]
-
-        is_new_entry = (
-            consecutive_days == 3
-        )
 
         results.append({
 
@@ -572,7 +609,9 @@ def analyze(records, previous=None):
 
             "days": int(consecutive_days),
 
-            "is_new_entry": is_new_entry,
+            "is_new_entry": (
+                consecutive_days == 3
+            ),
 
             "close": float(
                 latest["close"]
@@ -746,16 +785,15 @@ def analyze(records, previous=None):
 
 
 # =====================================
-# 실행 완료
+# 실행 완료 및 테스트
 # =====================================
 
 if __name__ == "__main__":
 
-    print(
-        "analyzer.py 모듈 준비 완료"
-    )
+    print("=" * 50)
+    print("analyzer.py 모듈 테스트")
+    print("=" * 50)
 
-    # 종목코드 검증 테스트
     test_codes = [
         "005930",
         "000660",
@@ -766,5 +804,59 @@ if __name__ == "__main__":
     for code in test_codes:
 
         print(
-            f"{code} -> {normalize_stock_code(code)}"
+            f"{code} -> "
+            f"{normalize_stock_code(code)}"
         )
+
+    # 날짜 테스트
+    test_dates = [
+        "20261208",
+        "2026-12-08"
+    ]
+
+    for value in test_dates:
+
+        print(
+            f"{value} -> "
+            f"{normalize_date(value)}"
+        )
+
+    # API 형식 테스트
+    test_payload = {
+        "dealTrendInfos": [
+            {
+                "bizdate": "20261208",
+                "individualPureBuyQuant": "+1,119,988",
+                "foreignerPureBuyQuant": "-1,102,295",
+                "organPureBuyQuant": "-56,744",
+                "closePrice": "186,200",
+                "compareToPreviousClosePrice": "700"
+            }
+        ]
+    }
+
+    test_rows = normalize_rows(
+        test_payload,
+        "005930",
+        "삼성전자",
+        "KOSPI"
+    )
+
+    print("\n네이버 API 데이터 테스트")
+
+    for row in test_rows:
+
+        print(
+            row["date"],
+            row["investor"],
+            row["net_quantity"]
+        )
+
+    assert len(test_rows) == 3
+
+    assert all(
+        row["date"] == "2026-12-08"
+        for row in test_rows
+    )
+
+    print("\n모든 기본 테스트 성공")
