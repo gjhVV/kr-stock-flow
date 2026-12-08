@@ -28,11 +28,12 @@ concurrency:
 
 jobs:
   collect:
-    name: Collect Realtime Stock Prices
+    name: Collect and Verify Stock Data
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
+
       # 1. 저장소 가져오기
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,12 +54,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 4. 기존 파일 확인
+      # 4. 입력 파일 확인
       - name: Check input files
         run: |
           test -f data/ranking.json
-          test -f check_ranking.py
           test -f realtime_price.py
+          test -f check_ranking.py
+          test -f check_net_buying.py
 
           python - <<'PY'
           import json
@@ -73,19 +75,19 @@ jobs:
           PY
 
       # 5. 랭킹 데이터 정밀 검증
-      - name: Verify ranking data
+      - name: Verify Ranking Data
         run: |
           python check_ranking.py
 
-      # 6. 기존 데이터 백업
+      # 6. 기존 실시간 데이터 백업
       - name: Backup previous realtime prices
         run: |
           mkdir -p data
 
           if [ -f data/realtime_prices.json ]; then
             cp data/realtime_prices.json \
-               data/realtime_prices_backup.json
-            echo "기존 데이터 백업 완료"
+              data/realtime_prices_backup.json
+            echo "기존 주가 데이터 백업 완료"
           else
             echo "최초 실행: 기존 데이터 없음"
           fi
@@ -99,12 +101,16 @@ jobs:
             --all \
             --workers "${WORKERS}"
 
-      # 8. 결과 검증
-      - name: Verify collection results
+      # 8. 실시간 주가 결과 검증
+      - name: Verify Realtime Price Data
         run: |
           python - <<'PY'
           import json
+          import re
+
           from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
 
           path = Path("data/realtime_prices.json")
 
@@ -114,24 +120,27 @@ jobs:
           with path.open(encoding="utf-8") as f:
               data = json.load(f)
 
-          stocks = data.get("stocks", [])
+          if not isinstance(data, dict):
+              raise SystemExit("주가 JSON 구조 오류")
+
+          stocks = data.get("stocks")
+
+          if not isinstance(stocks, list) or not stocks:
+              raise SystemExit("주가 데이터가 비어 있습니다.")
+
           total = data.get("total", 0)
           success = data.get("success", 0)
           failed = data.get("failed", 0)
 
-          print("=" * 50)
-          print("실시간 주가 수집 검증")
-          print("=" * 50)
+          print("=" * 55)
+          print("실시간 주가 검증")
+          print("=" * 55)
 
           print("전체:", total)
           print("성공:", success)
           print("실패:", failed)
           print("저장 종목:", len(stocks))
-          print("소요 시간:", data.get("elapsed_seconds"))
           print("수집 완료:", data.get("updated_at"))
-
-          if not isinstance(stocks, list) or not stocks:
-              raise SystemExit("수집 데이터가 비어 있습니다.")
 
           if success != len(stocks):
               raise SystemExit("성공 수와 저장 종목 수 불일치")
@@ -139,13 +148,68 @@ jobs:
           if total != success + failed:
               raise SystemExit("전체 수와 성공·실패 합계 불일치")
 
-          if failed > 0:
-              print("주의: 일부 종목 수집 실패")
+          if failed != 0:
+              raise SystemExit("실패 종목이 존재합니다.")
 
-          print("기본 결과 검증 완료")
+          codes = set()
+
+          for stock in stocks:
+
+              if not isinstance(stock, dict):
+                  raise SystemExit("잘못된 종목 데이터")
+
+              code = str(stock.get("code", "")).strip()
+
+              if not re.fullmatch(r"\d{6}", code):
+                  raise SystemExit(f"종목코드 오류: {code}")
+
+              if code in codes:
+                  raise SystemExit(f"종목코드 중복: {code}")
+
+              codes.add(code)
+
+              price = stock.get("price")
+              previous_close = stock.get("previous_close")
+
+              if not isinstance(price, (int, float)) or price <= 0:
+                  raise SystemExit(f"현재가 오류: {code}")
+
+              if not isinstance(previous_close, (int, float)) or previous_close <= 0:
+                  raise SystemExit(f"전일 종가 오류: {code}")
+
+              fetched_at = stock.get("fetched_at")
+
+              if not fetched_at:
+                  raise SystemExit(f"수집 시각 누락: {code}")
+
+              datetime.fromisoformat(fetched_at)
+
+          updated_at = data.get("updated_at")
+
+          if not updated_at:
+              raise SystemExit("전체 수집 시각 누락")
+
+          updated_time = datetime.fromisoformat(updated_at)
+
+          if updated_time.tzinfo is None:
+              raise SystemExit("수집 시각 시간대 정보 누락")
+
+          if updated_time.astimezone(ZoneInfo("Asia/Seoul")).date() != datetime.now(ZoneInfo("Asia/Seoul")).date():
+              raise SystemExit("수집 날짜가 오늘 날짜와 다릅니다.")
+
+          print("종목코드 중복: 0")
+          print("가격 데이터 검증: PASS")
+          print("수집 시각 검증: PASS")
+          print("실시간 주가 검증: PASS")
+
           PY
 
-      # 9. 실패 데이터 확인
+      # 9. 투자자별 실제 순매수 검증
+      - name: Verify Investor Net Buying
+        run: |
+          python check_net_buying.py
+
+      # 10. 실패 데이터 확인
       - name: Check failure records
         if: always()
         run: |
@@ -164,11 +228,14 @@ jobs:
           print("최종 실패 종목:", len(failures))
 
           for item in failures[:20]:
-              print(item.get("code"), item.get("error"))
+              print(
+                  item.get("code"),
+                  item.get("error")
+              )
           PY
           fi
 
-      # 10. GitHub 저장
+      # 11. GitHub 저장
       - name: Commit realtime price data
         if: success()
         run: |
@@ -190,7 +257,7 @@ jobs:
             git push
           fi
 
-      # 11. 결과 아티팩트 업로드
+      # 12. 결과 아티팩트 업로드
       - name: Upload realtime price results
         if: always()
         uses: actions/upload-artifact@v4
@@ -203,10 +270,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # 12. 작업 종료
+      # 13. 작업 종료
       - name: Complete
         if: always()
         run: |
-          echo "실시간 주가 수집 작업 종료"
+          echo "실시간 주가 수집 및 검증 작업 종료"
           echo "Workflow: ${{ github.workflow }}"
           echo "Run ID: ${{ github.run_id }}"
