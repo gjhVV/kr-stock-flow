@@ -4,19 +4,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101d35">
-<title>국내 투자자 순매수 랭킹</title>
+<meta name="theme-color" content="#ffffff">
+<title>투자자별 순매수 랭킹</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 :root {
-    --bg: #f3f5f9;
+    --bg: #f5f7fa;
     --card: #ffffff;
-    --text: #172033;
-    --muted: #718096;
-    --line: #e8edf4;
-    --blue: #2563eb;
+    --text: #202632;
+    --muted: #8490a0;
+    --line: #e9edf2;
+    --blue: #1769e0;
     --red: #e53935;
     --down: #2563eb;
     --green: #16a34a;
@@ -24,42 +26,51 @@
 
 body {
     margin: 0;
-    padding: 20px;
+    padding: 16px;
     background: var(--bg);
     color: var(--text);
     font-family: Arial, "Noto Sans KR", sans-serif;
 }
 
+button, input, select {
+    font: inherit;
+}
+
 .container {
-    max-width: 1500px;
+    max-width: 1450px;
     margin: auto;
 }
 
+/* 헤더 */
+
 .header {
-    background: #101d35;
-    color: white;
-    padding: 24px;
-    border-radius: 16px;
-    margin-bottom: 18px;
+    background: #ffffff;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    margin-bottom: 14px;
 }
 
 .header h1 {
-    font-size: 25px;
-    margin: 0 0 8px;
+    font-size: 23px;
+    margin: 0 0 7px;
+    font-weight: 800;
 }
 
 .header p {
-    color: #b9c6da;
-    font-size: 13px;
+    color: var(--muted);
+    font-size: 12px;
     margin: 0;
 }
 
+/* 패널 */
+
 .panel {
-    background: white;
-    padding: 18px;
-    border-radius: 14px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 8px #00000006;
+    background: var(--card);
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 13px;
 }
 
 label {
@@ -71,16 +82,24 @@ label {
 
 input[type="search"] {
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     border: 1px solid #dce2ea;
-    border-radius: 9px;
+    border-radius: 8px;
     font-size: 14px;
+    outline: none;
 }
+
+input[type="search"]:focus,
+select:focus {
+    border-color: var(--blue);
+}
+
+/* 투자자 */
 
 .investors {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 8px;
     margin-top: 10px;
 }
 
@@ -88,71 +107,75 @@ input[type="search"] {
     display: flex;
     align-items: center;
     gap: 7px;
-    background: #f1f5f9;
-    padding: 11px 14px;
-    border-radius: 9px;
-    margin: 0;
+    background: #f2f5f9;
+    padding: 10px 13px;
+    border-radius: 7px;
     cursor: pointer;
+    margin: 0;
 }
 
 .investor-option input {
-    width: auto;
     margin: 0;
+    accent-color: var(--blue);
 }
+
+/* 요약 */
 
 .summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 9px;
     margin-top: 17px;
 }
 
 .summary-card {
     border: 1px solid var(--line);
-    border-radius: 11px;
-    padding: 15px 8px;
+    border-radius: 9px;
+    padding: 13px 7px;
     background: white;
     cursor: pointer;
     text-align: center;
 }
 
 .summary-card.active {
-    border: 2px solid var(--blue);
-    background: #eff6ff;
+    border: 1px solid var(--blue);
+    background: #f0f6ff;
 }
 
 .summary-card small {
     display: block;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .summary-card strong {
     display: block;
-    font-size: 23px;
-    margin-top: 7px;
+    font-size: 21px;
+    margin-top: 6px;
 }
 
 .summary-card.active strong {
     color: var(--blue);
 }
 
+/* 상태 */
+
 .status {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.7;
-    margin-top: 13px;
+    margin-top: 12px;
     overflow-wrap: anywhere;
 }
 
 .price-status {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .live-dot {
@@ -160,7 +183,6 @@ input[type="search"] {
     height: 8px;
     background: var(--green);
     border-radius: 50%;
-    display: inline-block;
     flex-shrink: 0;
 }
 
@@ -171,8 +193,8 @@ input[type="search"] {
 .refresh-button {
     border: 1px solid #dce2ea;
     background: white;
-    border-radius: 8px;
-    padding: 8px 12px;
+    border-radius: 7px;
+    padding: 7px 11px;
     cursor: pointer;
 }
 
@@ -181,19 +203,21 @@ input[type="search"] {
     cursor: wait;
 }
 
+/* 시장 탭 */
+
 .market-tabs {
     display: flex;
-    gap: 8px;
-    margin-bottom: 15px;
+    gap: 7px;
+    margin-bottom: 13px;
 }
 
 .market-tab {
     flex: 1;
-    padding: 13px;
+    padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     background: white;
-    color: var(--muted);
+    color: #687386;
     font-weight: bold;
     cursor: pointer;
 }
@@ -204,6 +228,16 @@ input[type="search"] {
     border-color: var(--blue);
 }
 
+/* 결과 및 정렬 */
+
+.result-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .result-title {
     font-size: 16px;
     font-weight: bold;
@@ -211,47 +245,91 @@ input[type="search"] {
 
 .result-count {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     margin-top: 5px;
 }
+
+.sort-area {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sort-area label {
+    margin: 0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.sort-select {
+    min-width: 155px;
+    padding: 10px;
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    background: white;
+    font-size: 12px;
+    outline: none;
+}
+
+.direction-button {
+    border: 1px solid #dce2ea;
+    background: white;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #475569;
+}
+
+/* 테이블 */
 
 .table-wrap {
     overflow-x: auto;
     background: white;
-    border-radius: 12px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
 }
 
 table {
     width: 100%;
-    min-width: 1100px;
+    min-width: 1080px;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 th {
-    background: #edf2f8;
-    padding: 13px 10px;
+    background: #f3f6fa;
+    padding: 13px 9px;
     white-space: nowrap;
-    cursor: pointer;
     text-align: right;
+    cursor: pointer;
+    color: #475569;
 }
 
-th:first-child, td:first-child,
-th:nth-child(2), td:nth-child(2),
-th:nth-child(3), td:nth-child(3),
-th.chart-heading, td.chart-cell {
+th:first-child,
+td:first-child,
+th:nth-child(2),
+td:nth-child(2),
+th:nth-child(3),
+td:nth-child(3),
+th.chart-heading,
+td.chart-cell {
     text-align: center;
 }
 
+th.sorted {
+    color: var(--blue);
+}
+
 td {
-    padding: 12px 10px;
+    padding: 12px 9px;
     border-bottom: 1px solid var(--line);
     text-align: right;
     white-space: nowrap;
 }
 
 tbody tr:hover {
-    background: #f1f7ff;
+    background: #f4f8ff;
 }
 
 .stock-link {
@@ -265,20 +343,28 @@ tbody tr:hover {
 }
 
 .price {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
 }
 
 .price-change {
     display: block;
-    margin-top: 5px;
-    font-size: 12px;
+    margin-top: 4px;
+    font-size: 11px;
     font-weight: bold;
 }
 
-.rise { color: var(--red); }
-.fall { color: var(--down); }
-.flat { color: var(--muted); }
+.rise {
+    color: var(--red);
+}
+
+.fall {
+    color: var(--down);
+}
+
+.flat {
+    color: var(--muted);
+}
 
 .positive {
     color: var(--red);
@@ -292,38 +378,13 @@ tbody tr:hover {
     color: var(--muted);
 }
 
-.mini-chart {
-    width: 125px;
-    height: 43px;
-    display: block;
-    margin: auto;
-}
-
-.chart-empty {
-    width: 125px;
-    height: 43px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: auto;
-    color: #94a3b8;
-    font-size: 11px;
-}
-
-.chart-date {
-    display: block;
-    color: #94a3b8;
-    font-size: 10px;
-    margin-top: 3px;
-}
-
 .badge {
     display: inline-block;
     padding: 4px 7px;
     border-radius: 5px;
     background: #eaf2ff;
     color: var(--blue);
-    font-size: 11px;
+    font-size: 10px;
     margin: 2px;
 }
 
@@ -332,80 +393,117 @@ tbody tr:hover {
     background: #f1f5f9;
 }
 
+.mini-chart {
+    width: 115px;
+    height: 40px;
+    display: block;
+    margin: auto;
+}
+
+.chart-empty {
+    width: 115px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.chart-date {
+    display: block;
+    color: #94a3b8;
+    font-size: 9px;
+    margin-top: 3px;
+}
+
 .empty {
     padding: 35px;
     text-align: center;
     color: var(--muted);
 }
 
-/* 모바일 카드 */
+/* 모바일 */
 
 .mobile-stocks {
     display: none;
-    gap: 12px;
+    gap: 10px;
 }
 
 .stock-card {
     background: white;
     border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: 15px;
-    box-shadow: 0 2px 7px #00000005;
+    border-radius: 11px;
+    padding: 14px;
 }
 
 .stock-card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
 }
 
 .stock-card-name {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: bold;
 }
 
 .stock-card-code {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 10px;
     margin-top: 5px;
+}
+
+.stock-card-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 15px;
 }
 
 .stock-card-price {
     font-size: 23px;
-    font-weight: bold;
-    margin-top: 14px;
+    font-weight: 800;
+    letter-spacing: -.5px;
 }
 
 .stock-card-change {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
     margin-top: 5px;
 }
 
 .stock-card-chart {
-    margin: 12px 0;
-    padding: 9px 0;
+    margin-top: 12px;
+    padding: 8px 0;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
 }
 
 .stock-card-chart .mini-chart {
     width: 100%;
-    height: 55px;
+    height: 45px;
+}
+
+.stock-card-chart .chart-empty {
+    width: 100%;
+    height: 35px;
 }
 
 .stock-card-info {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 13px 8px;
+    gap: 12px 8px;
     margin-top: 13px;
 }
 
 .info-item small {
     display: block;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 10px;
     margin-bottom: 5px;
 }
 
@@ -419,9 +517,9 @@ tbody tr:hover {
     align-items: center;
     gap: 8px;
     margin-top: 13px;
-    padding-top: 12px;
+    padding-top: 11px;
     border-top: 1px solid var(--line);
-    font-size: 11px;
+    font-size: 10px;
     color: var(--muted);
 }
 
@@ -431,27 +529,33 @@ tbody tr:hover {
     font-weight: bold;
 }
 
+/* 반응형 */
+
 @media(max-width:700px) {
     body {
-        padding: 10px;
+        padding: 9px;
     }
 
     .header {
-        padding: 19px;
-        border-radius: 13px;
+        padding: 17px;
+        margin-bottom: 10px;
     }
 
     .header h1 {
-        font-size: 21px;
+        font-size: 20px;
     }
 
     .panel {
-        padding: 13px;
-        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+
+    .summary {
+        gap: 6px;
     }
 
     .summary-card {
-        padding: 13px 5px;
+        padding: 12px 4px;
     }
 
     .summary-card small {
@@ -463,8 +567,31 @@ tbody tr:hover {
     }
 
     .market-tab {
-        padding: 12px 5px;
-        font-size: 13px;
+        padding: 11px 4px;
+        font-size: 12px;
+    }
+
+    .result-panel {
+        display: block;
+    }
+
+    .sort-area {
+        margin-top: 13px;
+        width: 100%;
+    }
+
+    .sort-area label {
+        font-size: 11px;
+    }
+
+    .sort-select {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 7px;
+    }
+
+    .direction-button {
+        padding: 11px;
     }
 
     .table-wrap {
@@ -475,44 +602,56 @@ tbody tr:hover {
         display: grid;
     }
 
+    .stock-card {
+        padding: 13px;
+    }
+
     .stock-card-price {
-        font-size: 22px;
+        font-size: 21px;
     }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <header class="header">
-    <h1>📈 투자자별 3일 연속 순매수</h1>
+    <h1>📈 투자자별 순매수 랭킹</h1>
     <p>국내 주식 투자자 분석 · KOSPI / KOSDAQ</p>
 </header>
 
 <section class="panel">
 
     <label for="search">종목 검색</label>
-    <input type="search" id="search"
+
+    <input type="search"
+           id="search"
            placeholder="종목명 또는 종목코드 검색">
 
-    <label style="margin-top:18px">투자자 선택</label>
+    <label style="margin-top:17px">투자자 선택</label>
 
     <div class="investors">
+
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="외국인" checked> 외국인
+                   value="외국인" checked>
+            외국인
         </label>
 
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="기관" checked> 기관
+                   value="기관" checked>
+            기관
         </label>
 
         <label class="investor-option">
             <input type="checkbox" class="investor"
-                   value="개인" checked> 개인
+                   value="개인" checked>
+            개인
         </label>
+
     </div>
 
     <input type="hidden" id="matchCount" value="0">
@@ -520,19 +659,22 @@ tbody tr:hover {
     <div class="summary">
 
         <div class="summary-card active"
-             data-count="0" onclick="setMatchCount(0)">
+             data-count="0"
+             onclick="setMatchCount(0)">
             <small>전체 종목</small>
             <strong id="totalCount">0</strong>
         </div>
 
         <div class="summary-card"
-             data-count="2" onclick="setMatchCount(2)">
+             data-count="2"
+             onclick="setMatchCount(2)">
             <small>2개 이상 순매수</small>
             <strong id="doubleCount">0</strong>
         </div>
 
         <div class="summary-card"
-             data-count="3" onclick="setMatchCount(3)">
+             data-count="3"
+             onclick="setMatchCount(3)">
             <small>3개 모두 순매수</small>
             <strong id="tripleCount">0</strong>
         </div>
@@ -545,7 +687,8 @@ tbody tr:hover {
 
     <div class="price-status">
         <span class="live-dot" id="liveDot"></span>
-        <span id="priceUpdated">주가 데이터 확인 중...</span>
+        <span id="priceUpdated">주가 확인 중...</span>
+
         <button class="refresh-button"
                 id="refreshButton">
             ↻ 새로고침
@@ -555,38 +698,89 @@ tbody tr:hover {
 </section>
 
 <div class="market-tabs">
-    <button class="market-tab active" data-market="전체">전체</button>
-    <button class="market-tab" data-market="KOSPI">코스피</button>
-    <button class="market-tab" data-market="KOSDAQ">코스닥</button>
+
+    <button class="market-tab active"
+            data-market="전체">전체</button>
+
+    <button class="market-tab"
+            data-market="KOSPI">코스피</button>
+
+    <button class="market-tab"
+            data-market="KOSDAQ">코스닥</button>
+
 </div>
 
 <section class="panel">
-    <div class="result-title" id="resultTitle">전체 종목</div>
-    <div class="result-count" id="resultCount"></div>
+
+    <div class="result-panel">
+
+        <div>
+            <div class="result-title" id="resultTitle">
+                전체 종목
+            </div>
+
+            <div class="result-count" id="resultCount">
+                0개 종목
+            </div>
+        </div>
+
+        <div class="sort-area">
+
+            <label for="sortSelect">정렬</label>
+
+            <select id="sortSelect" class="sort-select">
+                <option value="net_amount">순매수 금액순</option>
+                <option value="net_quantity">순매수 수량순</option>
+                <option value="close">현재가 높은 순</option>
+                <option value="change_rate">등락률 높은 순</option>
+                <option value="matchedCount">투자자 수 순</option>
+                <option value="displayRank">기존 순위순</option>
+                <option value="name">종목명 가나다순</option>
+            </select>
+
+            <button id="directionButton"
+                    class="direction-button"
+                    title="정렬 방향 변경">
+                ↓ 내림차순
+            </button>
+
+        </div>
+
+    </div>
+
 </section>
 
 <!-- PC 테이블 -->
 
 <div class="table-wrap">
+
 <table>
+
 <thead>
 <tr>
-    <th data-sort="displayRank">순위 ↕</th>
-    <th data-sort="name">종목명 ↕</th>
-    <th data-sort="market">시장 ↕</th>
+    <th data-sort="displayRank">순위</th>
+    <th data-sort="name">종목명</th>
+    <th data-sort="market">시장</th>
     <th class="chart-heading">최근 1개월</th>
-    <th data-sort="close">현재가 ↕</th>
-    <th data-sort="change_rate">등락률 ↕</th>
-    <th>순매수 투자자</th>
-    <th data-sort="net_quantity">순매수 수량 ↕</th>
-    <th data-sort="net_amount">순매수 금액 ↕</th>
+    <th data-sort="close">현재가</th>
+    <th data-sort="change_rate">등락률</th>
+    <th data-sort="matchedCount">투자자</th>
+    <th data-sort="net_quantity">순매수 수량</th>
+    <th data-sort="net_amount">순매수 금액</th>
     <th>거래일</th>
 </tr>
 </thead>
+
 <tbody id="stockTable">
-<tr><td colspan="10" class="empty">데이터 불러오는 중...</td></tr>
+<tr>
+    <td colspan="10" class="empty">
+        데이터 불러오는 중...
+    </td>
+</tr>
 </tbody>
+
 </table>
+
 </div>
 
 <!-- 모바일 카드 -->
@@ -600,20 +794,29 @@ tbody tr:hover {
 <script>
 "use strict";
 
+/* 기본 상태 */
+
 let rawData = [];
 let stocks = [];
 let currentStocks = [];
+
 let realtimePrices = new Map();
 let realtimeUpdatedAt = null;
 
 let selectedMarket = "전체";
+
 let sortKey = "net_amount";
 let sortDirection = -1;
+
 let refreshing = false;
 
 const investors = ["외국인", "기관", "개인"];
+
 const numberFormat = new Intl.NumberFormat("ko-KR");
+
 const REFRESH_INTERVAL = 60000;
+
+/* 숫자 */
 
 function toNumber(value) {
     if (value === null || value === undefined || value === "") {
@@ -621,6 +824,7 @@ function toNumber(value) {
     }
 
     const n = Number(String(value).replace(/,/g, ""));
+
     return Number.isFinite(n) ? n : null;
 }
 
@@ -638,21 +842,27 @@ function quantity(value) {
 
 function formatSigned(value) {
     const n = toNumber(value);
+
     if (n === null) return "-";
 
     const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
 
-    return prefix + numberFormat.format(Math.abs(Math.round(n)));
+    return prefix + numberFormat.format(
+        Math.abs(Math.round(n))
+    );
 }
 
 function formatRate(value) {
     const n = toNumber(value);
+
     if (n === null) return "-";
 
     const prefix = n > 0 ? "+" : n < 0 ? "-" : "";
 
     return prefix + Math.abs(n).toFixed(2) + "%";
 }
+
+/* HTML 안전 처리 */
 
 function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -663,6 +873,8 @@ function escapeHtml(value) {
         "'": "&#39;"
     })[char]);
 }
+
+/* 종목코드 */
 
 function normalizeCode(value) {
     if (value === null || value === undefined) return null;
@@ -684,6 +896,8 @@ function normalizeCode(value) {
     return code;
 }
 
+/* 선택 */
+
 function selectedInvestors() {
     return Array.from(
         document.querySelectorAll(".investor:checked")
@@ -691,7 +905,9 @@ function selectedInvestors() {
 }
 
 function setMatchCount(count) {
-    document.getElementById("matchCount").value = String(count);
+    document.getElementById("matchCount").value =
+        String(count);
+
     render();
 }
 
@@ -708,7 +924,7 @@ function updateActiveCard() {
     });
 }
 
-/* 날짜 표시 */
+/* 날짜 */
 
 function formatDateTime(value) {
     if (!value) return "-";
@@ -733,6 +949,7 @@ function formatDateTime(value) {
 /* 실시간 주가 */
 
 async function loadRealtimePrices() {
+
     const response = await fetch(
         "./data/realtime_prices.json?t=" + Date.now(),
         { cache: "no-store" }
@@ -751,6 +968,7 @@ async function loadRealtimePrices() {
     const nextPrices = new Map();
 
     data.stocks.forEach(row => {
+
         if (!row) return;
 
         const code = normalizeCode(row.code);
@@ -767,6 +985,7 @@ async function loadRealtimePrices() {
             change_rate: toNumber(row.change_rate),
             fetched_at: row.fetched_at || null
         });
+
     });
 
     if (!nextPrices.size) {
@@ -776,12 +995,10 @@ async function loadRealtimePrices() {
     realtimePrices = nextPrices;
     realtimeUpdatedAt = data.updated_at || null;
 
-    const status = document.getElementById("priceUpdated");
-    const dot = document.getElementById("liveDot");
+    document.getElementById("liveDot")
+        .classList.remove("error");
 
-    dot.classList.remove("error");
-
-    status.textContent =
+    document.getElementById("priceUpdated").textContent =
         `주가 ${nextPrices.size}/${data.stocks.length}개 · ` +
         `수집 ${formatDateTime(realtimeUpdatedAt)}`;
 }
@@ -790,14 +1007,16 @@ function getRealtimeStock(stock) {
     return realtimePrices.get(stock.code) || null;
 }
 
-/* 차트 데이터 */
+/* 차트 */
 
 function normalizeHistory(history) {
+
     if (!Array.isArray(history)) return [];
 
     const unique = new Map();
 
     history.forEach(item => {
+
         if (!item || !item.date) return;
 
         const close = toNumber(item.close);
@@ -808,6 +1027,7 @@ function normalizeHistory(history) {
             date: String(item.date),
             close
         });
+
     });
 
     return Array.from(unique.values())
@@ -815,15 +1035,78 @@ function normalizeHistory(history) {
         .slice(-23);
 }
 
-/* 종목 통합 */
+function createMiniChart(stock) {
+
+    const prices = normalizeHistory(stock.price_history);
+
+    if (prices.length < 2) {
+        return `<div class="chart-empty">차트 없음</div>`;
+    }
+
+    const values = prices.map(item => item.close);
+
+    const first = values[0];
+    const last = values[values.length - 1];
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+
+    const width = 125;
+    const height = 43;
+    const padding = 3;
+
+    const points = values.map((value, index) => {
+
+        const x = padding +
+            index * (width - padding * 2) /
+            (values.length - 1);
+
+        const y = height - padding -
+            ((value - min) / range) *
+            (height - padding * 2);
+
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
+
+    }).join(" ");
+
+    const color = last >= first ? "#e53935" : "#2563eb";
+
+    return `
+        <svg class="mini-chart"
+             viewBox="0 0 ${width} ${height}"
+             role="img"
+             aria-label="최근 주가 차트">
+
+            <polyline points="${points}"
+                fill="none"
+                stroke="${color}"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+        </svg>
+
+        <span class="chart-date">
+            ${escapeHtml(prices[0].date.slice(5))}
+            ~
+            ${escapeHtml(prices[prices.length - 1].date.slice(5))}
+        </span>
+    `;
+}
+
+/* 투자자 데이터 */
 
 function groupStocks(data) {
+
     const map = new Map();
 
     data.forEach(row => {
+
         if (!row || !investors.includes(row.investor)) return;
 
         const code = normalizeCode(row.code);
+
         if (!code) return;
 
         const market = String(row.market || "").toUpperCase();
@@ -833,6 +1116,7 @@ function groupStocks(data) {
         const key = market + "_" + code;
 
         if (!map.has(key)) {
+
             map.set(key, {
                 code,
                 name: row.name || code,
@@ -845,6 +1129,7 @@ function groupStocks(data) {
                 dates: Array.isArray(row.dates) ? row.dates : [],
                 price_history: normalizeHistory(row.price_history)
             });
+
         }
 
         const stock = map.get(key);
@@ -865,12 +1150,17 @@ function groupStocks(data) {
         }
 
         const close = toNumber(row.close);
-        if (close !== null && close > 0) stock.close = close;
+
+        if (close !== null && close > 0) {
+            stock.close = close;
+        }
 
         const change = toNumber(row.change);
+
         if (change !== null) stock.change = change;
 
         const rate = toNumber(row.change_rate);
+
         if (rate !== null) stock.change_rate = rate;
 
         if (Array.isArray(row.dates) && row.dates.length) {
@@ -882,14 +1172,14 @@ function groupStocks(data) {
         if (history.length > stock.price_history.length) {
             stock.price_history = history;
         }
+
     });
 
     return Array.from(map.values());
 }
 
-/* 순매수 판정 */
-
 function isNetBuying(row) {
+
     if (!row) return false;
 
     const value = toNumber(row.net_quantity);
@@ -898,84 +1188,34 @@ function isNetBuying(row) {
 }
 
 function getInvestorData(stock, selected) {
+
     return selected.filter(name =>
         isNetBuying(stock.investors[name])
     );
+
 }
 
 function calculateTotals(stock, matched) {
+
     let netQuantity = 0;
     let netAmount = 0;
 
     matched.forEach(name => {
+
         const row = stock.investors[name];
 
         netQuantity += toNumber(row.net_quantity) || 0;
         netAmount += toNumber(row.net_amount) || 0;
+
     });
 
     return { netQuantity, netAmount };
 }
 
-/* 차트 */
-
-function createMiniChart(stock) {
-    const prices = normalizeHistory(stock.price_history);
-
-    if (prices.length < 2) {
-        return `<div class="chart-empty">차트 데이터 없음</div>`;
-    }
-
-    const values = prices.map(item => item.close);
-
-    const first = values[0];
-    const last = values[values.length - 1];
-
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const range = max - min || 1;
-
-    const width = 125;
-    const height = 43;
-    const padding = 3;
-
-    const points = values.map((value, index) => {
-        const x = padding +
-            index * (width - padding * 2) /
-            (values.length - 1);
-
-        const y = height - padding -
-            ((value - min) / range) *
-            (height - padding * 2);
-
-        return `${x.toFixed(2)},${y.toFixed(2)}`;
-    }).join(" ");
-
-    const color = last >= first ? "#e53935" : "#2563eb";
-
-    return `
-        <svg class="mini-chart"
-             viewBox="0 0 ${width} ${height}"
-             role="img"
-             aria-label="최근 주가 차트">
-            <polyline points="${points}"
-                fill="none"
-                stroke="${color}"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"/>
-        </svg>
-        <span class="chart-date">
-            ${escapeHtml(prices[0].date.slice(5))}
-            ~
-            ${escapeHtml(prices[prices.length - 1].date.slice(5))}
-        </span>
-    `;
-}
-
-/* 가격 표시 */
+/* 가격 */
 
 function priceInfo(stock) {
+
     const realtime = getRealtimeStock(stock);
 
     return {
@@ -984,17 +1224,20 @@ function priceInfo(stock) {
         close: realtime?.price ?? stock.close,
         change: realtime?.change ?? stock.change,
         change_rate: realtime?.change_rate ?? stock.change_rate,
-        priceSource: realtime ? "수집된 현재가" : "기존 종가"
+        priceSource: realtime ? "수집 현재가" : "기존 종가"
     };
 }
 
 function getChangeClass(value) {
+
     if (value > 0) return "rise";
     if (value < 0) return "fall";
+
     return "flat";
 }
 
 function createChangeText(stock) {
+
     if (stock.change === null) return "-";
 
     let text;
@@ -1016,30 +1259,36 @@ function createChangeText(stock) {
     return text;
 }
 
+/* 네이버 링크 */
+
+function naverUrl(code) {
+
+    return "https://m.stock.naver.com/domestic/stock/" +
+        encodeURIComponent(code) +
+        "/total?domesticStockExchange=KRX";
+
+}
+
 /* 모바일 카드 */
 
 function createMobileCard(stock, index) {
-    const changeClass = getChangeClass(
-        stock.change || 0
-    );
+
+    const changeClass = getChangeClass(stock.change || 0);
 
     const badges = stock.matched.map(name =>
         `<span class="badge">${escapeHtml(name)}</span>`
     ).join("");
 
-    const naverUrl =
-        "https://m.stock.naver.com/domestic/stock/" +
-        encodeURIComponent(stock.code) +
-        "/total?domesticStockExchange=KRX";
-
     return `
         <article class="stock-card">
 
             <div class="stock-card-top">
+
                 <div>
                     <div class="stock-card-name">
                         ${index + 1}. ${escapeHtml(stock.name)}
                     </div>
+
                     <div class="stock-card-code">
                         ${escapeHtml(stock.code)}
                         · ${escapeHtml(stock.market)}
@@ -1047,18 +1296,25 @@ function createMobileCard(stock, index) {
                 </div>
 
                 <span class="badge">
-                    ${stock.priceSource === "수집된 현재가"
-                        ? "주가 수집"
-                        : "종가"}
+                    ${escapeHtml(stock.priceSource)}
                 </span>
+
             </div>
 
-            <div class="stock-card-price">
-                ${stock.close > 0 ? money(stock.close) : "주가 없음"}
-            </div>
+            <div class="stock-card-price-row">
 
-            <div class="stock-card-change ${changeClass}">
-                ${escapeHtml(createChangeText(stock))}
+                <div>
+                    <div class="stock-card-price">
+                        ${stock.close > 0
+                            ? money(stock.close)
+                            : "주가 없음"}
+                    </div>
+
+                    <div class="stock-card-change ${changeClass}">
+                        ${escapeHtml(createChangeText(stock))}
+                    </div>
+                </div>
+
             </div>
 
             <div class="stock-card-chart">
@@ -1073,6 +1329,11 @@ function createMobileCard(stock, index) {
                 </div>
 
                 <div class="info-item">
+                    <small>순매수 투자자 수</small>
+                    <strong>${stock.matchedCount}명</strong>
+                </div>
+
+                <div class="info-item">
                     <small>순매수 수량</small>
                     <strong>${quantity(stock.net_quantity)}</strong>
                 </div>
@@ -1083,28 +1344,71 @@ function createMobileCard(stock, index) {
                 </div>
 
                 <div class="info-item">
+                    <small>기존 순위</small>
+                    <strong>${stock.rank}</strong>
+                </div>
+
+                <div class="info-item">
                     <small>최근 거래일</small>
-                    <strong>${escapeHtml(stock.dates?.slice(-1)[0] || "-")}</strong>
+                    <strong>
+                        ${escapeHtml(stock.dates?.slice(-1)[0] || "-")}
+                    </strong>
                 </div>
 
             </div>
 
             <div class="stock-card-bottom">
-                <span>랭킹 ${stock.rank}</span>
-                <a href="${naverUrl}"
+
+                <span>표시 순위 ${index + 1}위</span>
+
+                <a href="${naverUrl(stock.code)}"
                    target="_blank"
                    rel="noopener noreferrer">
                     네이버 증권 보기 →
                 </a>
+
             </div>
 
         </article>
     `;
 }
 
+/* 정렬 */
+
+function compareStocks(a, b) {
+
+    const av = a[sortKey];
+    const bv = b[sortKey];
+
+    if (sortKey === "name" || sortKey === "market") {
+
+        return String(av || "").localeCompare(
+            String(bv || ""), "ko"
+        ) * sortDirection;
+
+    }
+
+    return (
+        (toNumber(av) ?? 0) -
+        (toNumber(bv) ?? 0)
+    ) * sortDirection;
+
+}
+
+function updateSortDirectionButton() {
+
+    const button = document.getElementById("directionButton");
+
+    button.textContent = sortDirection === -1
+        ? "↓ 내림차순"
+        : "↑ 오름차순";
+
+}
+
 /* 렌더링 */
 
 function render() {
+
     const selected = selectedInvestors();
 
     const minCount = Number(
@@ -1118,8 +1422,10 @@ function render() {
     const mobile = document.getElementById("mobileStocks");
 
     updateActiveCard();
+    updateSortDirectionButton();
 
     if (selected.length === 0) {
+
         document.getElementById("totalCount").textContent = "0";
         document.getElementById("doubleCount").textContent = "0";
         document.getElementById("tripleCount").textContent = "0";
@@ -1127,19 +1433,27 @@ function render() {
         document.getElementById("resultTitle").textContent =
             "투자자를 한 명 이상 선택하세요.";
 
+        document.getElementById("resultCount").textContent = "";
+
         tbody.innerHTML = `
-            <tr><td colspan="10" class="empty">
-                투자자를 선택하세요.
-            </td></tr>`;
+            <tr>
+                <td colspan="10" class="empty">
+                    투자자를 선택하세요.
+                </td>
+            </tr>
+        `;
 
         mobile.innerHTML = `
-            <div class="empty">투자자를 선택하세요.</div>`;
+            <div class="empty">투자자를 선택하세요.</div>
+        `;
 
         currentStocks = [];
+
         return;
     }
 
     const baseFiltered = stocks.filter(stock => {
+
         if (
             selectedMarket !== "전체" &&
             stock.market !== selectedMarket
@@ -1148,6 +1462,7 @@ function render() {
         return search === "" ||
             stock.name.toLowerCase().includes(search) ||
             stock.code.toLowerCase().includes(search);
+
     });
 
     const matchCounts = baseFiltered.map(stock => ({
@@ -1163,25 +1478,39 @@ function render() {
         selected.length === 3 && item.matched === 3
     ).length;
 
+    const totalCount = matchCounts.filter(item =>
+        item.matched >= 1
+    ).length;
+
     document.getElementById("doubleCount").textContent =
         numberFormat.format(doubleCount);
 
     document.getElementById("tripleCount").textContent =
         numberFormat.format(tripleCount);
 
+    document.getElementById("totalCount").textContent =
+        numberFormat.format(totalCount);
+
     const filtered = matchCounts.filter(item => {
-        if (minCount === 2) return item.matched >= 2;
+
+        if (minCount === 2) {
+            return item.matched >= 2;
+        }
 
         if (minCount === 3) {
             return selected.length === 3 && item.matched === 3;
         }
 
         return item.matched >= 1;
+
     });
 
     const displayStocks = filtered.map(item => {
+
         const stock = item.stock;
+
         const matched = getInvestorData(stock, selected);
+
         const totals = calculateTotals(stock, matched);
 
         return {
@@ -1192,28 +1521,12 @@ function render() {
             net_amount: totals.netAmount,
             displayRank: stock.rank
         };
+
     });
 
-    displayStocks.sort((a, b) => {
-        const av = a[sortKey];
-        const bv = b[sortKey];
-
-        if (sortKey === "name" || sortKey === "market") {
-            return String(av).localeCompare(
-                String(bv), "ko"
-            ) * sortDirection;
-        }
-
-        return (
-            (toNumber(av) || 0) -
-            (toNumber(bv) || 0)
-        ) * sortDirection;
-    });
+    displayStocks.sort(compareStocks);
 
     currentStocks = displayStocks;
-
-    document.getElementById("totalCount").textContent =
-        numberFormat.format(displayStocks.length);
 
     const titles = {
         0: "전체 종목",
@@ -1231,40 +1544,74 @@ function render() {
         `${marketNames[selectedMarket]} · ${titles[minCount]}`;
 
     document.getElementById("resultCount").textContent =
-        `${displayStocks.length.toLocaleString("ko-KR")}개 종목`;
+        `${displayStocks.length.toLocaleString("ko-KR")}개 종목 · ` +
+        `정렬: ${document.getElementById("sortSelect").selectedOptions[0].text}`;
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+
+        th.classList.toggle(
+            "sorted",
+            th.dataset.sort === sortKey
+        );
+
+        const baseText = th.dataset.sort === "displayRank"
+            ? "순위"
+            : th.dataset.sort === "name"
+            ? "종목명"
+            : th.dataset.sort === "market"
+            ? "시장"
+            : th.dataset.sort === "close"
+            ? "현재가"
+            : th.dataset.sort === "change_rate"
+            ? "등락률"
+            : th.dataset.sort === "matchedCount"
+            ? "투자자"
+            : th.dataset.sort === "net_quantity"
+            ? "순매수 수량"
+            : "순매수 금액";
+
+        th.textContent =
+            baseText +
+            (th.dataset.sort === sortKey
+                ? (sortDirection === -1 ? " ▼" : " ▲")
+                : " ↕");
+
+    });
 
     if (displayStocks.length === 0) {
+
         tbody.innerHTML = `
-            <tr><td colspan="10" class="empty">
-                조건에 맞는 종목이 없습니다.
-            </td></tr>`;
+            <tr>
+                <td colspan="10" class="empty">
+                    조건에 맞는 종목이 없습니다.
+                </td>
+            </tr>
+        `;
 
         mobile.innerHTML = `
-            <div class="empty">조건에 맞는 종목이 없습니다.</div>`;
+            <div class="empty">조건에 맞는 종목이 없습니다.</div>
+        `;
 
         return;
     }
 
+    /* PC 테이블 */
+
     tbody.innerHTML = displayStocks.map((stock, index) => {
+
         const badges = stock.matched.map(name =>
             `<span class="badge">${escapeHtml(name)}</span>`
         ).join("");
 
-        const changeClass = getChangeClass(
-            stock.change || 0
-        );
-
-        const naverUrl =
-            "https://m.stock.naver.com/domestic/stock/" +
-            encodeURIComponent(stock.code) +
-            "/total?domesticStockExchange=KRX";
+        const changeClass = getChangeClass(stock.change || 0);
 
         return `
             <tr>
+
                 <td>${index + 1}</td>
 
                 <td>
-                    <a href="${naverUrl}"
+                    <a href="${naverUrl(stock.code)}"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="stock-link">
@@ -1296,7 +1643,7 @@ function render() {
                     </span>
 
                     <span class="price-source">
-                        ${stock.priceSource}
+                        ${escapeHtml(stock.priceSource)}
                     </span>
                 </td>
 
@@ -1316,34 +1663,45 @@ function render() {
                     ${money(stock.net_amount)}
                 </td>
 
-                <td>${escapeHtml(stock.dates?.slice(-1)[0] || "-")}</td>
+                <td>
+                    ${escapeHtml(stock.dates?.slice(-1)[0] || "-")}
+                </td>
+
             </tr>
         `;
+
     }).join("");
+
+    /* 모바일 */
 
     mobile.innerHTML = displayStocks.map(
         (stock, index) => createMobileCard(stock, index)
     ).join("");
+
 }
 
-/* 시장 필터 */
+/* 시장 */
 
 function setMarket(market) {
+
     selectedMarket = market;
 
     document.querySelectorAll(".market-tab").forEach(button => {
+
         button.classList.toggle(
             "active",
             button.dataset.market === market
         );
+
     });
 
     render();
 }
 
-/* 데이터 로딩 */
+/* 랭킹 데이터 */
 
 async function loadRankingData() {
+
     const response = await fetch(
         "./data/ranking.json?t=" + Date.now(),
         { cache: "no-store" }
@@ -1360,15 +1718,19 @@ async function loadRankingData() {
     }
 
     rawData = data;
+
     stocks = groupStocks(rawData);
+
 }
 
 async function loadData() {
+
     const status = document.getElementById("updated");
 
     status.textContent = "랭킹 데이터 불러오는 중...";
 
     try {
+
         await loadRankingData();
 
         const chartCount = stocks.filter(stock =>
@@ -1376,11 +1738,13 @@ async function loadData() {
         ).length;
 
         const investorCounts = investors.map(name => {
+
             const count = stocks.filter(stock =>
                 isNetBuying(stock.investors[name])
             ).length;
 
             return `${name} ${count}개`;
+
         }).join(" · ");
 
         status.textContent =
@@ -1392,6 +1756,7 @@ async function loadData() {
         render();
 
     } catch (error) {
+
         status.textContent =
             "랭킹 데이터 오류: " + error.message;
 
@@ -1406,12 +1771,15 @@ async function loadData() {
             </div>`;
 
         throw error;
+
     }
+
 }
 
 /* 주가 갱신 */
 
 async function refreshRealtimePrices() {
+
     if (refreshing) return;
 
     refreshing = true;
@@ -1424,11 +1792,13 @@ async function refreshRealtimePrices() {
     button.textContent = "갱신 중...";
 
     try {
+
         await loadRealtimePrices();
 
         render();
 
     } catch (error) {
+
         dot.classList.add("error");
 
         status.textContent =
@@ -1437,55 +1807,101 @@ async function refreshRealtimePrices() {
         console.error("Realtime price error:", error);
 
     } finally {
+
         refreshing = false;
+
         button.disabled = false;
         button.textContent = "↻ 새로고침";
+
     }
+
 }
 
 /* 이벤트 */
 
-document.querySelectorAll("th[data-sort]").forEach(th => {
-    th.addEventListener("click", () => {
-        const key = th.dataset.sort;
+document.getElementById("sortSelect")
+    .addEventListener("change", event => {
 
-        if (sortKey === key) {
-            sortDirection *= -1;
-        } else {
-            sortKey = key;
-            sortDirection = 1;
-        }
+        sortKey = event.target.value;
 
         render();
-    });
-});
 
-document.querySelectorAll(".market-tab").forEach(button => {
-    button.addEventListener("click", () => {
-        setMarket(button.dataset.market);
     });
-});
+
+document.getElementById("directionButton")
+    .addEventListener("click", () => {
+
+        sortDirection *= -1;
+
+        render();
+
+    });
+
+document.querySelectorAll("th[data-sort]")
+    .forEach(th => {
+
+        th.addEventListener("click", () => {
+
+            const key = th.dataset.sort;
+
+            if (sortKey === key) {
+
+                sortDirection *= -1;
+
+            } else {
+
+                sortKey = key;
+                sortDirection = -1;
+
+            }
+
+            document.getElementById("sortSelect").value =
+                sortKey;
+
+            render();
+
+        });
+
+    });
+
+document.querySelectorAll(".market-tab")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+            setMarket(button.dataset.market);
+        });
+
+    });
 
 document.getElementById("search")
     .addEventListener("input", render);
 
-document.querySelectorAll(".investor").forEach(el => {
-    el.addEventListener("change", render);
-});
+document.querySelectorAll(".investor")
+    .forEach(el => {
+
+        el.addEventListener("change", render);
+
+    });
 
 document.getElementById("refreshButton")
     .addEventListener("click", refreshRealtimePrices);
 
-/* 초기 실행 */
+/* 초기화 */
 
 async function initialize() {
+
     try {
+
         await loadData();
+
     } catch (error) {
+
         console.error(error);
+
     }
 
     await refreshRealtimePrices();
+
 }
 
 initialize();
@@ -1493,5 +1909,6 @@ initialize();
 setInterval(refreshRealtimePrices, REFRESH_INTERVAL);
 
 </script>
+
 </body>
 </html>
