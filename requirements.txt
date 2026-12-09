@@ -1,9 +1,2 @@
-
-streamlit
-pandas
-numpy
-requests
-plotly
-finance-datareader
-beautifulsoup4
-lxml
+requests>=2.32.0,<3.0.0
+pykrx>=1.0.51
